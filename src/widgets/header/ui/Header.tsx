@@ -7,20 +7,56 @@ import { IconLogoMark, IconMenuBar, IconMenuClose } from "@/shared/assets";
 import { ROUTES } from "@/shared/config";
 import type { HeaderProps, NavItemId } from "./Header.types";
 
-const bar = tv({ base: "fixed inset-x-0 top-0 z-40 w-full bg-primary-950" });
-
-const navLink = tv({
-  base: "flex items-center justify-center rounded-full px-6 font-medium text-subheading leading-tight tracking-dense whitespace-nowrap transition-colors",
+const header = tv({
+  slots: {
+    bar: "fixed inset-x-0 top-0 z-40 w-full transition-colors duration-200",
+    // 글자 크기를 navLink에 두면 tv가 text-subheading을 색상으로 보고 활성 색상과 병합해 지운다.
+    nav: "flex shrink-0 items-start rounded-full border border-solid p-2.5 text-subheading",
+  },
   variants: {
-    active: {
-      true: "text-primary-200",
-      false: "text-white hover:text-primary-200",
+    overHero: {
+      true: { bar: "bg-transparent text-logo", nav: "border-border bg-overlay" },
+      false: {
+        bar: "bg-surface-white text-primary-950 shadow-[0_1px_0_var(--color-gray-200)]",
+        nav: "border-gray-200 bg-white",
+      },
     },
   },
-  defaultVariants: {
-    active: false,
-  },
 });
+
+const navLink = tv({
+  base: "flex items-center justify-center rounded-full px-6 font-medium leading-tight tracking-dense whitespace-nowrap transition-colors",
+  variants: {
+    overHero: { true: "hover:text-primary-200", false: "hover:text-primary-600" },
+    active: { true: "", false: "" },
+  },
+  compoundVariants: [
+    { overHero: true, active: true, class: "text-primary-200" },
+    { overHero: false, active: true, class: "text-primary-600" },
+  ],
+});
+
+/** 첫 화면이 어두운 히어로인 페이지. 헤더가 히어로 위에 투명하게 겹친다. */
+const HERO_PATHS: string[] = [ROUTES.HOME, ROUTES.INTRODUCE];
+
+/** 히어로(화면 높이만큼)가 아직 헤더 아래에 있으면 true. */
+function useOverHero(hasHero: boolean, barHeight: number) {
+  const [pastHero, setPastHero] = useState(false);
+
+  useEffect(() => {
+    if (!hasHero) return;
+    const update = () => setPastHero(window.scrollY > window.innerHeight - barHeight);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [hasHero, barHeight]);
+
+  return hasHero && !pastHero;
+}
 
 const NAV_ITEMS: { id: NavItemId; label: string; to: string }[] = [
   { id: "introduce", label: "소개", to: ROUTES.INTRODUCE },
@@ -45,6 +81,10 @@ export function Header({ className, activeItem }: HeaderProps) {
 
   const barRef = useRef<HTMLElement>(null);
   const [barHeight, setBarHeight] = useState(0);
+
+  const hasHero = HERO_PATHS.includes(location.pathname);
+  const overHero = useOverHero(hasHero, barHeight);
+  const { bar, nav } = header({ overHero });
 
   useLayoutEffect(() => {
     const el = barRef.current;
@@ -76,30 +116,27 @@ export function Header({ className, activeItem }: HeaderProps) {
 
   return (
     <>
-      <div aria-hidden style={{ height: barHeight }} />
+      {hasHero ? null : <div aria-hidden style={{ height: barHeight }} />}
       <header ref={barRef} className={bar({ className })}>
         {/* Desktop */}
         <div className="mx-auto hidden w-full max-w-360 items-center justify-between px-20 py-3.75 lg:flex">
           <Link to={ROUTES.HOME} className="flex shrink-0 items-center overflow-hidden px-1 py-1.5">
-            <span className="relative size-6.5 shrink-0 overflow-clip text-logo">
+            <span className="relative size-6.5 shrink-0 overflow-clip">
               <IconLogoMark aria-hidden className="absolute inset-0 block size-full max-w-none" />
             </span>
-            <span className="flex flex-col justify-center text-center font-bold text-3xl leading-tight text-logo whitespace-nowrap">
+            <span className="flex flex-col justify-center text-center font-bold text-3xl leading-tight whitespace-nowrap">
               AMEWORKS
             </span>
           </Link>
 
-          <nav
-            aria-label="주요 메뉴"
-            className="flex shrink-0 items-start rounded-full border border-solid border-border bg-overlay p-2.5"
-          >
+          <nav aria-label="주요 메뉴" className={nav()}>
             {NAV_ITEMS.map((item) => {
               const isActive = currentActive === item.id;
               return (
                 <Link
                   key={item.id}
                   to={item.to}
-                  className={navLink({ active: isActive })}
+                  className={navLink({ active: isActive, overHero })}
                   aria-current={isActive ? "page" : undefined}
                 >
                   {item.label}
@@ -113,10 +150,10 @@ export function Header({ className, activeItem }: HeaderProps) {
             로고 위치가 어긋나지 않게 한다. */}
         <div className="flex h-16 w-full items-center justify-between px-6 lg:hidden">
           <Link to={ROUTES.HOME} className="flex items-center overflow-hidden px-1 py-1.5">
-            <span className="relative size-6.5 shrink-0 overflow-clip text-logo">
+            <span className="relative size-6.5 shrink-0 overflow-clip">
               <IconLogoMark aria-hidden className="absolute inset-0 block size-full max-w-none" />
             </span>
-            <span className="flex flex-col justify-center text-center font-bold text-3xl leading-tight text-logo whitespace-nowrap">
+            <span className="flex flex-col justify-center text-center font-bold text-3xl leading-tight whitespace-nowrap">
               AMEWORKS
             </span>
           </Link>
@@ -143,7 +180,7 @@ export function Header({ className, activeItem }: HeaderProps) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               id={menuId}
-              className="fixed inset-0 z-50 flex flex-col bg-primary-950 lg:hidden"
+              className="fixed inset-0 z-50 flex flex-col bg-surface-white text-primary-950 lg:hidden"
               role="dialog"
               aria-modal="true"
               aria-label="모바일 메뉴"
@@ -155,7 +192,7 @@ export function Header({ className, activeItem }: HeaderProps) {
                   className="flex items-center overflow-hidden px-1 py-1.5"
                   onClick={() => setMenuOpen(false)}
                 >
-                  <span className="relative size-6.5 shrink-0 overflow-clip text-logo">
+                  <span className="relative size-6.5 shrink-0 overflow-clip">
                     <IconLogoMark
                       aria-hidden
                       className="absolute inset-0 block size-full max-w-none"
@@ -183,7 +220,7 @@ export function Header({ className, activeItem }: HeaderProps) {
                     className="relative flex h-7 w-full items-center justify-end px-2.5 py-1.5"
                     onClick={() => setMenuOpen(false)}
                   >
-                    <span className="absolute top-0 right-0 left-0 font-bold text-body1 leading-normal text-surface-white">
+                    <span className="absolute top-0 right-0 left-0 font-bold text-body1 leading-normal">
                       {item.label}
                     </span>
                     <span className="relative flex h-3 w-1.75 shrink-0 items-center justify-center text-gray-700">

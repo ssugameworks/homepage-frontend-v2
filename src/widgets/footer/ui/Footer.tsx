@@ -12,10 +12,10 @@ const SOCIAL_LINKS: SocialLink[] = [
 
 export default function Footer() {
   return (
-    <footer className="flex w-full flex-col items-center justify-center bg-primary-950 px-6 py-5 md:h-62.5 md:px-12.5 md:py-7.5">
+    <footer className="flex w-full flex-col items-center justify-center border-gray-200 border-t bg-surface-white px-6 text-primary-950 py-5 md:h-62.5 md:px-12.5 md:py-7.5">
       <div className="flex w-full flex-col items-start gap-4">
         <div className="flex w-full flex-col items-start gap-7.5 md:flex-row md:items-center md:justify-between">
-          <div className="flex w-full flex-col items-start gap-2.5 text-white md:w-93.75">
+          <div className="flex w-full flex-col items-start gap-2.5 md:w-93.75">
             <p className="w-full text-body1 font-light leading-normal tracking-dense md:text-subheading md:tracking-dense">
               글로벌미디어학부 대표 학술 소모임
             </p>
@@ -25,7 +25,7 @@ export default function Footer() {
           <div className="flex w-full flex-col items-start gap-4 md:w-70.5 md:items-end">
             <Link
               to={ROUTES.CONTACT}
-              className="order-2 inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full border border-white/5 bg-white/5 px-5 py-2.5 text-body1 font-light tracking-dense text-white md:order-1 md:text-subheading md:tracking-dense"
+              className="order-2 inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-body1 font-medium tracking-dense md:order-1 md:text-subheading md:tracking-dense"
             >
               <IconChatFill aria-hidden className="size-4" />
               문의하기
@@ -41,7 +41,7 @@ export default function Footer() {
                     aria-label={link.name}
                     className="flex size-6 shrink-0 items-center justify-center md:size-8"
                   >
-                    <Icon aria-hidden className="size-full text-gray-200" />
+                    <Icon aria-hidden className="size-full text-gray-700" />
                   </a>
                 );
               })}
@@ -51,7 +51,7 @@ export default function Footer() {
 
         <div className="h-px w-full bg-gray-200" />
 
-        <div className="w-full text-center text-body2 font-light leading-normal tracking-dense text-white">
+        <div className="w-full text-center text-body2 leading-normal tracking-dense text-text-tertiary">
           <p>© 2026 GAMEWORKS, All rights reserved.</p>
           <p>26년의 역사를 이어온 종합 학술 소모임, GAMEWORKS</p>
           <Link to={ROUTES.PRIVACY} className="underline underline-offset-2">

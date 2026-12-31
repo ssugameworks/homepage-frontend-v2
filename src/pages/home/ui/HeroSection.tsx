@@ -18,7 +18,7 @@ export function HeroSection() {
 
   return (
     <section
-      className="relative isolate flex h-[calc(100svh-45px)] min-h-140 items-center overflow-hidden bg-[#01040f] md:h-[calc(100svh-84px)] md:min-h-160"
+      className="relative isolate flex h-svh min-h-140 items-center overflow-hidden bg-[#01040f] md:min-h-160"
       aria-label="게임웍스 소개"
     >
       <img

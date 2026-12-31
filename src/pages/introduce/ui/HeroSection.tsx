@@ -10,7 +10,7 @@ import { smoothScrollTo } from "@/shared/lib";
 export function HeroSection() {
   return (
     <section
-      className="relative isolate flex h-[calc(100svh-45px)] min-h-125 items-center justify-center overflow-hidden bg-[#01040f] text-center md:h-[calc(100svh-84px)] md:min-h-150"
+      className="relative isolate flex h-svh min-h-125 items-center justify-center overflow-hidden bg-[#01040f] text-center md:min-h-150"
       aria-label="게임웍스 소개"
     >
       <img

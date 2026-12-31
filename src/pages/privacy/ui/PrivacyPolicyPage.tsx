@@ -86,8 +86,6 @@ const SECTIONS: PolicySection[] = [
 
 export default function PrivacyPolicyPage() {
   return (
-    // RootLayout 자체 배경이 어두운 primary-950라, 이 페이지만 밝은 배경으로 감싸지 않으면
-    // 아래 어두운 배경용 텍스트 색(text-text-primary 등)이 거의 안 보인다.
     <div className="min-h-screen bg-surface-white">
       <div className="mx-auto flex w-full max-w-220 flex-col gap-10 px-5 py-16 lg:px-0 lg:py-20">
         <div className="flex flex-col gap-2">
