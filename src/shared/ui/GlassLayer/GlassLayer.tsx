@@ -1,4 +1,5 @@
 import { type CSSProperties, lazy, Suspense } from "react";
+import { keepLensWhileGrowing } from "./keepLensWhileGrowing";
 
 // glisse는 압축해도 50kB 가까이 되고 장식에만 쓰여서, 첫 화면과 따로 불러온다.
 const Glass = lazy(() => import("glisse").then((module) => ({ default: module.Glass })));
@@ -76,7 +77,14 @@ export function GlassLayer({ tone = "clear", lens = "strong", tint }: GlassLayer
         />
       }
     >
-      <Glass aria-hidden variant="clear" data-theme={theme} tint={tint} style={style} />
+      <Glass
+        ref={keepLensWhileGrowing}
+        aria-hidden
+        variant="clear"
+        data-theme={theme}
+        tint={tint}
+        style={style}
+      />
     </Suspense>
   );
 }
