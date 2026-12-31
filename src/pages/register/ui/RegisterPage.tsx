@@ -128,7 +128,7 @@ function RegisterWizard({ membership }: Pick<SiteSettings, "membership">) {
       storageKey="register-form"
       title="게임웍스 가입"
       completeSlot={
-        <CompleteStep title="가입을 신청했어요" subtitle="함께하는 순간을 기대하고 있을게요" />
+        <CompleteStep title="가입을 신청했어요" subtitle="확인한 뒤 단체 카톡방에 초대할게요" />
       }
       completeLabel="활동 보러 가기"
       onComplete={() => submitRegisterForm(form.state.values)}

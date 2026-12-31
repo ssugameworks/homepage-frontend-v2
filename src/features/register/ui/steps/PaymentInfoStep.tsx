@@ -22,7 +22,7 @@ export function PaymentInfoStep({ form }: { form: RegisterFormApi }) {
             <Radio
               name="paymentStatus"
               value={PAYMENT_COMPLETED}
-              label="아니요, 회비를 납부할게요"
+              label="아니요, 회비를 낼게요"
               checked={field.state.value === PAYMENT_COMPLETED}
               onChange={() => field.handleChange(PAYMENT_COMPLETED)}
             />

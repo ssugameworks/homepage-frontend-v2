@@ -14,7 +14,7 @@ function ApplyStatusText({ activity, now }: { activity: ActivityListItem; now: s
 
   const status = getApplyStatus(activity, now);
   if (status === "before") return <>{formatDay(activity.applyStartDate)}부터 신청</>;
-  if (status === "closed") return <>신청이 끝났어요</>;
+  if (status === "closed") return <>신청이 마감됐어요</>;
 
   const daysLeft = getDaysLeft(activity, now);
   return (

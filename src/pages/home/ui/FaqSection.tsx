@@ -30,7 +30,7 @@ const MEMBERSHIP_ANSWER: Record<SiteSettings["membership"], string> = {
 // TODO: FAQ 내용 확정 필요 (Figma memo — 실제 내용으로 채워야 함)
 const FAQ_ITEMS: { question: string; answer: string | ((settings?: SiteSettings) => string) }[] = [
   {
-    question: "가입 대상은 어떻게 되나요?",
+    question: "누가 가입할 수 있나요?",
     answer: (settings) =>
       settings
         ? MEMBERSHIP_ANSWER[settings.membership]
@@ -49,8 +49,8 @@ const FAQ_ITEMS: { question: string; answer: string | ((settings?: SiteSettings)
     question: "회비는 얼마인가요?",
     answer: (settings) =>
       settings?.payment
-        ? `학기당 ${settings.payment.amount.toLocaleString("ko-KR")}원이며, 군휴학생은 회비가 면제돼요.`
-        : "학기마다 내고, 군휴학생은 면제돼요. 금액은 가입할 때 안내해 드려요.",
+        ? `학기마다 ${settings.payment.amount.toLocaleString("ko-KR")}원이에요. 군휴학생은 내지 않아요.`
+        : "학기마다 내고, 군휴학생은 내지 않아요. 금액은 가입할 때 안내해 드려요.",
   },
 ];
 

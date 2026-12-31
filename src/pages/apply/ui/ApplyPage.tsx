@@ -166,7 +166,7 @@ function ActivityIntro({
                   {status === "before"
                     ? "아직 신청 전이에요"
                     : status === "closed"
-                      ? "신청이 끝났어요"
+                      ? "신청이 마감됐어요"
                       : fieldsReady
                         ? "신청하기"
                         : "불러오는 중…"}

@@ -5,7 +5,10 @@ export const paymentDateSchema = z
   .string()
   .trim()
   .regex(/^\d{4}\/\d{2}\/\d{2}$/, "보낸 날짜를 2026/03/02처럼 입력해 주세요")
-  .refine((value) => dayjs(value, "YYYY/MM/DD", true).isValid(), "존재하지 않는 날짜예요");
+  .refine(
+    (value) => dayjs(value, "YYYY/MM/DD", true).isValid(),
+    "없는 날짜예요. 다시 확인해 주세요"
+  );
 
 export function formatPaymentDate(value: string) {
   const digits = value.replace(/\D/g, "").slice(0, 8);

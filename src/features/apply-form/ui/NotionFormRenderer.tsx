@@ -81,7 +81,7 @@ function StudentIdField({ fieldApi, form }: { fieldApi: AnyFieldApi; form: AnyFo
       : status === "verified"
         ? "확인됐어요"
         : status === "not-found"
-          ? "이 학번으로 가입한 기록이 없어요. 가입한 뒤에 신청할 수 있어요."
+          ? "가입한 기록이 없어요. 학번이 맞는지 확인해 주세요."
           : status === "limited"
             ? "지금 확인하는 사람이 많아요. 1분 뒤에 다시 확인해 주세요."
             : status === "error"

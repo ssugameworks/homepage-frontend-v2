@@ -94,10 +94,7 @@ export async function onRequestPost(context: Context) {
     }
   );
   if (memberResults.length === 0) {
-    return Response.json(
-      { error: "가입 신청 내역이 없어 활동에 신청할 수 없어요" },
-      { status: 403 }
-    );
+    return Response.json({ error: "가입한 기록이 없어요" }, { status: 403 });
   }
 
   const answerRichText = toRichText(JSON.stringify(answers));

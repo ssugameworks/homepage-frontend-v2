@@ -96,7 +96,7 @@ function longTextSchema(spec: FieldSpec) {
       if (spec.minLength != null && value.length < spec.minLength) {
         context.addIssue({
           code: "custom",
-          message: `최소 ${spec.minLength}자 이상 입력해 주세요`,
+          message: `${spec.minLength}자 이상 입력해 주세요`,
         });
       }
       if (spec.maxLength != null && value.length > spec.maxLength) {
