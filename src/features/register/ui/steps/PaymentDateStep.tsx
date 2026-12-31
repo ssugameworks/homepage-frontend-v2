@@ -3,6 +3,7 @@ import { type SiteSettings, useSiteSettings } from "@/entities/site-setting";
 import { fieldError, fieldValidators, todayKstDateString } from "@/shared/lib";
 import { Button, TextField } from "@/shared/ui";
 import { StepHeading } from "@/shared/ui/form-wizard";
+import { tossTransferUrl } from "../../model/tossTransferUrl";
 import type { RegisterForm } from "../../model/types";
 import type { RegisterFormApi } from "../../model/useRegisterForm";
 import { formatPaymentDate, isValidPaymentDate, paymentDateSchema } from "../../model/validation";
@@ -39,6 +40,23 @@ function CopyAccountButton({
     <Button variant="outline" size="sm" onClick={handleCopy}>
       {copied ? "복사했어요" : "계좌 복사"}
     </Button>
+  );
+}
+
+/** 토스 앱이 있을 만한 휴대폰과 태블릿에서만 보인다. */
+function TossTransferButton({ payment }: { payment: Payment }) {
+  return (
+    <div className="mt-5 hidden pointer-coarse:block">
+      <Button
+        variant="outline"
+        fullWidth
+        onClick={() => {
+          window.location.href = tossTransferUrl(payment);
+        }}
+      >
+        토스로 보내기
+      </Button>
+    </div>
   );
 }
 
@@ -90,6 +108,7 @@ function PaymentAccount() {
           복사하지 못했어요. 계좌번호를 길게 눌러 복사해 주세요
         </p>
       ) : null}
+      <TossTransferButton payment={payment} />
     </div>
   );
 }
