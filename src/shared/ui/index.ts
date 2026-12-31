@@ -2,6 +2,7 @@ export type { ButtonProps, ButtonSize, ButtonVariant } from "./Button";
 export { Button } from "./Button";
 export type { CheckboxProps } from "./Checkbox";
 export { Checkbox } from "./Checkbox";
+export { CopyButton } from "./CopyButton";
 export { ErrorBoundary } from "./ErrorBoundary";
 export { FadeImage } from "./FadeImage";
 export type { FieldHintProps, FieldHintState } from "./FieldHint";

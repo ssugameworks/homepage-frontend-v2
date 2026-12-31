@@ -9,6 +9,7 @@
 ui/
 ├── Button/
 ├── Checkbox/
+├── CopyButton/
 ├── Radio/
 ├── Select/
 ├── TextField/

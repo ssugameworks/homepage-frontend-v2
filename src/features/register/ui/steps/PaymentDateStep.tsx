@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { type SiteSettings, useSiteSettings } from "@/entities/site-setting";
 import { fieldError, fieldValidators, todayKstDateString } from "@/shared/lib";
-import { Button, TextField } from "@/shared/ui";
+import { Button, CopyButton, TextField } from "@/shared/ui";
 import { StepHeading } from "@/shared/ui/form-wizard";
 import { tossTransferUrl } from "../../model/tossTransferUrl";
 import type { RegisterForm } from "../../model/types";
@@ -9,39 +9,6 @@ import type { RegisterFormApi } from "../../model/useRegisterForm";
 import { formatPaymentDate, isValidPaymentDate, paymentDateSchema } from "../../model/validation";
 
 type Payment = NonNullable<SiteSettings["payment"]>;
-
-function CopyAccountButton({
-  payment,
-  onFail,
-}: {
-  payment: Payment;
-  onFail: (failed: boolean) => void;
-}) {
-  const [copied, setCopied] = useState(false);
-  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        `${payment.bank} ${payment.accountNumber} ${payment.accountHolder}`
-      );
-      setCopied(true);
-      onFail(false);
-      // 복사 상태 해제 전 다시 복사하면, 먼저 걸린 타이머가 이번 복사 상태를 조기에 꺼버리지 않도록 갱신한다.
-      if (copiedTimerRef.current !== null) clearTimeout(copiedTimerRef.current);
-      copiedTimerRef.current = setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // 인앱 브라우저처럼 클립보드가 막힌 환경에서는 직접 복사하도록 알린다.
-      onFail(true);
-    }
-  };
-
-  return (
-    <Button variant="outline" size="sm" onClick={handleCopy}>
-      {copied ? "복사했어요" : "계좌 복사"}
-    </Button>
-  );
-}
 
 /** 토스 앱이 있을 만한 휴대폰과 태블릿에서만 보인다. */
 function TossTransferButton({ payment }: { payment: Payment }) {
@@ -97,7 +64,11 @@ function PaymentAccount() {
         <p className="font-bold text-2xl text-primary-950 tracking-dense">
           {payment.amount.toLocaleString("ko-KR")}원
         </p>
-        <CopyAccountButton payment={payment} onFail={setCopyFailed} />
+        <CopyButton
+          text={`${payment.bank} ${payment.accountNumber} ${payment.accountHolder}`}
+          label="계좌 복사"
+          onFail={setCopyFailed}
+        />
       </div>
       <p className="mt-3 text-body1 text-primary-950">
         {payment.bank} {payment.accountNumber}
