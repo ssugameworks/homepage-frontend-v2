@@ -3,6 +3,7 @@ import { HeroSection } from "./HeroSection";
 import { HistorySection } from "./HistorySection";
 import { JoinSection } from "./JoinSection";
 import { PracticeSection } from "./PracticeSection";
+import "./introduce.css";
 
 /**
  * 가입을 고민하는 학생이 궁금해할 순서로 놓는다.

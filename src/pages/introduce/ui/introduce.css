@@ -1,0 +1,76 @@
+/*
+ * 소개 페이지의 스크롤 모션.
+ * 스크롤 위치에 맞춰 브라우저가 직접 움직이므로 자바스크립트가 필요 없고, 위로 올리면 되감긴다.
+ * 지원하지 않는 브라우저나 동작 줄이기를 켠 환경에서는 처음부터 완성된 화면이 보인다.
+ *
+ * overflow: hidden인 조상이 있으면 그 조상을 스크롤 영역으로 보아 멈춘다. overflow: clip을 써야 한다.
+ */
+.history-progress {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-rise {
+      animation: scroll-rise linear both;
+      animation-timeline: view(block 0% 8%);
+      animation-range: entry 0% entry 100%;
+    }
+
+    /* 선의 끝이 화면 위에서 65% 높이를 따라 내려온다. 점도 같은 높이를 지날 때 켜진다. */
+    .history-progress {
+      display: block;
+      transform-origin: top;
+      animation: history-draw linear both;
+      animation-timeline: view(block 0% 35%);
+      animation-range: entry 0% entry 100%;
+    }
+
+    .history-dot {
+      animation: history-dot linear both;
+      animation-timeline: view(block 0% 35%);
+      animation-range: entry 0% entry 300%;
+    }
+
+    .quote {
+      view-timeline: --quote block;
+    }
+
+    .quote-word {
+      animation: quote-word linear both;
+      animation-timeline: --quote;
+      animation-range: cover calc(22% + var(--word) * 1%) cover calc(28% + var(--word) * 1%);
+    }
+  }
+}
+
+@keyframes scroll-rise {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+}
+
+@keyframes history-draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes history-dot {
+  from {
+    transform: scale(0.6);
+    border-color: var(--color-gray-400);
+    background-color: var(--color-surface-white);
+  }
+  to {
+    border-color: var(--color-primary-600);
+    background-color: var(--color-primary-600);
+  }
+}
+
+@keyframes quote-word {
+  from {
+    color: rgb(255 255 255 / 0.28);
+  }
+}

@@ -46,15 +46,18 @@ const row = tv({
   slots: {
     item: "relative pb-14 pl-9 last:pb-0 lg:grid lg:grid-cols-[13rem_1fr] lg:pb-20 lg:pl-0",
     line: "-translate-x-1/2 -bottom-3.5 lg:-bottom-4.5 absolute left-2 w-0.5 lg:left-52",
-    dot: "-translate-x-1/2 absolute left-2 rounded-full lg:left-52",
+    progress:
+      "history-progress -bottom-3.5 lg:-bottom-4.5 -ml-px absolute left-2 w-0.5 bg-primary-600 lg:left-52",
+    dot: "history-dot -translate-x-1/2 absolute left-2 rounded-full lg:left-52",
     year: "block whitespace-nowrap font-bold leading-none tracking-dense",
-    body: "mt-3 lg:mt-0 lg:pl-12",
+    body: "scroll-rise mt-3 lg:mt-0 lg:pl-12",
     title: "font-bold text-primary-950 leading-tight tracking-dense",
     description: "mt-2 max-w-xl text-pretty text-gray-700 leading-relaxed lg:mt-3",
   },
   variants: {
     latest: {
       true: {
+        progress: "top-7.5 lg:top-9",
         line: "top-7.5 bg-linear-to-b from-primary-600 to-gray-300 lg:top-9",
         dot: "top-5.5 size-4 bg-primary-600 ring-6 ring-primary-600/15 lg:top-7",
         year: "text-6xl text-primary-600 lg:text-7xl",
@@ -63,6 +66,7 @@ const row = tv({
         description: "text-base lg:text-lg lg:leading-relaxed",
       },
       false: {
+        progress: "top-3.5 lg:top-4.5",
         line: "top-3.5 bg-gray-300 lg:top-4.5",
         dot: "top-2 size-3 border-2 border-primary-600 bg-surface-white lg:top-3",
         year: "text-2xl text-primary-950 lg:text-4xl",
@@ -84,12 +88,17 @@ export function HistorySection() {
 
         <ol reversed className="flex flex-col">
           {MILESTONES.map((milestone, index) => {
-            const { item, line, dot, year, body, title, description } = row({
+            const { item, line, progress, dot, year, body, title, description } = row({
               latest: index === 0,
             });
             return (
               <li key={`${milestone.year}-${milestone.title}`} className={item()}>
-                {index < MILESTONES.length - 1 ? <span aria-hidden className={line()} /> : null}
+                {index < MILESTONES.length - 1 ? (
+                  <>
+                    <span aria-hidden className={line()} />
+                    <span aria-hidden className={progress()} />
+                  </>
+                ) : null}
                 <span aria-hidden className={dot()} />
                 <time dateTime={milestone.year} className={year()}>
                   {milestone.year}

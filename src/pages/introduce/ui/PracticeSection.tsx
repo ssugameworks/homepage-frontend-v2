@@ -27,14 +27,14 @@ export function PracticeSection() {
   return (
     <section className="py-20 lg:py-36" aria-label="게임웍스에서 하는 일">
       <div className="mx-auto grid w-full max-w-268 gap-12 px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-        <h2 className="whitespace-pre-line font-bold text-3xl text-primary-950 leading-tight tracking-dense md:text-heading1 lg:text-hero">
+        <h2 className="whitespace-pre-line font-bold text-3xl text-primary-950 leading-tight tracking-dense md:text-heading1 lg:sticky lg:top-28 lg:self-start lg:text-hero">
           {"기획, 디자인, 개발을\n함께 배우고\n직접 만들어요"}
         </h2>
 
         <div className="flex flex-col items-start gap-10 lg:gap-12 lg:pt-3">
           <ul className="flex flex-col gap-9 lg:gap-11">
             {PRACTICES.map((practice) => (
-              <li key={practice.title} className="flex flex-col gap-2">
+              <li key={practice.title} className="scroll-rise flex flex-col gap-2">
                 <h3 className="font-bold text-primary-950 text-xl leading-snug tracking-dense lg:text-heading3">
                   {practice.title}
                 </h3>

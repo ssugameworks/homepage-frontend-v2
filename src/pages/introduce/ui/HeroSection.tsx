@@ -1,6 +1,8 @@
 import introduceHeroBackground from "@/shared/assets/backgrounds/introduce-hero.webp";
 import { LIVE_BACKDROP_PROPS } from "@/shared/ui";
 
+const riseClass = "animate-hero-rise motion-reduce:animate-none";
+
 /** 어떤 곳인지 한 번에 알려 주는 첫 화면. 다음 구간이 살짝 보이도록 화면을 다 채우지 않는다. */
 export function HeroSection() {
   return (
@@ -23,10 +25,13 @@ export function HeroSection() {
       />
 
       <div className="mx-auto flex w-full max-w-268 flex-col gap-5 px-6 pt-28 pb-14 lg:gap-7 lg:pb-20">
-        <h1 className="whitespace-pre-line font-bold text-4xl text-white leading-tight tracking-dense md:text-6xl lg:text-7xl">
-          {"소모임, 그 이상의\n역사를 만들고 있어요"}
+        <h1 className="font-bold text-4xl text-white leading-tight tracking-dense md:text-6xl lg:text-7xl">
+          <span className={`block ${riseClass}`}>소모임, 그 이상의</span>{" "}
+          <span className={`block [animation-delay:120ms] ${riseClass}`}>역사를 만들고 있어요</span>
         </h1>
-        <p className="text-balance font-medium text-gray-200 text-subheading leading-relaxed lg:text-heading3">
+        <p
+          className={`text-balance font-medium text-gray-200 text-subheading leading-relaxed [animation-delay:280ms] lg:text-heading3 ${riseClass}`}
+        >
           게임웍스는 글로벌미디어학부 대표 학술 소모임이에요.
         </p>
       </div>
