@@ -34,7 +34,7 @@ function CopyAccountButton() {
       variant="outline"
       size="xs"
       aria-label={copied ? "계좌 복사됨" : "계좌 복사"}
-      className="h-auto w-auto min-w-0 shrink-0 self-center rounded-lg border-gray-300 bg-transparent p-2 text-gray-500 hover:enabled:border-transparent hover:enabled:bg-gray-600 hover:enabled:text-white hover:enabled:after:opacity-0"
+      className="h-auto w-auto min-w-0 shrink-0 self-center rounded-lg border-gray-300 bg-transparent p-2 text-text-tertiary hover:enabled:border-transparent hover:enabled:bg-gray-600 hover:enabled:text-white hover:enabled:after:opacity-0"
       onClick={handleCopy}
     >
       {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
@@ -47,7 +47,9 @@ export function PaymentDateStep({ form }: { form: RegisterFormApi }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <p className="typo-heading3 typo-bold text-primary-950">회비를 납부해주세요</p>
-        <p className="typo-body2 text-gray-500">아래 계좌로 입금 후, 납부한 날짜를 입력해주세요</p>
+        <p className="typo-body2 text-text-tertiary">
+          아래 계좌로 입금 후, 납부한 날짜를 입력해주세요
+        </p>
       </div>
 
       <div className="flex flex-col gap-1.5 rounded-2xl border-2 border-solid border-gray-200 p-4.25">

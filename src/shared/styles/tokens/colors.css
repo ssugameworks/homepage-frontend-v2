@@ -62,13 +62,11 @@
   --color-button-primary-hover:
     linear-gradient(90deg, rgba(0, 96, 229, 0.9) 0%, rgba(0, 96, 229, 0.9) 100%),
     linear-gradient(90deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.7) 100%);
-  --color-button-disabled:
-    linear-gradient(90deg, rgba(178, 211, 255, 0.4) 0%, rgba(178, 211, 255, 0.4) 100%),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.6) 100%);
+  --color-button-disabled: linear-gradient(var(--color-gray-200), var(--color-gray-200));
   --color-button-solid: var(--color-primary-500);
   --color-button-solid-hover: var(--color-primary-600);
   --color-button-outline: rgba(43, 132, 255, 0.97);
-  --color-button-disabled-text: rgba(255, 255, 255, 0.4);
+  --color-button-disabled-text: var(--color-gray-700);
 
   /* Accent — form validation */
   --color-accent-green: #228738;

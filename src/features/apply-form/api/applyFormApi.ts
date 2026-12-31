@@ -8,7 +8,7 @@ export function fetchFormSchema(slug: string): Promise<NotionFormSchema> {
   return apiGetValidated(
     `/forms/${encodeURIComponent(slug)}`,
     notionFormSchemaSchema,
-    `폼을 찾을 수 없어요: ${slug}`
+    "신청 폼을 불러오지 못했어요"
   );
 }
 

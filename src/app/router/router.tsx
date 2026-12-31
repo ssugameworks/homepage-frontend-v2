@@ -33,6 +33,10 @@ export const router = createBrowserRouter([
         path: ROUTES.PRIVACY.slice(1),
         lazy: () => import("@/pages/privacy").then((m) => ({ Component: m.default })),
       },
+      {
+        path: "*",
+        lazy: () => import("@/pages/not-found").then((m) => ({ Component: m.default })),
+      },
     ],
   },
   {

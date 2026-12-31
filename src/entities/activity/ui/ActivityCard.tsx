@@ -66,9 +66,9 @@ export default function ActivityCard({
       )}
 
       <div className={row({ isLastInMonth })}>
-        <div className="flex w-full min-w-0 items-center justify-between gap-4">
+        <div className="flex w-full min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
           {/* 썸네일 & 텍스트 콘텐츠: 데스크톱에서는 이미지 높이에 텍스트 컨테이너를 맞춘다(items-stretch) */}
-          <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4 lg:items-stretch lg:gap-6">
+          <div className="flex w-full min-w-0 items-center gap-3 md:flex-1 md:gap-4 lg:items-stretch lg:gap-6">
             {/* 포스터 이미지: 인스타그램 게시물 비율(4:5). 포스터가 없으면 빈 배경만 표시한다. */}
             <div className="aspect-4/5 w-21 shrink-0 overflow-hidden rounded-lg bg-gray-100 outline outline-1 -outline-offset-1 outline-gray-200 md:w-32 lg:w-56.75 lg:rounded-[0.625rem]">
               {activity.imageUrl && (
@@ -103,7 +103,7 @@ export default function ActivityCard({
                     </span>
                     <span className="text-gray-300">|</span>
                   </span>
-                  <span className="truncate text-gray-600">
+                  <span className="text-gray-600">
                     {formatPeriod(activity.applyStartDate, activity.applyEndDate)}
                   </span>
                 </div>
@@ -114,7 +114,7 @@ export default function ActivityCard({
                     </span>
                     <span className="text-gray-300">|</span>
                   </span>
-                  <span className="truncate text-gray-600">
+                  <span className="text-gray-600">
                     {formatPeriod(activity.activityStartDate, activity.activityEndDate)}
                   </span>
                 </div>
@@ -125,7 +125,7 @@ export default function ActivityCard({
                     </span>
                     <span className="text-gray-300">|</span>
                   </span>
-                  <span className="truncate text-gray-600">{activity.location}</span>
+                  <span className="text-gray-600">{activity.location}</span>
                 </div>
               </div>
 
@@ -168,13 +168,13 @@ export default function ActivityCard({
           </div>
 
           {/* 신청 버튼 */}
-          <div className="shrink-0 self-center">
+          <div className="w-full shrink-0 md:w-auto">
             <Button
               variant="primary"
               size="sm"
               disabled={!isApplyActive}
               onClick={() => navigate(applyFormPath(activity.slug), { state: { activity } })}
-              className="h-10! min-w-0! rounded-lg! px-3.5! py-2! text-body2! disabled:[background-image:none]! disabled:bg-gray-300! disabled:text-gray-600! md:h-11! md:min-w-20! md:!rounded-[0.625rem] md:!px-4 md:!text-subheading lg:!h-12 lg:!min-w-25 lg:!px-2.5"
+              className="h-10! w-full min-w-0! md:w-auto rounded-lg! px-3.5! py-2! text-body2! disabled:[background-image:none]! disabled:bg-gray-300! disabled:text-gray-600! md:h-11! md:min-w-20! md:!rounded-[0.625rem] md:!px-4 md:!text-subheading lg:!h-12 lg:!min-w-25 lg:!px-2.5"
             >
               {isApplyActive ? "신청하기" : "신청마감"}
             </Button>

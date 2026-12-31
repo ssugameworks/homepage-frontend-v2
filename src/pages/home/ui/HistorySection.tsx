@@ -34,7 +34,10 @@ export function HistorySection() {
       <div className="mx-auto flex w-full max-w-360 flex-col items-center gap-6 px-6 text-center lg:gap-8">
         <SectionHeading eyebrow="History" title="함께 걸어온 시간" align="center" />
 
-        <div ref={ref} className="flex justify-center gap-7.5 rounded-2xl p-4 lg:gap-25">
+        <div
+          ref={ref}
+          className="flex justify-center gap-5 rounded-2xl md:gap-7.5 md:p-4 lg:gap-25"
+        >
           {STATS.map((stat, index) => (
             <StatItem key={stat.label} {...stat} start={inView} delayMs={index * STAGGER_MS} />
           ))}
@@ -69,14 +72,14 @@ function StatItem({
   return (
     <div className="flex flex-col items-center">
       {/* Figma: 숫자·접미사 모두 hero1의 letter-spacing(-3% of 80 = -2.4px · mobile -1.08px) 상속 */}
-      <p className="font-bold text-primary-800 tracking-dense">
+      <p className="whitespace-nowrap font-bold text-primary-800 tracking-dense">
         <NumberFlow
           value={active ? value : 0}
           transformTiming={{ duration: 1200, easing: "cubic-bezier(0.33, 1, 0.68, 1)" }}
-          className="text-4xl leading-tight md:text-6xl lg:text-[80px]"
+          className="text-3xl leading-tight md:text-6xl lg:text-[80px]"
         />
         {/* 상위 p의 tracking(-3%, 숫자 크기 기준)을 그대로 물려받아야 해서 typo-* 토큰(자체 tracking 포함) 대신 크기만 지정한다 */}
-        <span className="text-heading2 leading-normal md:text-3xl lg:text-heading1">{suffix}</span>
+        <span className="text-xl leading-normal md:text-3xl lg:text-heading1">{suffix}</span>
       </p>
       <p className="font-light text-base text-gray-600 leading-normal tracking-dense">{label}</p>
     </div>

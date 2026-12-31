@@ -7,12 +7,17 @@ async function request<T>(
   init: RequestInit | undefined,
   fallbackErrorMessage: string
 ): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, init);
+  // 네트워크 단절이나 JSON이 아닌 응답은 브라우저의 영문 에러 대신 화면용 문구로 바꾼다.
+  const res = await fetch(`${API_BASE}${path}`, init).catch((cause: unknown) => {
+    throw new Error(fallbackErrorMessage, { cause });
+  });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
     throw new Error(body?.error ?? fallbackErrorMessage);
   }
-  return res.json();
+  return res.json().catch((cause: unknown) => {
+    throw new Error(fallbackErrorMessage, { cause });
+  });
 }
 
 export function apiGet<T>(path: string, fallbackErrorMessage: string): Promise<T> {

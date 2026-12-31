@@ -4,7 +4,7 @@ import { type ReactNode, useState } from "react";
 import { ActivityCard, type ActivityListItem, useActivities } from "@/entities/activity";
 import Logo3D from "@/shared/assets/icons/logo-mark-3d.png";
 import { todayKstDateString } from "@/shared/lib";
-import { Button } from "@/shared/ui";
+import { Button, StatusMessage } from "@/shared/ui";
 import { DevPreviewFab, type DevPreviewMode } from "./DevPreviewFab";
 import { DUMMY_ACTIVITIES } from "./devDummyActivities";
 
@@ -68,8 +68,8 @@ function ActivityCardSkeleton({
       )}
 
       <div className={`w-full min-w-0 py-3 lg:py-6 ${isLast ? "" : "border-b-2 border-gray-200"}`}>
-        <div className="flex w-full min-w-0 items-center justify-between gap-4">
-          <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4 lg:items-stretch lg:gap-6">
+        <div className="flex w-full min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
+          <div className="flex w-full min-w-0 items-center gap-3 md:flex-1 md:gap-4 lg:items-stretch lg:gap-6">
             {/* 중앙의 이미지 섹션 */}
             <div
               className={`aspect-4/5 w-21 shrink-0 overflow-hidden rounded-lg shadow-sm md:w-32 lg:w-56.75 lg:rounded-[0.625rem] ${skeletonBar}`}
@@ -161,12 +161,12 @@ function ActivityCardSkeleton({
           </div>
 
           {/* 우측의 버튼: 실제 라벨과 동일한 너비를 갖도록 텍스트는 유지하되 보이지 않게 처리 */}
-          <div className="shrink-0 self-center">
+          <div className="w-full shrink-0 md:w-auto">
             <Button
               variant="primary"
               size="sm"
               disabled
-              className="h-10! min-w-0! rounded-lg! px-3.5! py-2! text-body2! disabled:bg-none! disabled:bg-gray-300! disabled:text-gray-600! md:h-11! md:min-w-20! md:rounded-[0.625rem]! md:px-4! md:text-subheading! lg:h-12! lg:min-w-25! lg:px-2.5!"
+              className="h-10! w-full min-w-0! md:w-auto rounded-lg! px-3.5! py-2! text-body2! disabled:bg-none! disabled:bg-gray-300! disabled:text-gray-600! md:h-11! md:min-w-20! md:rounded-[0.625rem]! md:px-4! md:text-subheading! lg:h-12! lg:min-w-25! lg:px-2.5!"
             >
               <span className="invisible">신청하기</span>
             </Button>
@@ -222,7 +222,7 @@ function ActivitiesListSkeleton({ filterTabs }: { filterTabs: ReactNode }) {
 }
 
 export default function ActivitiesPage() {
-  const { data: activities, error } = useActivities();
+  const { data: activities, error, refetch, isFetching } = useActivities();
   const [filter, setFilter] = useState<"upcoming" | "past">("upcoming");
   // 개발 중 DevPreviewFab으로만 켜지는 오버라이드. null이면 실제 API 상태를 그대로 보여준다.
   const [devPreview, setDevPreview] = useState<DevPreviewMode | null>(null);
@@ -261,15 +261,17 @@ export default function ActivitiesPage() {
     <div className="typo-subheading typo-bold flex items-center gap-4">
       <button
         type="button"
+        aria-pressed={filter === "upcoming"}
         onClick={() => setFilter("upcoming")}
-        className={filter === "upcoming" ? "text-primary-950" : "text-gray-500"}
+        className={filter === "upcoming" ? "text-primary-950" : "text-text-tertiary"}
       >
         예정된
       </button>
       <button
         type="button"
+        aria-pressed={filter === "past"}
         onClick={() => setFilter("past")}
-        className={filter === "past" ? "text-primary-950" : "text-gray-500"}
+        className={filter === "past" ? "text-primary-950" : "text-text-tertiary"}
       >
         지난
       </button>
@@ -290,7 +292,7 @@ export default function ActivitiesPage() {
             src={Logo3D}
             alt=""
             aria-hidden
-            className="pointer-events-none absolute -top-8 -right-6 z-0 size-36 rotate-6 object-contain select-none sm:size-48 md:-top-20 md:right-0 md:size-80 lg:-top-24 lg:right-6 lg:size-105"
+            className="pointer-events-none absolute -right-6 -bottom-10 z-0 size-28 rotate-6 object-contain select-none sm:-top-8 sm:bottom-auto sm:size-48 md:-top-20 md:right-0 md:size-80 lg:-top-24 lg:right-6 lg:size-105"
           />
         </div>
       </section>
@@ -298,9 +300,14 @@ export default function ActivitiesPage() {
       {/* 메인 컨텐츠 — 활동 목록은 API 데이터에 의존하므로 로딩/에러 상태를 이 영역에서만 분기한다 */}
       <main className="mx-auto w-full max-w-360 px-5 pt-8 pb-6 lg:pt-10 lg:px-20">
         {displayError ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <p className="typo-subheading text-text-primary">{displayError}</p>
-          </div>
+          <StatusMessage
+            title={displayError}
+            actions={
+              <Button disabled={isFetching} onClick={() => refetch()}>
+                {isFetching ? "불러오는 중…" : "다시 시도"}
+              </Button>
+            }
+          />
         ) : !displayActivities ? (
           <ActivitiesListSkeleton filterTabs={FilterTabs} />
         ) : (

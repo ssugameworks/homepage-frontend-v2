@@ -18,7 +18,7 @@ import {
 import { IconArrowBack } from "@/shared/assets";
 import { ROUTES } from "@/shared/config";
 import { todayKstDateString } from "@/shared/lib";
-import { Button } from "@/shared/ui";
+import { Button, StatusMessage } from "@/shared/ui";
 
 dayjs.extend(customParseFormat);
 
@@ -192,7 +192,9 @@ export default function ApplyPage() {
   const [schema, setSchema] = useState<NotionFormSchema | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [started, setStarted] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: retryKey는 "다시 시도"로 재요청하기 위한 값이다.
   useEffect(() => {
     if (!slug) return;
 
@@ -212,13 +214,20 @@ export default function ApplyPage() {
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, retryKey]);
 
   if (error) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center px-5 py-16 text-center">
-        <p className="typo-subheading text-primary-950">{error}</p>
-      </div>
+      <StatusMessage
+        headingLevel="h1"
+        title={error}
+        actions={
+          <>
+            <Button onClick={() => setRetryKey((n) => n + 1)}>다시 시도</Button>
+            <BackToActivitiesLink />
+          </>
+        }
+      />
     );
   }
 

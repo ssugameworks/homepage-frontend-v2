@@ -108,7 +108,7 @@ function ActivityCard({ activity, onOpen }: { activity: Activity; onOpen?: () =>
         <div className="flex flex-col items-start gap-4 lg:gap-6">
           <span className="flex items-center gap-2 rounded-2xl bg-gray-100 px-2 py-1">
             <img src={activity.icon} alt="" className="size-3.75" />
-            <span className="font-medium text-base text-gray-600 leading-normal">
+            <span className="font-medium text-base text-gray-700 leading-normal">
               {ACTIVITY_META[activity.id].label}
             </span>
           </span>

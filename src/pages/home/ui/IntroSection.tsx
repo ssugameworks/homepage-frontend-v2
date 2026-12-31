@@ -84,7 +84,7 @@ export function IntroSection() {
           <span>함께 배우고 직접 만들어봐요</span>
         </h2>
 
-        <p className="font-medium text-base text-gray-500 leading-normal lg:text-lg">
+        <p className="font-medium text-base text-text-tertiary leading-normal lg:text-lg">
           <span className="lg:hidden">
             스터디와 멘토링으로 배우고,
             <br />

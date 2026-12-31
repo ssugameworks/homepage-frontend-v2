@@ -13,7 +13,7 @@ export function PaymentInfoStep({ form }: { form: RegisterFormApi }) {
         <p id={labelId} className="typo-heading3 typo-bold text-primary-950">
           군휴학생이신가요?
         </p>
-        <p className="typo-body2 text-gray-500">군휴학생은 회비가 면제돼요 (0원)</p>
+        <p className="typo-body2 text-text-tertiary">군휴학생은 회비가 면제돼요 (0원)</p>
       </div>
 
       <form.Field name="paymentStatus">
