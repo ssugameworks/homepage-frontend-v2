@@ -1,7 +1,7 @@
 name: Deploy
 
 # main에 푸시하면 gameworks.pages.dev에 배포한다.
-# 서버 환경 변수와 KV 바인딩은 Cloudflare Pages의 gameworks 프로젝트에서 관리한다.
+# 서버 환경 변수와 KV 바인딩은 Product Team 계정의 Cloudflare Pages gameworks 프로젝트에서 관리한다.
 on:
   push:
     branches: [main]
@@ -34,5 +34,5 @@ jobs:
       - name: Deploy
         run: bunx wrangler pages deploy dist --project-name=gameworks --branch=main
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.GAMEWORKS_CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.GAMEWORKS_CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
