@@ -14,6 +14,15 @@
 @custom-variant short (@media (max-height: 960px));
 
 /**
+ * Radix는 열림 상태를 data-open이 아니라 data-state로 알려 준다.
+ * 이 둘이 없으면 data-open:, data-closed: 로 쓴 열고 닫는 애니메이션이 하나도 돌지 않는다.
+ */
+@custom-variant data-open (
+  &:where([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"])
+);
+@custom-variant data-closed (&:where([data-state="closed"]));
+
+/**
  * Tailwind v4 theme bridge
  * → bg-primary-950, text-gray-700, text-text-primary 등으로 사용
  */
