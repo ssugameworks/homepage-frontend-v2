@@ -1,6 +1,7 @@
 import type { RegisterForm } from "./types";
 
 export const INITIAL_REGISTER_FORM: RegisterForm = {
+  isEligible: null,
   name: "",
   phone: "",
   studentId: "",

@@ -4,3 +4,9 @@ export const SOCIAL_CHANNELS = {
   discord: { name: "Discord", href: "https://discord.com/invite/V5AGH3pdhF" },
   github: { name: "GitHub", href: "https://github.com/ssugameworks" },
 } as const;
+
+/** 누르면 게임웍스 계정과의 대화창이 바로 열린다. */
+export const INSTAGRAM_DM = {
+  handle: "gameworks_official",
+  href: "https://ig.me/m/gameworks_official",
+} as const;

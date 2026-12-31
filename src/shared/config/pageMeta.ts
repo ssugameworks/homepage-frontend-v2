@@ -36,7 +36,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   },
   [ROUTES.CONTACT]: {
     title: "문의 | 게임웍스",
-    description: "가입, 활동, 개인정보에 대해 궁금한 점을 이메일과 SNS로 물어보세요.",
+    description: "가입과 활동은 Instagram DM으로, 협찬과 대회, 운영 문의는 이메일로 보내 주세요.",
   },
   [ROUTES.REGISTER]: {
     title: "가입하기 | 게임웍스",

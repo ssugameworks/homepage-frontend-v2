@@ -3,7 +3,7 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { tv } from "tailwind-variants";
-import { useSiteSettings } from "@/entities/site-setting";
+import { type SiteSettings, useSiteSettings } from "@/entities/site-setting";
 import { ROUTES } from "@/shared/config";
 import { sectionColumnClass, sectionTitleClass } from "./section";
 
@@ -20,11 +20,23 @@ const chevron = tv({
   },
 });
 
+/** 노션 "사이트 설정"의 가입 대상을 따른다. */
+const MEMBERSHIP_ANSWER: Record<SiteSettings["membership"], string> = {
+  all: "숭실대학교 학생이라면 전공과 학년에 상관없이 누구나 가입할 수 있어요. 휴학 중이어도 괜찮아요.",
+  college:
+    "숭실대학교 IT대학 학생이라면 전공과 학년에 상관없이 가입할 수 있어요. 휴학 중이어도 괜찮아요.",
+  department:
+    "IT대학 글로벌미디어학부 학생이라면 학년에 상관없이 가입할 수 있어요. 휴학 중이어도 괜찮아요.",
+};
+
 // TODO: FAQ 내용 확정 필요 (Figma memo — 실제 내용으로 채워야 함)
-const FAQ_ITEMS: { question: string; answer: string | ((amount?: number) => string) }[] = [
+const FAQ_ITEMS: { question: string; answer: string | ((settings?: SiteSettings) => string) }[] = [
   {
     question: "가입 대상은 어떻게 되나요?",
-    answer: "숭실대학교 재학생이라면 전공과 학년에 상관없이 누구나 가입할 수 있어요.",
+    answer: (settings) =>
+      settings
+        ? MEMBERSHIP_ANSWER[settings.membership]
+        : "학기마다 다를 수 있어요. 가입할 때 안내해 드려요.",
   },
   {
     question: "활동은 얼마나 자주 하나요?",
@@ -33,9 +45,9 @@ const FAQ_ITEMS: { question: string; answer: string | ((amount?: number) => stri
   },
   {
     question: "회비는 얼마인가요?",
-    answer: (amount) =>
-      amount
-        ? `학기당 ${amount.toLocaleString("ko-KR")}원이며, 군휴학생은 회비가 면제돼요.`
+    answer: (settings) =>
+      settings?.payment
+        ? `학기당 ${settings.payment.amount.toLocaleString("ko-KR")}원이며, 군휴학생은 회비가 면제돼요.`
         : "학기마다 내고, 군휴학생은 면제돼요. 금액은 가입할 때 안내해 드려요.",
   },
 ];
@@ -47,7 +59,7 @@ export function FaqSection() {
   const { data: settings } = useSiteSettings();
 
   return (
-    <section className="bg-surface-white py-20 lg:py-28" aria-label="자주 묻는 질문">
+    <section id="faq" className="bg-surface-white py-20 lg:py-28" aria-label="자주 묻는 질문">
       <div className={`grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16 ${sectionColumnClass}`}>
         <div className="flex flex-col items-start gap-2">
           <h2 className={sectionTitleClass}>자주 묻는 질문</h2>
@@ -96,9 +108,7 @@ export function FaqSection() {
                       className="overflow-hidden"
                     >
                       <p className="text-pretty break-keep pr-11 pb-6 text-body1 text-gray-700 leading-relaxed">
-                        {typeof item.answer === "string"
-                          ? item.answer
-                          : item.answer(settings?.payment?.amount)}
+                        {typeof item.answer === "string" ? item.answer : item.answer(settings)}
                       </p>
                     </motion.section>
                   ) : null}

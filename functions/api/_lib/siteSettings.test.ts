@@ -29,6 +29,7 @@ describe("사이트 설정", () => {
         accountHolder: "김*임",
       },
       contactEmail: "club@example.com",
+      membership: "all",
     });
   });
 
@@ -47,6 +48,19 @@ describe("사이트 설정", () => {
   it("계좌번호가 두 줄이면 고르지 않고 숨긴다", () => {
     const duplicated = [...rows(VALUES), ...rows({ 계좌번호: "111-111-111111" })];
     expect(toSiteSettings(duplicated).payment).toBeNull();
+  });
+
+  it.each([
+    ["전체", "all"],
+    ["", "all"],
+    ["글로벌미디어학부", "department"],
+    ["글로벌 미디어학부만", "department"],
+    ["글미", "department"],
+    ["IT대학 글로벌미디어학부", "department"],
+    ["아대", "college"],
+    ["IT대학", "college"],
+  ])("가입 대상이 '%s'면 %s로 읽는다", (value, expected) => {
+    expect(toSiteSettings(rows({ ...VALUES, "가입 대상": value })).membership).toBe(expected);
   });
 
   it("이메일 형식이 아니면 숨긴다", () => {
