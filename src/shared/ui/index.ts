@@ -44,6 +44,7 @@ export type { SectionHeadingProps } from "./SectionHeading";
 export { SectionHeading } from "./SectionHeading";
 export type { SelectProps } from "./Select";
 export { Select } from "./Select";
+export { SpeechBubble } from "./SpeechBubble";
 export type { StatusMessageProps } from "./StatusMessage";
 export { StatusMessage } from "./StatusMessage";
 export { sheetDialogClass, sheetDialogOverlayClass } from "./sheetDialog";

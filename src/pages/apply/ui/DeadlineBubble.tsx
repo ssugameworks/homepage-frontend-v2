@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { tv } from "tailwind-variants";
-import TooltipTail from "@/shared/assets/icons/tooltip-tail.svg";
+import { SpeechBubble } from "@/shared/ui";
 import { formatTimeLeft, isLastMinutes } from "../lib/deadline";
 
 const time = tv({
@@ -37,15 +37,13 @@ export function DeadlineBubble({ deadline, onExpire }: { deadline: number; onExp
 
   return (
     // timer 역할은 바뀔 때마다 읽지 않아서, 스크린리더가 매초 끼어들지 않는다.
-    // 그림자는 몸통과 꼬리가 한 덩어리로 보이도록 바깥에서 한 번만 준다.
     <div
       role="timer"
-      className="fade-in zoom-in-50 -translate-x-1/2 absolute top-2 left-1/2 flex origin-bottom animate-in flex-col items-center drop-shadow-[0_4px_14px_rgba(0,12,30,0.14)] delay-700 duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] fill-mode-backwards motion-reduce:animate-none"
+      className="fade-in zoom-in-50 -translate-x-1/2 absolute top-2 left-1/2 origin-bottom animate-in delay-700 duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] fill-mode-backwards motion-reduce:animate-none"
     >
-      <p className="flex min-h-13.5 items-center gap-1.5 whitespace-nowrap rounded-[18px] bg-white px-5.5 py-3 font-bold text-[#000c1e]/80 text-[19px] leading-normal">
+      <SpeechBubble>
         마감까지 <span className={time({ urgent: isLastMinutes(deadline, now) })}>{timeLeft}</span>
-      </p>
-      <img src={TooltipTail} alt="" className="-mt-px" />
+      </SpeechBubble>
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
 import { checkMembership, submitFormAnswers } from "../api/applyFormApi";
 import { canProceedField, FIELD_KINDS } from "../model/fieldKinds";
 import type { NotionFormSchema } from "../model/types";
+import { DraftSavedBubble } from "./DraftSavedBubble";
 
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string;
 
@@ -163,6 +164,9 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
       values.studentId === values.verifiedStudentId,
   };
 
+  // 질문마다 뜨면 번거로우니 처음 만나는 긴 답변에서만 알려 준다.
+  const firstLongTextId = schema.fields.find((field) => field.kind === "long_text")?.id;
+
   const notionQuestionSteps: StepDefinition<typeof form>[] = schema.fields.map((field) => {
     const { render, schema: toSchema } = FIELD_KINDS[field.kind];
     const answerSchema = toSchema(field);
@@ -171,7 +175,14 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
       id: field.id,
       render: (f) => (
         <f.Field name={field.id} validators={fieldValidators(answerSchema)}>
-          {(fieldApi) => render(fieldApi, field, fieldError(fieldApi, answerSchema))}
+          {(fieldApi) =>
+            render(
+              fieldApi,
+              field,
+              fieldError(fieldApi, answerSchema),
+              field.id === firstLongTextId ? <DraftSavedBubble /> : null
+            )
+          }
         </f.Field>
       ),
       canProceed: (values) => canProceedField(field.kind, field, values[field.id]),

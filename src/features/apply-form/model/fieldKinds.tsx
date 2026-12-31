@@ -15,7 +15,13 @@ import type { FieldKind, FieldSpec } from "./types";
 
 type FieldKindDef = {
   /** message는 보여 줄 오류. 없으면 질문의 힌트를 보여 준다. */
-  render: (field: AnyFieldApi, spec: FieldSpec, message?: string) => ReactNode;
+  render: (
+    field: AnyFieldApi,
+    spec: FieldSpec,
+    message?: string,
+    /** 입력칸 위에 띄울 안내. 긴 답변 칸만 쓴다. */
+    overlay?: ReactNode
+  ) => ReactNode;
   schema: (spec: FieldSpec) => z.ZodType;
 };
 
@@ -51,7 +57,12 @@ function shortTextSchema(spec: FieldSpec) {
   return spec.required ? base.trim().min(1, "답변을 입력해 주세요") : base;
 }
 
-function longTextRenderer(field: AnyFieldApi, spec: FieldSpec, message?: string) {
+function longTextRenderer(
+  field: AnyFieldApi,
+  spec: FieldSpec,
+  message?: string,
+  overlay?: ReactNode
+) {
   const value: string = field.state.value ?? "";
   return (
     <TextArea
@@ -65,6 +76,7 @@ function longTextRenderer(field: AnyFieldApi, spec: FieldSpec, message?: string)
       hint={message ?? spec.hint}
       state={message ? "error" : "default"}
       maxLength={spec.maxLength}
+      overlay={overlay}
       autoFocus
     />
   );

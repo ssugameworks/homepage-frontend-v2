@@ -20,6 +20,8 @@ export type TextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   hint?: string;
   /** 글자 수 카운터 분모. 생략하면 `maxLength`를 그대로 쓴다. */
   maxLengthDisplay?: number;
+  /** 입력칸 위에 겹쳐 띄울 안내. absolute로 놓는다. */
+  overlay?: ReactNode;
 };
 
 function initialLength(value: TextAreaProps["value"], defaultValue: TextAreaProps["defaultValue"]) {
@@ -70,6 +72,7 @@ export function TextArea({
   state = "default",
   hint,
   maxLengthDisplay,
+  overlay,
   className,
   id,
   value,
@@ -105,16 +108,19 @@ export function TextArea({
           {label}
         </label>
       ) : null}
-      <textarea
-        id={fieldId}
-        value={value}
-        defaultValue={defaultValue}
-        onChange={handleChange}
-        aria-invalid={state === "error" || undefined}
-        aria-describedby={describedBy}
-        className={textareaClass()}
-        {...rest}
-      />
+      <div className="relative flex w-full">
+        <textarea
+          id={fieldId}
+          value={value}
+          defaultValue={defaultValue}
+          onChange={handleChange}
+          aria-invalid={state === "error" || undefined}
+          aria-describedby={describedBy}
+          className={textareaClass()}
+          {...rest}
+        />
+        {overlay}
+      </div>
       <div className="flex w-full items-start justify-between gap-4">
         <div className="min-w-0">
           <FieldHint id={hintId} state={state}>

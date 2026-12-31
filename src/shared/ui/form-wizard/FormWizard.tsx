@@ -58,11 +58,11 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   onFinish,
   onExit,
 }: FormWizardProps<TFormApi>) {
-  const [stepIndex, setStepIndex] = useState<number | "complete">(() => {
-    const saved = readProgress(storageKey);
-    if (!saved) return 0;
-    return resolveRestoredStep(steps, saved.stepId, mergeSavedValues(form, saved));
-  });
+  // 처음 읽은 값을 들고 있어야, 복원하기 전에 빈 폼이 저장돼도 잃지 않는다.
+  const [saved] = useState(() => readProgress(storageKey));
+  const [stepIndex, setStepIndex] = useState<number | "complete">(() =>
+    saved ? resolveRestoredStep(steps, saved.stepId, mergeSavedValues(form, saved)) : 0
+  );
   const [direction, setDirection] = useState<1 | -1>(1);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<FormNoticeProps | null>(null);
@@ -75,7 +75,6 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   // 저장된 입력값 복원 — 마운트 시 한 번만.
   // biome-ignore lint/correctness/useExhaustiveDependencies: 마운트 시 1회만 실행되어야 함
   useEffect(() => {
-    const saved = readProgress(storageKey);
     if (saved) restoreValues(form, saved);
   }, []);
 
@@ -87,7 +86,15 @@ export function FormWizard<TFormApi extends AnyFormApi>({
       sessionStorage.setItem(storageKey, JSON.stringify(progress));
     }, PERSIST_DEBOUNCE_MS)
   ).current;
-  useEffect(() => () => persistProgress.cancel(), [persistProgress]);
+  // 입력하자마자 새로고침해도 마지막 글자까지 남도록, 기다리던 저장을 바로 끝낸다.
+  useEffect(() => {
+    const flush = () => persistProgress.flush();
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [persistProgress]);
 
   useEffect(() => {
     if (stepIndex === "complete" || !currentStep) return;

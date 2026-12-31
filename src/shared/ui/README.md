@@ -16,6 +16,7 @@ ui/
 ├── TextArea/
 ├── FadeImage/
 ├── FieldHint/
+├── SpeechBubble/
 └── form-wizard/   # 폼 마법사 뼈대 (FormWizard, StepHeading, StepIndicator, Turnstile 등)
 ```
 
