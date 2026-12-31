@@ -6,7 +6,7 @@ import { IconArrowRight } from "@/shared/assets";
 import heroBackground from "@/shared/assets/backgrounds/hero.png";
 import { ROUTES } from "@/shared/config";
 import { smoothScrollTo, todayKstDateString } from "@/shared/lib";
-import { GlassLayer } from "@/shared/ui";
+import { GlassLayer, LIVE_BACKDROP_PROPS } from "@/shared/ui";
 import { glassButtonClass } from "./glassButton";
 
 /** 게임웍스 소개 히어로 섹션. */
@@ -27,7 +27,7 @@ export function HeroSection() {
         src={heroBackground}
         alt=""
         aria-hidden="true"
-        data-glisse-backdrop=""
+        {...LIVE_BACKDROP_PROPS}
         className="-z-10 absolute inset-0 size-full max-w-none animate-hero-drift object-cover object-[72%_center] will-change-transform motion-reduce:animate-none md:object-center"
       />
 

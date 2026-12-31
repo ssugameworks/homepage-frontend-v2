@@ -1,5 +1,5 @@
 import quoteBackground from "@/shared/assets/backgrounds/introduce-hero.png";
-import { GlassLayer } from "@/shared/ui";
+import { GlassLayer, LIVE_BACKDROP_PROPS } from "@/shared/ui";
 
 /** 창립자의 말. 누가 한 말인지는 작게, 말 자체를 크게 보여 준다. */
 export function FounderQuoteSection() {
@@ -14,7 +14,7 @@ export function FounderQuoteSection() {
         src={quoteBackground}
         alt=""
         aria-hidden="true"
-        data-glisse-backdrop=""
+        {...LIVE_BACKDROP_PROPS}
         className="-z-20 absolute inset-x-0 top-0 h-[118%] w-full max-w-none object-cover object-top opacity-65"
       />
 

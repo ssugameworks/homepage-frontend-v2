@@ -1,4 +1,5 @@
 import introduceHeroBackground from "@/shared/assets/backgrounds/introduce-hero.png";
+import { LIVE_BACKDROP_PROPS } from "@/shared/ui";
 
 /** 어떤 곳인지 한 번에 알려 주는 첫 화면. 다음 구간이 살짝 보이도록 화면을 다 채우지 않는다. */
 export function HeroSection() {
@@ -13,7 +14,7 @@ export function HeroSection() {
         src={introduceHeroBackground}
         alt=""
         aria-hidden="true"
-        data-glisse-backdrop=""
+        {...LIVE_BACKDROP_PROPS}
         className="-z-20 absolute inset-x-0 top-0 h-[118%] w-full max-w-none animate-hero-drift object-cover object-top will-change-transform motion-reduce:animate-none"
       />
       <div

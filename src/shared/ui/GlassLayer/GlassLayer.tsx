@@ -51,8 +51,7 @@ const GLASS_STYLE = {
  * 뒤 배경을 굴절시키는 유리 판. 링크나 버튼 안에 넣으면 그 모양대로 배경에 깔린다.
  *
  * - 부모에 `relative isolate`와 모서리 반경이 있어야 한다.
- * - 본문 안에서는 뒤에 놓인 이미지에 `data-glisse-backdrop=""`을 붙여야 Safari에서도 굴절된다.
- *   헤더처럼 본문 위에 떠 있는 유리는 LIVE_BACKDROP_PROPS가 맡는다.
+ * - 본문 안에서는 뒤에 놓인 이미지에 LIVE_BACKDROP_PROPS를 펼쳐 넣어야 Safari에서도 굴절된다.
  * - 뒤에 이미지가 없는 단색 배경에서는 효과가 거의 보이지 않는다.
  */
 export function GlassLayer({ tone = "clear", lens = "strong", tint }: GlassLayerProps) {
