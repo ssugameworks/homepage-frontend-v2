@@ -9,8 +9,8 @@ import { useHeaderSurface, useMobileMenu } from "../lib";
 import type { HeaderProps } from "./Header.types";
 import { MobileMenu } from "./MobileMenu";
 
-/** 첫 화면이 어두운 히어로인 페이지. 헤더가 자리를 차지하지 않고 히어로 위에 겹친다. */
-const HERO_PATHS: string[] = [ROUTES.HOME, ROUTES.INTRODUCE];
+/** 첫 구간의 배경이 화면 맨 위까지 이어지는 페이지. 헤더가 자리를 차지하지 않고 그 위에 겹친다. */
+const OVERLAY_PATHS: string[] = [ROUTES.HOME, ROUTES.INTRODUCE, ROUTES.ACTIVITIES];
 
 const header = tv({
   slots: {
@@ -64,7 +64,9 @@ export function Header({ className, activeItem }: HeaderProps) {
 
   return (
     <>
-      {HERO_PATHS.includes(location.pathname) ? null : <div aria-hidden className="h-16 lg:h-20" />}
+      {OVERLAY_PATHS.includes(location.pathname) ? null : (
+        <div aria-hidden className="h-16 lg:h-20" />
+      )}
       <header ref={rootRef} className={root({ className })}>
         {/* 모바일 메뉴가 열리면 헤더 자리도 메뉴와 같은 색으로 채운다. */}
         <div
@@ -72,7 +74,7 @@ export function Header({ className, activeItem }: HeaderProps) {
           className={`-z-10 absolute inset-0 transition-opacity duration-240 lg:hidden ${isDark ? "bg-primary-950" : "bg-surface-white"} ${menu.isOpen ? "opacity-100" : "opacity-0"}`}
         />
 
-        <div className="mx-auto flex h-full max-w-360 items-center justify-between px-6 lg:px-20">
+        <div className="mx-auto flex h-full max-w-268 items-center justify-between px-6">
           <Link
             to={ROUTES.HOME}
             aria-label="GAMEWORKS 홈"
@@ -88,7 +90,7 @@ export function Header({ className, activeItem }: HeaderProps) {
             aria-label="주요 메뉴"
             className={glass({ class: "hidden items-center p-1.5 lg:flex" })}
           >
-            <GlassLayer tone={glassTone} />
+            <GlassLayer tone={glassTone} lens="smooth" />
             <Link to={ROUTES.HOME} aria-label="GAMEWORKS 홈" inert={showLogo} className={mark()}>
               <IconLogoMark aria-hidden className="size-5.5 shrink-0" />
             </Link>
@@ -118,7 +120,7 @@ export function Header({ className, activeItem }: HeaderProps) {
               class: `size-11 cursor-pointer lg:hidden ${menu.isOpen ? "shadow-none" : ""}`,
             })}
           >
-            {menu.isOpen ? null : <GlassLayer tone={glassTone} />}
+            {menu.isOpen ? null : <GlassLayer tone={glassTone} lens="smooth" />}
             <span
               className={`${menuLine} ${menu.isOpen ? "top-[21px] rotate-45" : "top-[18px]"}`}
             />

@@ -14,8 +14,28 @@ const TONE = {
   lightClear: "rgb(255 255 255 / 0.35)",
 } as const;
 
+const LENS = {
+  /** 가장자리에서 배경이 크게 꺾인다. 이미지 위의 버튼이나 카드에 쓴다. */
+  strong: {
+    "--lg-glass-bend": 3.4,
+    "--lg-glass-depth": 0.75,
+    "--lg-glass-dispersion": 1.4,
+  },
+  /**
+   * 가운데까지 완만하게 휜다. 글자가 놓인 얇은 막대에 쓴다.
+   * strong을 쓰면 위아래에 배경이 뒤집혀 비쳐, 가운데가 따로 떨어진 사각형처럼 보인다.
+   */
+  smooth: {
+    "--lg-glass-bend": 1.2,
+    "--lg-glass-depth": 1,
+    "--lg-glass-dispersion": 0.5,
+    "--lg-blur": "3px",
+  },
+} satisfies Record<string, Record<`--${string}`, string | number>>;
+
 export type GlassLayerProps = {
   tone?: keyof typeof TONE;
+  lens?: keyof typeof LENS;
   /** 유리에 입힐 색. 지정하면 tone 대신 쓴다 */
   tint?: string;
 };
@@ -27,9 +47,6 @@ const GLASS_STYLE = {
   zIndex: -1,
   borderRadius: "inherit",
   pointerEvents: "none",
-  "--lg-glass-bend": 3.4,
-  "--lg-glass-depth": 0.75,
-  "--lg-glass-dispersion": 1.4,
   "--lg-rim-shine": 0.55,
 } as CSSProperties;
 
@@ -41,10 +58,17 @@ const GLASS_STYLE = {
  *   헤더처럼 본문 위에 떠 있는 유리는 LIVE_BACKDROP_PROPS가 맡는다.
  * - 뒤에 이미지가 없는 단색 배경에서는 효과가 거의 보이지 않는다.
  */
-export function GlassLayer({ tone = "clear", tint }: GlassLayerProps) {
+export function GlassLayer({ tone = "clear", lens = "strong", tint }: GlassLayerProps) {
   const color = TONE[tone];
   // 투명도 줄이기 설정에서는 유리 대신 Canvas 색이 깔린다. 위에 놓인 글자가 읽히는 쪽을 쓴다.
   const theme = tone.startsWith("light") ? "light" : "dark";
+
+  const style: CSSProperties & Record<`--${string}`, string | number> = {
+    ...GLASS_STYLE,
+    ...LENS[lens],
+    colorScheme: theme,
+    "--lg-glass-clear": color,
+  };
 
   return (
     <Suspense
@@ -56,13 +80,7 @@ export function GlassLayer({ tone = "clear", tint }: GlassLayerProps) {
         />
       }
     >
-      <Glass
-        aria-hidden
-        variant="clear"
-        data-theme={theme}
-        tint={tint}
-        style={{ ...GLASS_STYLE, colorScheme: theme, "--lg-glass-clear": color } as CSSProperties}
-      />
+      <Glass aria-hidden variant="clear" data-theme={theme} tint={tint} style={style} />
     </Suspense>
   );
 }

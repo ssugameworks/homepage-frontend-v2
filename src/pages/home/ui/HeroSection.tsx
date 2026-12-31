@@ -1,7 +1,7 @@
 import NumberFlow from "@number-flow/react";
 import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useActivities } from "@/entities/activity";
+import { getApplyStatus, useActivities } from "@/entities/activity";
 import { IconArrowRight } from "@/shared/assets";
 import heroBackground from "@/shared/assets/backgrounds/hero.png";
 import { ROUTES } from "@/shared/config";
@@ -12,9 +12,9 @@ import { glassButtonClass } from "./glassButton";
 /** 게임웍스 소개 히어로 섹션. */
 export function HeroSection() {
   const { data: activities } = useActivities();
-  // 지금 참여할 수 있는(신청 마감 전) 활동 수. 로딩 중이거나 실패 시 null로 두어 문구를 숨긴다.
+  // 지금 신청할 수 있는 활동 수. 로딩 중이거나 실패 시 null로 두어 문구를 숨긴다.
   const recruitingCount = activities
-    ? activities.filter((activity) => activity.applyEndDate >= todayKstDateString()).length
+    ? activities.filter((item) => getApplyStatus(item, todayKstDateString()) === "open").length
     : null;
 
   return (
@@ -31,7 +31,7 @@ export function HeroSection() {
         className="-z-10 absolute inset-0 size-full max-w-none animate-hero-drift object-cover object-[72%_center] will-change-transform motion-reduce:animate-none md:object-center"
       />
 
-      <div className="mx-auto flex w-full max-w-360 flex-col gap-10 px-9.25 md:gap-8 md:px-25">
+      <div className="mx-auto flex w-full max-w-268 flex-col gap-10 px-6 md:gap-8">
         <h1 className="flex flex-col gap-2 whitespace-pre-line font-bold text-4xl text-white leading-tight tracking-dense md:text-6xl lg:text-[80px]">
           <span>배우고 도전하며,</span>
           <span>가치를 만드는 사람으로</span>

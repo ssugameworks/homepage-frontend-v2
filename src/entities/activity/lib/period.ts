@@ -11,6 +11,21 @@ export const formatDate = (dateStr: string) => {
 export const formatPeriod = (start: string, end: string) =>
   `${formatDate(start)} ~ ${formatDate(end)}`;
 
+/** "2026-01-10" -> "1월 10일 (토)" */
+export const formatDay = (dateStr: string) => {
+  const date = dayjs(dateStr);
+  return `${date.month() + 1}월 ${date.date()}일 (${WEEKDAY_KO[date.day()]})`;
+};
+
+/** 활동하는 날. 하루짜리면 날짜 하나만, 날짜가 비어 있으면 빈 문자열을 준다. */
+export const formatActivityDays = ({
+  activityStartDate: start,
+  activityEndDate: end,
+}: Pick<ActivityListItem, "activityStartDate" | "activityEndDate">) => {
+  const days = [...new Set([start, end])].filter(Boolean);
+  return days.map(formatDay).join(" ~ ");
+};
+
 export type ActivitySummary = {
   applyPeriod: string;
   activityPeriod: string;
