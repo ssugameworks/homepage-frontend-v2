@@ -6,7 +6,7 @@ type Milestone = {
   description: string;
 };
 
-/** 최신순. 새 연혁은 맨 위에 더한다. 첫 항목만 크게 보이고 나머지는 같은 크기의 줄로 쌓인다. */
+/** 최신순. 새 연혁은 맨 위에 더한다. 첫 항목만 크게 보이고 나머지는 같은 크기로 이어진다. */
 const MILESTONES: Milestone[] = [
   {
     year: "2025",
@@ -37,26 +37,38 @@ const MILESTONES: Milestone[] = [
   },
 ];
 
+/**
+ * 연도, 점, 내용이 한 줄에 놓이고 세로선이 점과 점을 잇는다.
+ * 모바일은 선이 왼쪽 끝에 오고 연도가 내용 위로 올라간다.
+ * 점과 선의 위치는 연도 글자의 가운데에 맞춘 값이라, 연도 크기를 바꾸면 함께 고쳐야 한다.
+ */
 const row = tv({
   slots: {
-    item: "grid gap-x-10 gap-y-2 lg:grid-cols-[12rem_1fr_1fr] lg:items-baseline",
-    year: "whitespace-nowrap font-bold leading-none tracking-dense",
-    title: "font-bold text-primary-950 tracking-dense",
-    description: "text-pretty text-gray-700",
+    item: "relative pb-14 pl-9 last:pb-0 lg:grid lg:grid-cols-[13rem_1fr] lg:pb-20 lg:pl-0",
+    line: "-translate-x-1/2 -bottom-3.5 lg:-bottom-4.5 absolute left-2 w-0.5 lg:left-52",
+    dot: "-translate-x-1/2 absolute left-2 rounded-full lg:left-52",
+    year: "block whitespace-nowrap font-bold leading-none tracking-dense",
+    body: "mt-3 lg:mt-0 lg:pl-12",
+    title: "font-bold text-primary-950 leading-tight tracking-dense",
+    description: "mt-2 max-w-xl text-pretty text-gray-700 leading-relaxed lg:mt-3",
   },
   variants: {
     latest: {
       true: {
-        item: "pb-12 lg:pb-16",
-        year: "mb-3 text-6xl text-primary-600 lg:mb-0 lg:text-7xl",
-        title: "text-2xl leading-tight lg:text-3xl",
-        description: "text-base leading-relaxed lg:text-lg lg:leading-relaxed",
+        line: "top-7.5 bg-linear-to-b from-primary-600 to-gray-300 lg:top-9",
+        dot: "top-5.5 size-4 bg-primary-600 ring-6 ring-primary-600/15 lg:top-7",
+        year: "text-6xl text-primary-600 lg:text-7xl",
+        body: "mt-4 lg:pt-4",
+        title: "text-2xl lg:text-3xl",
+        description: "text-base lg:text-lg lg:leading-relaxed",
       },
       false: {
-        item: "border-gray-200 border-t py-7 lg:py-8",
-        year: "text-xl text-primary-950 lg:text-2xl",
-        title: "text-lg leading-snug lg:text-xl",
-        description: "text-base leading-relaxed",
+        line: "top-3.5 bg-gray-300 lg:top-4.5",
+        dot: "top-2 size-3 border-2 border-primary-600 bg-surface-white lg:top-3",
+        year: "text-2xl text-primary-950 lg:text-4xl",
+        body: "lg:pt-0.5",
+        title: "text-xl lg:text-2xl",
+        description: "text-base",
       },
     },
   },
@@ -72,14 +84,20 @@ export function HistorySection() {
 
         <ol reversed className="flex flex-col">
           {MILESTONES.map((milestone, index) => {
-            const { item, year, title, description } = row({ latest: index === 0 });
+            const { item, line, dot, year, body, title, description } = row({
+              latest: index === 0,
+            });
             return (
               <li key={`${milestone.year}-${milestone.title}`} className={item()}>
+                {index < MILESTONES.length - 1 ? <span aria-hidden className={line()} /> : null}
+                <span aria-hidden className={dot()} />
                 <time dateTime={milestone.year} className={year()}>
                   {milestone.year}
                 </time>
-                <h3 className={title()}>{milestone.title}</h3>
-                <p className={description()}>{milestone.description}</p>
+                <div className={body()}>
+                  <h3 className={title()}>{milestone.title}</h3>
+                  <p className={description()}>{milestone.description}</p>
+                </div>
               </li>
             );
           })}
