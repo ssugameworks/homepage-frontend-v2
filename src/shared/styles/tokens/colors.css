@@ -52,20 +52,13 @@
   --color-border: rgba(255, 255, 255, 0.12);
   --color-overlay: rgba(255, 255, 255, 0.05);
 
-  /**
-   * Button — Figma button/primary-mixed, primary-mixed-hover, secondary-mixed
-   * layered gradients: color overlay on white
-   */
-  --color-button-primary:
-    linear-gradient(90deg, rgba(26, 122, 255, 0.9) 0%, rgba(26, 122, 255, 0.9) 100%),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.7) 100%);
-  --color-button-primary-hover:
-    linear-gradient(90deg, rgba(0, 96, 229, 0.9) 0%, rgba(0, 96, 229, 0.9) 100%),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.7) 100%);
+  /** Button — 사이트 전체가 같은 파랑을 쓴다. */
+  --color-button-primary: linear-gradient(var(--color-primary-600), var(--color-primary-600));
+  --color-button-primary-hover: linear-gradient(var(--color-primary-700), var(--color-primary-700));
   --color-button-disabled: linear-gradient(var(--color-gray-200), var(--color-gray-200));
   --color-button-solid: var(--color-primary-500);
   --color-button-solid-hover: var(--color-primary-600);
-  --color-button-outline: rgba(43, 132, 255, 0.97);
+  --color-button-outline: var(--color-primary-600);
   --color-button-disabled-text: var(--color-gray-700);
 
   /* Accent — form validation */

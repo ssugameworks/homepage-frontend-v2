@@ -1,11 +1,14 @@
 import { type InputHTMLAttributes, type ReactNode, useId } from "react";
 import { tv } from "tailwind-variants";
 import { FieldHint } from "../FieldHint";
+import { fieldLabelClass } from "../questionTitle";
 
 export type TextFieldState = "default" | "error";
 
 export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   label?: ReactNode;
+  /** 질문이 하나뿐인 스텝이면 "question"으로 라벨을 그 화면의 제목으로 키운다. */
+  labelStyle?: "field" | "question";
   state?: TextFieldState;
   /** 도움말 또는 에러 메시지. input의 `aria-describedby`에 자동 연결된다. */
   hint?: string;
@@ -16,9 +19,8 @@ export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size">
 const textField = tv({
   slots: {
     base: "flex w-full flex-col items-start",
-    label: "px-2 py-1 typo-caption text-primary-950 md:typo-body1",
     input: [
-      "h-12.75 w-full rounded-2xl border-2 border-solid bg-transparent px-4.25 py-0 outline-none transition-colors duration-150",
+      "h-14 w-full rounded-2xl border-2 border-solid bg-transparent px-4 py-0 outline-none transition-colors duration-150",
       "typo-subheading typo-medium text-primary-950",
       "placeholder:font-medium placeholder:text-gray-400",
     ],
@@ -47,6 +49,7 @@ const textField = tv({
  */
 export function TextField({
   label,
+  labelStyle = "field",
   state = "default",
   hint,
   addon,
@@ -57,7 +60,7 @@ export function TextField({
   const generatedId = useId();
   const fieldId = id ?? generatedId;
   const hintId = hint ? `${fieldId}-hint` : undefined;
-  const { base, label: labelClass, input } = textField({ state });
+  const { base, input } = textField({ state });
 
   const inputElement = (
     <input
@@ -72,7 +75,7 @@ export function TextField({
   return (
     <div className={base({ className })}>
       {label ? (
-        <label htmlFor={fieldId} className={labelClass()}>
+        <label htmlFor={fieldId} className={fieldLabelClass[labelStyle]}>
           {label}
         </label>
       ) : null}

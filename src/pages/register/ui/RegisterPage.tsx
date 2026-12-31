@@ -73,13 +73,11 @@ export default function RegisterPage() {
       steps={steps}
       submitErrorTitle="가입 신청을 보내지 못했어요"
       storageKey="register-form"
-      title={
-        <h1 className="flex flex-wrap items-center justify-center text-center font-bold text-primary-950">
-          <span className="typo-heading2 md:typo-heading1">GAMEWORKS</span>
-          <span className="typo-heading3 md:text-4xl md:leading-normal">에 지원하기</span>
-        </h1>
+      title="게임웍스 가입"
+      completeSlot={
+        <CompleteStep title="가입을 신청했어요" subtitle="함께하는 순간을 기대하고 있을게요" />
       }
-      completeSlot={<CompleteStep />}
+      completeLabel="활동 보러 가기"
       onComplete={() => submitRegisterForm(form.state.values)}
       onFinish={() => navigate(ROUTES.ACTIVITIES)}
       onExit={() => navigate(ROUTES.HOME)}

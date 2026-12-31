@@ -11,18 +11,21 @@ export type FieldHintProps = {
   children?: ReactNode;
 };
 
-const hint = tv({
-  base: "mt-1 px-2 typo-body2",
-  variants: {
-    state: {
-      default: "text-primary-600",
-      error: "text-accent-red",
+const hint = tv(
+  {
+    base: "pt-2 text-body2",
+    variants: {
+      state: {
+        default: "text-gray-700",
+        error: "text-accent-red",
+      },
+    },
+    defaultVariants: {
+      state: "default",
     },
   },
-  defaultVariants: {
-    state: "default",
-  },
-});
+  { twMerge: false }
+);
 
 /** TextField/TextArea 하단 도움말/에러 메시지. */
 export function FieldHint({ id, state = "default", children }: FieldHintProps) {

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { tv } from "tailwind-variants";
+import { formColumnClass } from "../form-wizard/formColumn";
 
 type StatusAction = { label: string; disabled?: boolean } & (
   | { to: string; onClick?: never }
@@ -19,9 +20,9 @@ export type StatusMessageProps = {
   /**
    * - page: 페이지 전체를 대신한다
    * - section: 제목이 있는 페이지에서 한 구획만 대신한다
-   * - card: 신청 폼처럼 가운데 카드가 놓이는 화면에 쓴다
+   * - form: 가입·신청 화면에서 질문이 놓이던 자리에 쓴다
    */
-  layout?: "page" | "section" | "card";
+  layout?: "page" | "section" | "form";
 };
 
 const status = tv(
@@ -55,15 +56,13 @@ const status = tv(
           primary: "h-11 rounded-full px-6 text-body1",
           secondary: "text-body1",
         },
-        card: {
-          root: "flex-1 items-center justify-center px-5 py-16 md:px-6",
-          box: "w-full max-w-130 rounded-[1.25rem] bg-surface-white p-8 shadow-[0_4px_16px_rgba(0,0,0,0.08)] md:p-12",
-          title: "text-heading2 md:text-heading1",
-          description: "mt-3 text-body1 md:text-subheading",
-          actions: "mt-10 w-full flex-col gap-2 md:mt-14",
-          primary:
-            "h-14 w-full rounded-2xl text-subheading [background-image:var(--color-button-primary)]",
-          secondary: "text-body1",
+        form: {
+          root: formColumnClass,
+          title: "text-3xl lg:text-heading1",
+          description: "mt-3 text-subheading",
+          actions: "mt-10 gap-6",
+          primary: "h-14 rounded-full px-8 text-subheading",
+          secondary: "text-subheading",
         },
       },
     },

@@ -20,7 +20,7 @@ type PrivacyConsentFieldProps = {
 
 /**
  * "동의합니다" 체크박스만 눈에 띄게 두고, 실제 고지 항목(수집 목적/항목/보유기간/국외이전 등)은
- * "전체 내용 보기"를 눌렀을 때만 다이얼로그로 보여준다. 체크 전에 반드시 필요한 정보는
+ * "내용 보기"를 눌렀을 때만 다이얼로그로 보여준다. 체크 전에 반드시 필요한 정보는
  * 다이얼로그를 통해 확인할 수 있어야 하므로, 체크박스 자체를 가리지는 않는다.
  */
 export function PrivacyConsentField({
@@ -34,20 +34,22 @@ export function PrivacyConsentField({
   const [detailOpen, setDetailOpen] = useState(false);
 
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-gray-200 border-solid pr-4 transition-colors duration-150 has-checked:border-primary-600 has-checked:bg-primary-600/5">
       <Checkbox
         name={name}
         checked={checked}
         onChange={(e) => onCheckedChange(e.target.checked)}
         label={checkboxLabel}
+        className="flex-1 self-stretch py-3 pl-4"
       />
 
       <button
         type="button"
         onClick={() => setDetailOpen(true)}
-        className="shrink-0 whitespace-nowrap typo-body2 text-(--color-button-outline) underline"
+        aria-label={`${title} 내용 보기`}
+        className="h-11 shrink-0 cursor-pointer whitespace-nowrap text-body2 text-gray-700 underline underline-offset-4 hover:text-primary-950"
       >
-        전체 내용 보기
+        내용 보기
       </button>
 
       <Dialog open={detailOpen} onOpenChange={setDetailOpen}>

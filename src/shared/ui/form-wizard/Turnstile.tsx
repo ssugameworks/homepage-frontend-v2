@@ -8,6 +8,7 @@ declare global {
         container: HTMLElement,
         options: {
           sitekey: string;
+          theme?: "light" | "dark" | "auto";
           callback: (token: string) => void;
           "expired-callback"?: () => void;
           "error-callback"?: (error?: unknown) => void;
@@ -82,6 +83,8 @@ export function Turnstile({ siteKey, onVerify, resetKey }: TurnstileProps) {
         const clearToken = () => onVerifyRef.current("");
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
+          // 사이트에 어두운 테마가 없으므로 기기 설정을 따르지 않게 한다.
+          theme: "light",
           callback: (token) => {
             setFailed(false);
             onVerifyRef.current(token);
@@ -128,10 +131,10 @@ export function Turnstile({ siteKey, onVerify, resetKey }: TurnstileProps) {
       {/* 다시 불러올 때 위젯을 그릴 자리가 남아 있도록, 실패해도 숨기기만 한다. */}
       <div ref={containerRef} hidden={failed} />
       {failed ? (
-        <div role="alert" className="flex flex-col items-center gap-4 text-center">
+        <div role="alert" className="flex flex-col items-start gap-5">
           <div className="flex flex-col gap-1">
-            <p className="typo-body1 typo-bold text-primary-950">확인 창을 불러오지 못했어요</p>
-            <p className="text-pretty typo-body2 text-gray-700">
+            <p className="font-bold text-body1 text-primary-950">확인 창을 불러오지 못했어요</p>
+            <p className="text-pretty text-body2 text-gray-700">
               인터넷 연결을 확인하거나 광고 차단 기능을 끄고 다시 시도해 주세요.
             </p>
           </div>

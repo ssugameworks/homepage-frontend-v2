@@ -3,14 +3,6 @@ import type { ActivityListItem } from "../model/types";
 
 const WEEKDAY_KO = ["일", "월", "화", "수", "목", "금", "토"];
 
-// 날짜 포맷 헬퍼 ("2026-08-01" -> "08/01 (금)")
-export const formatDate = (dateStr: string) => {
-  const [, month, day] = dateStr.split("-");
-  return `${month}/${day} (${WEEKDAY_KO[dayjs(dateStr).day()]})`;
-};
-export const formatPeriod = (start: string, end: string) =>
-  `${formatDate(start)} ~ ${formatDate(end)}`;
-
 /** "2026-01-10" -> "1월 10일 (토)" */
 export const formatDay = (dateStr: string) => {
   const date = dayjs(dateStr);
@@ -33,11 +25,20 @@ export type ActivitySummary = {
   description: string;
 };
 
-/** ActivityCard 목록 데이터를 ApplyPage의 활동 정보 카드가 쓰는 형태로 변환한다. */
+const toPeriod = (start: string, end: string) =>
+  [start, end || start].map((date) => date.replaceAll("-", ".")).join(" ~ ");
+
+/** 신청 폼 API가 주는 기간("2026.01.10 ~ 2026.01.11")을 읽기 쉽게 바꾼다. 하루짜리면 날짜 하나만 준다. */
+export const formatPeriodText = (period: string) => {
+  const days = [...new Set(period.split("~").map((day) => day.trim()))].filter(Boolean);
+  return days.map((day) => formatDay(day.replaceAll(".", "-"))).join(" ~ ");
+};
+
+/** 목록에서 받은 활동을 신청 폼 API와 같은 형태로 바꾼다. */
 export function toActivitySummary(activity: ActivityListItem): ActivitySummary {
   return {
-    applyPeriod: formatPeriod(activity.applyStartDate, activity.applyEndDate),
-    activityPeriod: formatPeriod(activity.activityStartDate, activity.activityEndDate),
+    applyPeriod: toPeriod(activity.applyStartDate, activity.applyEndDate),
+    activityPeriod: toPeriod(activity.activityStartDate, activity.activityEndDate),
     location: activity.location,
     description: activity.description,
   };

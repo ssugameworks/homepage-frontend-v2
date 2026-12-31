@@ -1,5 +1,6 @@
 import { fieldError, fieldValidators } from "@/shared/lib";
 import { TextField } from "@/shared/ui";
+import { StepHeading } from "@/shared/ui/form-wizard";
 import type { RegisterForm } from "../../model/types";
 import type { RegisterFormApi } from "../../model/useRegisterForm";
 import { isValidName, isValidPhone, nameSchema, phoneSchema } from "../../model/validation";
@@ -17,15 +18,8 @@ function formatPhoneInput(value: string) {
 
 export function BasicInfoStep({ form }: BasicInfoStepProps) {
   return (
-    <div className="flex flex-col gap-6">
-      <p className="typo-heading3 typo-bold text-primary-950">
-        <span className="md:hidden">
-          지원자님의
-          <br />
-          기본 정보를 알려주세요
-        </span>
-        <span className="hidden md:inline">지원자님의 기본 정보를 알려주세요</span>
-      </p>
+    <div className="flex flex-col gap-8">
+      <StepHeading title="이름과 연락처를 알려 주세요" />
 
       <form.Field name="name" validators={fieldValidators(nameSchema)}>
         {(field) => {
@@ -35,7 +29,7 @@ export function BasicInfoStep({ form }: BasicInfoStepProps) {
               label="이름"
               name="name"
               autoComplete="name"
-              placeholder="이름을 입력해주세요"
+              placeholder="홍길동"
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
@@ -51,13 +45,13 @@ export function BasicInfoStep({ form }: BasicInfoStepProps) {
           const message = fieldError(field, phoneSchema);
           return (
             <TextField
-              label="연락처"
+              label="휴대폰 번호"
               name="phone"
               type="tel"
               inputMode="numeric"
               autoComplete="tel"
               maxLength={13}
-              placeholder="연락처를 입력해주세요"
+              placeholder="010-0000-0000"
               value={field.state.value}
               onChange={(e) => field.handleChange(formatPhoneInput(e.target.value))}
               onBlur={field.handleBlur}

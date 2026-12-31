@@ -34,8 +34,9 @@ export {
   SheetTrigger,
 } from "./primitives/sheet";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./primitives/tooltip";
+export { questionTitleClass } from "./questionTitle";
 export type { RadioProps } from "./Radio";
-export { Radio } from "./Radio";
+export { Radio, RadioGroup } from "./Radio";
 export type { SectionHeadingProps } from "./SectionHeading";
 export { SectionHeading } from "./SectionHeading";
 export type { SelectProps } from "./Select";

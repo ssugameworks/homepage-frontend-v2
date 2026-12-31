@@ -1,14 +1,9 @@
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
+import { ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import {
-  ActivityInfoCard,
-  type ActivityListItem,
-  activityInfoLabelClass,
-  activityInfoValueClass,
-  toActivitySummary,
-} from "@/entities/activity";
+import { type ActivityListItem, formatPeriodText, toActivitySummary } from "@/entities/activity";
 import {
   fetchFormSchema,
   type NotionActivityInfo,
@@ -16,15 +11,12 @@ import {
   type NotionFormSchema,
 } from "@/features/apply-form";
 import { ApiError, describeError } from "@/shared/api";
-import { IconArrowBack } from "@/shared/assets";
 import { ROUTES } from "@/shared/config";
 import { todayKstDateString } from "@/shared/lib";
 import { Button, FormNotice, type FormNoticeProps, StatusMessage } from "@/shared/ui";
+import { formColumnClass } from "@/shared/ui/form-wizard";
 
 dayjs.extend(customParseFormat);
-
-const mobileCtaClass =
-  "max-md:h-13 max-md:min-h-0 max-md:rounded-2xl max-md:px-6 max-md:py-3 max-md:typo-subheading max-md:typo-bold";
 
 /** 브라우저 로컬 타임존과 무관하게 KST 기준으로 신청기간을 판정한다. */
 function getPeriodStatus(applyPeriod: string, now = dayjs(todayKstDateString())) {
@@ -61,11 +53,12 @@ function readPreloadedActivity(state: unknown): ActivityListItem | undefined {
 
 function BackToActivitiesLink() {
   return (
-    <Link to={ROUTES.ACTIVITIES} className="inline-flex h-11 items-center gap-1.5 px-3">
-      <span className="relative flex size-4.5 shrink-0 rotate-90 items-center justify-center overflow-clip">
-        <IconArrowBack aria-hidden className="absolute inset-0 block size-full max-w-none" />
-      </span>
-      <span className="typo-body2 typo-medium text-(--color-button-outline)">활동 목록으로</span>
+    <Link
+      to={ROUTES.ACTIVITIES}
+      className="-ml-1 inline-flex h-11 items-center gap-1 self-start text-body1 text-gray-700 transition-colors hover:text-primary-950"
+    >
+      <ChevronLeft aria-hidden className="size-5" />
+      활동 목록
     </Link>
   );
 }
@@ -88,119 +81,79 @@ function ActivityIntro({
   onStart: () => void;
 }) {
   const status = getPeriodStatus(activity.applyPeriod);
+  const facts = [
+    ["신청 기간", formatPeriodText(activity.applyPeriod)],
+    ["활동 날짜", formatPeriodText(activity.activityPeriod)],
+    ["장소", activity.location],
+  ].filter(([, value]) => value);
 
   return (
-    <div className="flex flex-1 flex-col items-center px-5 py-16 md:px-6 md:py-22">
-      <div className="flex w-full max-w-82 flex-col items-center gap-6 md:max-w-130 md:gap-6.75">
-        <h1 className="text-center font-bold text-primary-950">
-          <span className="typo-heading2 md:typo-heading1">{title}</span>
-        </h1>
+    <div className={formColumnClass}>
+      <BackToActivitiesLink />
+      <h1 className="mt-4 text-pretty font-bold text-3xl text-primary-950 leading-tight tracking-dense lg:mt-6 lg:text-5xl lg:leading-tight">
+        {title}
+      </h1>
+      <p className="mt-4 whitespace-pre-line text-pretty text-gray-700 text-subheading leading-relaxed">
+        {activity.description}
+      </p>
 
-        <ActivityInfoCard
-          activity={activity}
-          actions={
-            failure && status === "open" ? (
-              <>
-                <FormNotice {...failure} />
-                <Button
-                  type="button"
-                  size="xl"
-                  fullWidth
-                  className={mobileCtaClass}
-                  onClick={onRetry}
-                >
-                  다시 불러오기
-                </Button>
-              </>
-            ) : (
-              <Button
-                type="button"
-                size="xl"
-                fullWidth
-                className={mobileCtaClass}
-                disabled={status !== "open" || !fieldsReady}
-                onClick={() => {
-                  if (getPeriodStatus(activity.applyPeriod) !== "open") return;
-                  onStart();
-                }}
-              >
-                {status === "before"
-                  ? "아직 신청 전이에요"
-                  : status === "closed"
-                    ? "신청이 끝났어요"
-                    : fieldsReady
-                      ? "신청하기"
-                      : "불러오는 중…"}
-              </Button>
-            )
-          }
-        />
+      <dl className="mt-10 divide-y divide-gray-200 border-gray-200 border-y">
+        {facts.map(([label, value]) => (
+          <div key={label} className="flex gap-4 py-4 text-body1">
+            <dt className="w-20 shrink-0 text-gray-700">{label}</dt>
+            <dd className="min-w-0 break-keep font-medium text-primary-950">{value}</dd>
+          </div>
+        ))}
+      </dl>
 
-        <BackToActivitiesLink />
+      <div className="mt-auto pt-10 lg:mt-0">
+        {failure && status === "open" ? (
+          <>
+            <FormNotice {...failure} />
+            <Button size="lg" fullWidth onClick={onRetry}>
+              다시 불러오기
+            </Button>
+          </>
+        ) : (
+          <Button
+            size="lg"
+            fullWidth
+            disabled={status !== "open" || !fieldsReady}
+            onClick={() => {
+              if (getPeriodStatus(activity.applyPeriod) !== "open") return;
+              onStart();
+            }}
+          >
+            {status === "before"
+              ? "아직 신청 전이에요"
+              : status === "closed"
+                ? "신청이 끝났어요"
+                : fieldsReady
+                  ? "신청하기"
+                  : "불러오는 중…"}
+          </Button>
+        )}
       </div>
     </div>
   );
 }
 
-/** ActivityIntro와 동일한 텍스트 크기/레이아웃을 유지해서 로딩 완료 시 레이아웃 시프트가 없게 한다. */
+/** ActivityIntro와 같은 자리에 놓아, 불러온 뒤에도 내용이 움직이지 않게 한다. */
 function ActivityIntroSkeleton() {
-  const skeletonBar =
-    "inline-block animate-pulse rounded-md bg-gray-200 text-transparent select-none";
-
   return (
-    <div className="flex flex-1 flex-col items-center px-5 py-16 md:px-6 md:py-22">
-      <div className="flex w-full max-w-82 flex-col items-center gap-6 md:max-w-130 md:gap-6.75">
-        <h1 className="text-center font-bold text-primary-950">
-          <span className={`typo-heading2 md:typo-heading1 ${skeletonBar}`}>
-            활동 정보를 불러오고 있어요
-          </span>
-        </h1>
-
-        <div className="flex w-full max-w-82 flex-col overflow-hidden rounded-[0.9375rem] bg-surface-white shadow-[0_4px_16px_rgba(0,0,0,0.08)] md:max-w-130 md:rounded-[1.25rem]">
-          <div className="flex flex-col gap-4 px-9 pt-8 pb-6 md:px-12.75 md:pt-14.5 md:pb-8">
-            <div className="flex flex-col gap-3 md:gap-4">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 md:gap-3.25">
-                <p className={activityInfoLabelClass}>신청 기간</p>
-                <span className={`${activityInfoValueClass} ${skeletonBar}`}>
-                  2026.08.01 ~ 2026.08.31
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 md:gap-3.25">
-                <p className={activityInfoLabelClass}>활동 기간</p>
-                <span className={`${activityInfoValueClass} ${skeletonBar}`}>
-                  2026.08.11 ~ 2026.08.12
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 md:gap-3">
-                <p className={activityInfoLabelClass}>진행 장소</p>
-                <span className={`${activityInfoValueClass} ${skeletonBar}`}>정보과학관</span>
-              </div>
+    <div className={formColumnClass} role="status" aria-label="활동 정보를 불러오고 있어요">
+      <BackToActivitiesLink />
+      <div className="animate-pulse motion-reduce:animate-none">
+        <div className="mt-4 h-10 w-3/5 rounded-lg bg-gray-200 lg:mt-6 lg:h-15" />
+        <div className="mt-4 h-7 w-full rounded-md bg-gray-200" />
+        <div className="mt-10 divide-y divide-gray-200 border-gray-200 border-y">
+          {["w-52", "w-36", "w-28"].map((width) => (
+            <div key={width} className="flex h-14 items-center gap-4">
+              <div className="h-4 w-14 rounded bg-gray-200" />
+              <div className={`ml-6 h-4 rounded bg-gray-200 ${width}`} />
             </div>
-
-            <div className="h-px w-full bg-gray-200" />
-
-            <div className="flex flex-col gap-3 md:gap-4">
-              <p className={activityInfoLabelClass}>활동 설명</p>
-              <span className={`${activityInfoValueClass} ${skeletonBar} w-full`}>
-                자세한 설명이 곧 표시됩니다
-              </span>
-            </div>
-          </div>
-
-          <div className="px-9 pb-6 md:px-12.75 md:pb-14.5">
-            <Button
-              type="button"
-              size="xl"
-              fullWidth
-              className={`${mobileCtaClass} pointer-events-none animate-pulse`}
-              disabled
-            >
-              &nbsp;
-            </Button>
-          </div>
+          ))}
         </div>
-
-        <BackToActivitiesLink />
       </div>
     </div>
   );
@@ -249,7 +202,7 @@ export default function ApplyPage() {
   if (error instanceof ApiError && error.status === 404) {
     return (
       <StatusMessage
-        layout="card"
+        layout="form"
         headingLevel="h1"
         title="이 활동을 찾을 수 없어요"
         description="활동이 내려갔거나 주소가 바뀌었을 수 있어요."
@@ -264,7 +217,7 @@ export default function ApplyPage() {
   if (failure && !(title && activityInfo)) {
     return (
       <StatusMessage
-        layout="card"
+        layout="form"
         headingLevel="h1"
         {...failure}
         action={{ label: "다시 불러오기", onClick: retry }}

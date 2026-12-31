@@ -2,7 +2,15 @@ import type { AnyFieldApi } from "@tanstack/react-form";
 import type { ReactNode } from "react";
 import { z } from "zod";
 import { emailSchema, phoneSchema, urlSchema } from "@/shared/lib";
-import { Checkbox, FieldHint, Radio, TextArea, TextField } from "@/shared/ui";
+import {
+  Checkbox,
+  FieldHint,
+  questionTitleClass,
+  Radio,
+  RadioGroup,
+  TextArea,
+  TextField,
+} from "@/shared/ui";
 import type { FieldKind, FieldSpec } from "./types";
 
 type FieldKindDef = {
@@ -25,6 +33,7 @@ function shortTextRenderer(field: AnyFieldApi, spec: FieldSpec, message?: string
   return (
     <TextField
       label={fieldLabel(spec)}
+      labelStyle="question"
       name={spec.id}
       placeholder="내용을 입력해 주세요"
       value={field.state.value ?? ""}
@@ -47,6 +56,7 @@ function longTextRenderer(field: AnyFieldApi, spec: FieldSpec, message?: string)
   return (
     <TextArea
       label={fieldLabel(spec)}
+      labelStyle="question"
       name={spec.id}
       placeholder="내용을 입력해 주세요"
       value={value}
@@ -91,21 +101,19 @@ function singleChoiceRenderer(field: AnyFieldApi, spec: FieldSpec, message?: str
   const hintText = message ?? spec.hint;
   const hintId = hintText ? `${spec.id}-hint` : undefined;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 lg:gap-8">
       <div className="flex flex-col">
-        <p id={labelId} className="typo-heading3 typo-bold text-primary-950">
+        <h2 id={labelId} className={questionTitleClass}>
           {fieldLabel(spec)}
-        </p>
+        </h2>
         <FieldHint id={hintId} state={message ? "error" : "default"}>
           {hintText}
         </FieldHint>
       </div>
-      <div
-        role="radiogroup"
+      <RadioGroup
         aria-invalid={message ? true : undefined}
         aria-labelledby={labelId}
         aria-describedby={hintId}
-        className="flex flex-col gap-6.75"
       >
         {(spec.options ?? []).map((option, index) => (
           <Radio
@@ -118,7 +126,7 @@ function singleChoiceRenderer(field: AnyFieldApi, spec: FieldSpec, message?: str
             autoFocus={index === 0}
           />
         ))}
-      </div>
+      </RadioGroup>
     </div>
   );
 }
@@ -145,11 +153,11 @@ function multiChoiceRenderer(field: AnyFieldApi, spec: FieldSpec, message?: stri
   const hintText = message ?? spec.hint;
   const hintId = hintText ? `${spec.id}-hint` : undefined;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 lg:gap-8">
       <div className="flex flex-col">
-        <p id={labelId} className="typo-heading3 typo-bold text-primary-950">
+        <h2 id={labelId} className={questionTitleClass}>
           {fieldLabel(spec)}
-        </p>
+        </h2>
         <FieldHint id={hintId} state={message ? "error" : "default"}>
           {hintText}
         </FieldHint>
@@ -158,12 +166,13 @@ function multiChoiceRenderer(field: AnyFieldApi, spec: FieldSpec, message?: stri
         aria-invalid={message ? true : undefined}
         aria-labelledby={labelId}
         aria-describedby={hintId}
-        className="m-0 flex flex-col gap-6.75 border-0 p-0"
+        className="m-0 flex flex-col gap-3 border-0 p-0"
       >
         {(spec.options ?? []).map((option, index) => {
           const checked = values.includes(option);
           return (
             <Checkbox
+              row
               key={option}
               name={spec.id}
               value={option}

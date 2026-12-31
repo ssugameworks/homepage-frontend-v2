@@ -1,7 +1,7 @@
-import { Check, Copy } from "lucide-react";
 import { useRef, useState } from "react";
 import { fieldError, fieldValidators, todayKstDateString } from "@/shared/lib";
 import { Button, TextField } from "@/shared/ui";
+import { StepHeading } from "@/shared/ui/form-wizard";
 import {
   PAYMENT_ACCOUNT_COPY_TEXT,
   PAYMENT_ACCOUNT_HOLDER_TEXT,
@@ -31,15 +31,8 @@ function CopyAccountButton({ onFail }: { onFail: (failed: boolean) => void }) {
   };
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="xs"
-      aria-label={copied ? "계좌 복사됨" : "계좌 복사"}
-      className="h-auto w-auto min-w-0 shrink-0 self-center rounded-lg border-gray-300 bg-transparent p-2 text-text-tertiary hover:enabled:border-transparent hover:enabled:bg-gray-600 hover:enabled:text-white hover:enabled:after:opacity-0"
-      onClick={handleCopy}
-    >
-      {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+    <Button variant="outline" size="sm" onClick={handleCopy}>
+      {copied ? "복사했어요" : "계좌 복사"}
     </Button>
   );
 }
@@ -48,26 +41,20 @@ export function PaymentDateStep({ form }: { form: RegisterFormApi }) {
   const [copyFailed, setCopyFailed] = useState(false);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <p className="typo-heading3 typo-bold text-primary-950">회비를 납부해주세요</p>
-        <p className="typo-body2 text-text-tertiary">
-          아래 계좌로 입금 후, 납부한 날짜를 입력해주세요
-        </p>
-      </div>
+    <div className="flex flex-col gap-8">
+      <StepHeading title="회비를 보내고 날짜를 알려 주세요" />
 
-      <div className="flex flex-col gap-1.5 rounded-2xl border-2 border-solid border-gray-200 p-4.25">
-        <p className="typo-body1 typo-bold text-primary-950">{PAYMENT_AMOUNT_TEXT}</p>
-        <div className="flex items-center justify-between gap-2">
-          <p className="typo-body2 text-gray-700">
-            {PAYMENT_ACCOUNT_TEXT}
-            <br />
-            {PAYMENT_ACCOUNT_HOLDER_TEXT}
+      <div className="rounded-2xl bg-gray-100 p-5">
+        <div className="flex items-center justify-between gap-4">
+          <p className="font-bold text-2xl text-primary-950 tracking-dense">
+            {PAYMENT_AMOUNT_TEXT}
           </p>
           <CopyAccountButton onFail={setCopyFailed} />
         </div>
+        <p className="mt-3 text-body1 text-primary-950">{PAYMENT_ACCOUNT_TEXT}</p>
+        <p className="text-body2 text-gray-700">{PAYMENT_ACCOUNT_HOLDER_TEXT}</p>
         {copyFailed ? (
-          <p role="alert" className="typo-body2 text-accent-red">
+          <p role="alert" className="mt-3 text-accent-red text-body2">
             복사하지 못했어요. 계좌번호를 길게 눌러 복사해 주세요
           </p>
         ) : null}
@@ -78,7 +65,7 @@ export function PaymentDateStep({ form }: { form: RegisterFormApi }) {
           const message = fieldError(field, paymentDateSchema);
           return (
             <TextField
-              label="납부 날짜"
+              label="보낸 날짜"
               name="paymentDate"
               inputMode="numeric"
               maxLength={10}
@@ -92,8 +79,7 @@ export function PaymentDateStep({ form }: { form: RegisterFormApi }) {
                 <Button
                   type="button"
                   variant="outline"
-                  size="md"
-                  className="h-12.75 w-auto min-w-0 shrink-0 rounded-2xl px-4"
+                  size="lg"
                   onClick={() => field.handleChange(todayKstDateString().replaceAll("-", "/"))}
                 >
                   오늘

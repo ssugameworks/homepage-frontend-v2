@@ -23,7 +23,7 @@ export function validateRegisterField(
   return { ok: true };
 }
 
-export const nameSchema = z.string().trim().min(2, "이름을 2자 이상 입력해주세요");
+export const nameSchema = z.string().trim().min(2, "이름을 2자 이상 입력해 주세요");
 
 export function isValidName(name: string) {
   return nameSchema.safeParse(name).success;

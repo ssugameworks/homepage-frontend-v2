@@ -4,7 +4,7 @@ import { z } from "zod";
 export const paymentDateSchema = z
   .string()
   .trim()
-  .regex(/^\d{4}\/\d{2}\/\d{2}$/, "납부 날짜를 YYYY/MM/DD 형식으로 입력해주세요")
+  .regex(/^\d{4}\/\d{2}\/\d{2}$/, "보낸 날짜를 2026/03/02처럼 입력해 주세요")
   .refine((value) => dayjs(value, "YYYY/MM/DD", true).isValid(), "존재하지 않는 날짜예요");
 
 export function formatPaymentDate(value: string) {

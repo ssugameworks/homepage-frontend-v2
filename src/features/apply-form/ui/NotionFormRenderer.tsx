@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ROUTES } from "@/shared/config";
 import { fieldError, fieldValidators, formatStudentId, studentIdSchema } from "@/shared/lib";
-import { PrivacyConsentField, TextField } from "@/shared/ui";
+import { Button, PrivacyConsentField, TextField } from "@/shared/ui";
 import {
   CompleteStep,
   createCaptchaStep,
   FormWizard,
   type StepDefinition,
+  StepHeading,
 } from "@/shared/ui/form-wizard";
 import { checkMembership, submitFormAnswers } from "../api/applyFormApi";
 import { canProceedField, FIELD_KINDS } from "../model/fieldKinds";
@@ -111,25 +112,28 @@ function ApplyConsentField({
   ] as const;
 
   return (
-    <div className="flex flex-col gap-6">
-      <p className="typo-heading3 typo-bold text-primary-950">
-        개인정보 수집 및 이용에 동의해주세요
-      </p>
-
-      <PrivacyConsentField
-        policyItems={policyItems}
-        checked={Boolean(consentField.state.value)}
-        onCheckedChange={consentField.handleChange}
+    <div className="flex flex-col gap-8">
+      <StepHeading
+        title="개인정보 이용에 동의해 주세요"
+        description="두 항목 모두 동의가 필요해요"
       />
 
-      <PrivacyConsentField
-        title="개인정보 국외 이전 동의"
-        checkboxLabel="개인정보 국외 이전에 동의합니다"
-        name="overseasTransferConsent"
-        policyItems={overseasTransferItems}
-        checked={Boolean(transferField.state.value)}
-        onCheckedChange={transferField.handleChange}
-      />
+      <div className="flex flex-col gap-3">
+        <PrivacyConsentField
+          policyItems={policyItems}
+          checked={Boolean(consentField.state.value)}
+          onCheckedChange={consentField.handleChange}
+        />
+
+        <PrivacyConsentField
+          title="개인정보 국외 이전 동의"
+          checkboxLabel="개인정보 국외 이전에 동의합니다"
+          name="overseasTransferConsent"
+          policyItems={overseasTransferItems}
+          checked={Boolean(transferField.state.value)}
+          onCheckedChange={transferField.handleChange}
+        />
+      </div>
     </div>
   );
 }
@@ -154,43 +158,36 @@ function StudentIdField({ fieldApi, form }: { fieldApi: AnyFieldApi; form: AnyFo
             : undefined;
 
   return (
-    <div className="flex flex-col gap-6">
-      <p className="typo-heading3 typo-bold text-primary-950">학번을 입력해주세요</p>
+    <div className="flex flex-col items-start gap-5">
+      <TextField
+        label="학번을 입력해 주세요"
+        labelStyle="question"
+        name="studentId"
+        inputMode="numeric"
+        maxLength={8}
+        placeholder="숫자 8자리"
+        value={value}
+        onChange={(e) => fieldApi.handleChange(formatStudentId(e.target.value))}
+        onBlur={fieldApi.handleBlur}
+        hint={message ?? membershipHint}
+        state={message || status === "not-found" || status === "error" ? "error" : "default"}
+        autoFocus
+      />
 
-      <div className="flex flex-col gap-2">
-        <TextField
-          label="학번"
-          name="studentId"
-          inputMode="numeric"
-          maxLength={8}
-          placeholder="학번 8자리를 입력해주세요"
-          value={value}
-          onChange={(e) => fieldApi.handleChange(formatStudentId(e.target.value))}
-          onBlur={fieldApi.handleBlur}
-          hint={message ?? membershipHint}
-          state={message || status === "not-found" || status === "error" ? "error" : "default"}
-          autoFocus
-        />
+      {status === "not-found" ? (
+        <Link
+          to={ROUTES.REGISTER}
+          className="inline-flex h-10 items-center rounded-full border border-gray-300 border-solid px-4 font-medium text-body2 text-primary-950 transition-colors hover:border-primary-600 hover:text-primary-600"
+        >
+          가입하러 가기
+        </Link>
+      ) : null}
 
-        {status === "not-found" ? (
-          <Link
-            to={ROUTES.REGISTER}
-            className="px-2 typo-body2 text-(--color-button-outline) underline"
-          >
-            가입 신청 하러 가기
-          </Link>
-        ) : null}
-
-        {status === "error" ? (
-          <button
-            type="button"
-            onClick={retry}
-            className="w-fit px-2 typo-body2 text-(--color-button-outline) underline"
-          >
-            다시 확인하기
-          </button>
-        ) : null}
-      </div>
+      {status === "error" ? (
+        <Button variant="outline" size="sm" onClick={retry}>
+          다시 확인하기
+        </Button>
+      ) : null}
     </div>
   );
 }
@@ -282,14 +279,9 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
       steps={steps}
       submitErrorTitle="활동 신청을 보내지 못했어요"
       storageKey={`notion-form:${schema.slug}`}
-      title={
-        <h1 className="text-center font-bold text-primary-950">
-          <span className="typo-heading2 md:typo-heading1">{schema.title}</span>
-        </h1>
-      }
-      completeSlot={
-        <CompleteStep title="제출이 완료되었어요" subtitle="확인 후 결과를 안내드릴게요" />
-      }
+      title={`${schema.title} 신청`}
+      completeSlot={<CompleteStep title="신청했어요" subtitle="확인한 뒤 결과를 알려 드릴게요" />}
+      completeLabel="홈으로"
       onComplete={async () => {
         const values = form.state.values;
         const answers: Record<string, string | string[]> = {};

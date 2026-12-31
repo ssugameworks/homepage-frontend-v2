@@ -14,7 +14,7 @@ ui/
 ├── TextField/
 ├── TextArea/
 ├── FieldHint/
-└── form-wizard/   # 폼 마법사 뼈대 (FormWizard, FormCard, StepIndicator, Turnstile 등)
+└── form-wizard/   # 폼 마법사 뼈대 (FormWizard, StepHeading, StepIndicator, Turnstile 등)
 ```
 
 ```tsx
