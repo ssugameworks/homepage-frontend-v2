@@ -33,6 +33,7 @@ export function CtaSection() {
     <section
       className="relative isolate overflow-hidden bg-linear-to-r from-primary-800 to-primary-700"
       aria-label="가입 안내"
+      data-header-tone="dark"
     >
       <CtaLogoMarquee />
 

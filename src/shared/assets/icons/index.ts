@@ -4,8 +4,6 @@ export { default as IconGithub } from "./github.svg?react";
 export { default as IconInstagram } from "./instagram.svg?react";
 export { default as IconLogoMark } from "./logo-mark.svg?react";
 export { default as IconMail } from "./mail.svg?react";
-export { default as IconMenuBar } from "./menu-bar.svg?react";
-export { default as IconMenuClose } from "./menu-close.svg?react";
 export { default as IconYoutube } from "./youtube.svg?react";
 export { default as IconArrowBack } from "./register/arrow-back.svg?react";
 export { default as IconCheckCircle } from "./register/check-circle.svg?react";

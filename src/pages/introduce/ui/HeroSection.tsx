@@ -12,6 +12,7 @@ export function HeroSection() {
     <section
       className="relative isolate flex h-svh min-h-125 items-center justify-center overflow-hidden bg-[#01040f] text-center md:min-h-150"
       aria-label="게임웍스 소개"
+      data-header-tone="dark"
     >
       <img
         src={introduceHeroBackground}

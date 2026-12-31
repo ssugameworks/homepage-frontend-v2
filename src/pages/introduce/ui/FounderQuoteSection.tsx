@@ -14,6 +14,7 @@ export function FounderQuoteSection() {
     <section
       className="relative isolate flex items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,_#122138_0%,_#09111c_50%,_#04080e_75%,_#000000_100%)] px-6 py-20 lg:py-32"
       aria-label="창립자 인터뷰"
+      data-header-tone="dark"
     >
       <img
         src={quoteBackground}

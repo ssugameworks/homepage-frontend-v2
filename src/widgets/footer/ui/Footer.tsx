@@ -19,13 +19,15 @@ export default function Footer() {
             <p className="w-full text-body1 font-light leading-normal tracking-dense md:text-subheading md:tracking-dense">
               글로벌미디어학부 대표 학술 소모임
             </p>
-            <p className="w-full text-2xl font-bold leading-normal md:text-heading1">GAMEWORKS</p>
+            <p className="w-full text-2xl font-bold text-primary-700 leading-normal md:text-heading1">
+              GAMEWORKS
+            </p>
           </div>
 
           <div className="flex w-full flex-col items-start gap-4 md:w-70.5 md:items-end">
             <Link
               to={ROUTES.CONTACT}
-              className="order-2 inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-body1 font-medium tracking-dense md:order-1 md:text-subheading md:tracking-dense"
+              className="order-2 inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full bg-primary-600 px-5 text-white transition-colors hover:bg-primary-700 py-2.5 text-body1 font-medium tracking-dense md:order-1 md:text-subheading md:tracking-dense"
             >
               <IconChatFill aria-hidden className="size-4" />
               문의하기
@@ -41,7 +43,10 @@ export default function Footer() {
                     aria-label={link.name}
                     className="flex size-6 shrink-0 items-center justify-center md:size-8"
                   >
-                    <Icon aria-hidden className="size-full text-gray-700" />
+                    <Icon
+                      aria-hidden
+                      className="size-full text-primary-700 transition-colors hover:text-primary-600"
+                    />
                   </a>
                 );
               })}

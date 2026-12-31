@@ -109,7 +109,11 @@ export function HistorySection() {
         </div>
       </section>
 
-      <section className="bg-primary-950 px-6 py-16 lg:py-20" aria-label="가입 안내">
+      <section
+        className="bg-primary-950 px-6 py-16 lg:py-20"
+        aria-label="가입 안내"
+        data-header-tone="dark"
+      >
         <div className="mx-auto flex w-full max-w-360 flex-col items-center gap-8 text-center lg:gap-10">
           <p className="whitespace-pre-line font-bold text-2xl text-logo leading-normal tracking-dense lg:text-hero">
             {"우리의 이야기는\n내일도 변함없이 계속됩니다"}
