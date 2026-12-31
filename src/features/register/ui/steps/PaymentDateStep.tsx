@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { type SiteSettings, useSiteSettings } from "@/entities/site-setting";
 import { fieldError, fieldValidators, todayKstDateString } from "@/shared/lib";
-import { Button, CopyButton, TextField } from "@/shared/ui";
+import { Button, CopyButton, DmLink, TextField } from "@/shared/ui";
 import { StepHeading } from "@/shared/ui/form-wizard";
 import { tossTransferUrl } from "../../model/tossTransferUrl";
 import type { RegisterForm } from "../../model/types";
@@ -47,13 +47,14 @@ function PaymentAccount() {
       <div role="alert" className="flex flex-col items-start gap-4 rounded-2xl bg-gray-100 p-5">
         <div>
           <p className="font-bold text-primary-950 text-subheading">계좌를 불러오지 못했어요</p>
-          <p className="mt-1 text-body1 text-gray-700">
-            다시 불러와도 안 보이면 운영진에게 알려 주세요.
-          </p>
+          <p className="mt-1 text-body1 text-gray-700">다시 불러와도 안 보이면 문의해 주세요.</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => refetch()}>
-          다시 불러오기
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            다시 불러오기
+          </Button>
+          <DmLink />
+        </div>
       </div>
     );
   }

@@ -211,15 +211,18 @@ export function applyPeriod(page: NotionPage): { start: string; end: string } {
   return { start, end: range.end ? kstDateTimeString(range.end) : start.slice(0, 10) };
 }
 
-/** 지금 신청할 수 있는지 KST 기준으로 검사한다. 기간이 없으면 막지 않고, 종료일이 없으면 시작만 본다. */
-export function isApplyOpen(page: NotionPage, instant: string | Dayjs = dayjs.utc()): boolean {
+/** 지금 신청을 받는지 KST 기준으로 검사한다. 기간이 없으면 막지 않고, 종료일이 없으면 시작만 본다. */
+export function applyStatus(
+  page: NotionPage,
+  instant: string | Dayjs = dayjs.utc()
+): "before" | "open" | "closed" {
   const { start, end } = applyPeriod(page);
-  if (!start) return true;
+  if (!start) return "open";
   const now = dayjs.utc(instant).add(9, "hour").format("YYYY-MM-DDTHH:mm");
   const today = now.slice(0, 10);
-  if (start.includes("T") ? now < start : today < start) return false;
-  if (!dateRange("신청기간", page).end) return true;
-  return end.includes("T") ? now < end : today <= end;
+  if (start.includes("T") ? now < start : today < start) return "before";
+  if (!dateRange("신청기간", page).end) return "open";
+  return (end.includes("T") ? now < end : today <= end) ? "open" : "closed";
 }
 
 const RICH_TEXT_CHUNK_SIZE = 2000;
@@ -291,7 +294,8 @@ export async function findActivityById(env: Env, id: string): Promise<NotionPage
   return page.in_trash ? null : withBaseNames(page);
 }
 
-async function findPublishedActivity(env: Env, slug: string): Promise<NotionPage | null> {
+/** 신청이 끝난 활동까지 찾는다. 초안은 돌려주지 않는다. */
+export async function findPublishedActivity(env: Env, slug: string): Promise<NotionPage | null> {
   const { results } = await queryDataSource(env, env.NOTION_ACTIVITY_DATA_SOURCE_ID, {
     filter: {
       and: [

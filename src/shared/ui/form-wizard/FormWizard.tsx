@@ -1,9 +1,10 @@
 import { type AnyFormApi, useStore } from "@tanstack/react-form";
 import { debounce } from "es-toolkit";
 import { AnimatePresence, motion } from "framer-motion";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { describeError } from "@/shared/api";
-import { Button, FormNotice, type FormNoticeProps } from "@/shared/ui";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { ApiError, describeError } from "@/shared/api";
+import { Button, DmLink } from "@/shared/ui";
+import { hideToast, showToast } from "@/shared/ui/Toast";
 import { formColumnClass } from "./formColumn";
 import {
   mergeSavedValues,
@@ -35,6 +36,8 @@ type FormWizardProps<TFormApi extends AnyFormApi> = {
   completeLabel: string;
   /** 제출에 실패했을 때 보여 줄 제목. 서버가 이유를 알려 주면 그 문구를 대신 쓴다. */
   submitErrorTitle: string;
+  /** 적는 사이에 접수가 끝나(410) 다시 제출해도 소용없을 때, 제출 대신 할 일. */
+  closedAction?: { label: string; onClick: () => void };
   /** sessionStorage에 진행 상황(스텝+입력값)을 저장할 때 쓰는 키. 폼마다 고유해야 함. */
   storageKey: string;
   /** Called once, right before moving into the complete step. Throw to stay on the last step and show the error. */
@@ -53,6 +56,7 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   submitLabel = "제출하기",
   completeLabel,
   submitErrorTitle,
+  closedAction,
   storageKey,
   onComplete,
   onFinish,
@@ -65,12 +69,22 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   );
   const [direction, setDirection] = useState<1 | -1>(1);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<FormNoticeProps | null>(null);
-  // 답하지 않은 채 "다음"을 누른 스텝. 답을 채우거나 스텝을 옮기면 안내도 사라진다.
-  const [attemptedStepId, setAttemptedStepId] = useState<string | null>(null);
+  const [submitFailure, setSubmitFailure] = useState<"retry" | "closed" | null>(null);
   const columnRef = useRef<HTMLDivElement>(null);
   const [retryCount, setRetryCount] = useState(0);
   const values = useStore(form.store, (state) => state.values);
+
+  // 다음으로 넘어가지 못한 이유. 한 번에 하나만 띄운다.
+  const noticeRef = useRef<{ id: string | number; incomplete?: string } | null>(null);
+  const dismissNotice = useCallback(() => {
+    if (noticeRef.current) hideToast(noticeRef.current.id);
+    noticeRef.current = null;
+  }, []);
+  const notify = (...args: Parameters<typeof showToast>) => {
+    dismissNotice();
+    noticeRef.current = { id: showToast(...args) };
+  };
+  useEffect(() => dismissNotice, [dismissNotice]);
 
   // 저장된 입력값 복원 — 마운트 시 한 번만.
   // biome-ignore lint/correctness/useExhaustiveDependencies: 마운트 시 1회만 실행되어야 함
@@ -86,6 +100,13 @@ export function FormWizard<TFormApi extends AnyFormApi>({
       sessionStorage.setItem(storageKey, JSON.stringify(progress));
     }, PERSIST_DEBOUNCE_MS)
   ).current;
+  // 폼을 떠나며 지운 내용이, 화면이 닫히기 전 리렌더에서 다시 저장되지 않게 한다.
+  const discardedRef = useRef(false);
+  const discardProgress = () => {
+    discardedRef.current = true;
+    persistProgress.cancel();
+    sessionStorage.removeItem(storageKey);
+  };
   // 입력하자마자 새로고침해도 마지막 글자까지 남도록, 기다리던 저장을 바로 끝낸다.
   useEffect(() => {
     const flush = () => persistProgress.flush();
@@ -97,13 +118,20 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   }, [persistProgress]);
 
   useEffect(() => {
-    if (stepIndex === "complete" || !currentStep) return;
+    if (stepIndex === "complete" || !currentStep || discardedRef.current) return;
     const { turnstileToken: _turnstileToken, ...persistableValues } = values as Record<
       string,
       unknown
     >;
     persistProgress(storageKey, { stepId: currentStep.id, values: persistableValues });
   }, [storageKey, stepIndex, currentStep, values, persistProgress]);
+
+  // 답을 채우거나 바꾸면 "골라 주세요" 같은 안내를 거둔다. 제출 실패 안내는 답과 상관없이 남긴다.
+  useEffect(() => {
+    const shown = noticeRef.current?.incomplete;
+    if (!shown || !currentStep) return;
+    if (currentStep.canProceed(values) || currentStep.incompleteMessage !== shown) dismissNotice();
+  }, [currentStep, values, dismissNotice]);
 
   const isFirstStep = stepIndex === 0;
   const isLastStep = stepIndex === steps.length - 1;
@@ -117,11 +145,10 @@ export function FormWizard<TFormApi extends AnyFormApi>({
 
   const goPrev = () => {
     if (stepIndex === "complete") return;
-    setSubmitError(null);
-    setAttemptedStepId(null);
+    setSubmitFailure(null);
+    dismissNotice();
     if (isFirstStep) {
-      persistProgress.cancel();
-      sessionStorage.removeItem(storageKey);
+      discardProgress();
       onExit();
       return;
     }
@@ -130,8 +157,9 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   };
 
   /** 막힌 이유를 보여 주고, 고쳐야 할 첫 칸으로 옮겨 준다. */
-  const showIncomplete = async (stepId: string) => {
-    setAttemptedStepId(stepId);
+  const showIncomplete = async (message?: string) => {
+    dismissNotice();
+    if (message) noticeRef.current = { id: showToast(message), incomplete: message };
     await form.validateAllFields("submit");
     requestAnimationFrame(() => {
       const invalid = columnRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
@@ -149,27 +177,35 @@ export function FormWizard<TFormApi extends AnyFormApi>({
     }
     if (submitting || !currentStep) return;
     if (!currentStep.canProceed(values)) {
-      await showIncomplete(currentStep.id);
+      await showIncomplete(currentStep.incompleteMessage);
       return;
     }
 
-    setAttemptedStepId(null);
+    dismissNotice();
     setDirection(1);
 
     if (isLastStep) {
-      setSubmitError(null);
+      setSubmitFailure(null);
       setSubmitting(true);
       try {
         await onComplete();
-        persistProgress.cancel();
-        sessionStorage.removeItem(storageKey);
+        discardProgress();
         setStepIndex("complete");
       } catch (err) {
-        const { title: reason, description } = describeError(err, submitErrorTitle);
-        setSubmitError({
-          title: reason,
-          description: description && `${description} 입력한 내용은 그대로 있어요.`,
-        });
+        if (closedAction && err instanceof ApiError && err.status === 410) {
+          setSubmitFailure("closed");
+          notify("작성하는 동안 신청이 마감됐어요");
+          return;
+        }
+        if (err instanceof ApiError && err.reason === "network") {
+          notify("인터넷 연결을 확인해 주세요");
+        } else {
+          // 한 번 더 해도 안 되면 혼자 풀 수 없는 문제이므로 물어볼 곳을 알려 준다.
+          notify(describeError(err, submitErrorTitle).title, {
+            action: retryCount > 0 ? <DmLink place="toast" /> : undefined,
+          });
+        }
+        setSubmitFailure("retry");
         setRetryCount((n) => n + 1);
       } finally {
         setSubmitting(false);
@@ -180,17 +216,15 @@ export function FormWizard<TFormApi extends AnyFormApi>({
     setStepIndex(stepIndex + 1);
   };
 
-  const incomplete =
-    currentStep?.incompleteMessage &&
-    attemptedStepId === currentStep.id &&
-    !currentStep.canProceed(values)
-      ? { title: currentStep.incompleteMessage }
-      : null;
-  const notice = incomplete ?? submitError;
+  const closed = submitFailure === "closed" ? closedAction : undefined;
+  const leaveClosed = () => {
+    discardProgress();
+    closed?.onClick();
+  };
   const nextLabel = isLastStep
     ? submitting
       ? "제출 중…"
-      : submitError
+      : submitFailure
         ? "다시 제출하기"
         : submitLabel
     : "다음";
@@ -229,7 +263,6 @@ export function FormWizard<TFormApi extends AnyFormApi>({
       </div>
 
       <div className="mt-auto pt-10 lg:mt-0">
-        {notice ? <FormNotice {...notice} /> : null}
         <div className="flex items-center">
           {stepIndex === "complete" ? null : (
             <Button
@@ -242,8 +275,13 @@ export function FormWizard<TFormApi extends AnyFormApi>({
               이전
             </Button>
           )}
-          <Button size="lg" className="flex-1" disabled={submitting} onClick={goNext}>
-            {stepIndex === "complete" ? completeLabel : nextLabel}
+          <Button
+            size="lg"
+            className="flex-1"
+            disabled={submitting}
+            onClick={closed ? leaveClosed : goNext}
+          >
+            {stepIndex === "complete" ? completeLabel : (closed?.label ?? nextLabel)}
           </Button>
         </div>
       </div>

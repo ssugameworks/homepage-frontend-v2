@@ -1,5 +1,6 @@
 import { Outlet } from "react-router-dom";
 import { ErrorBoundary } from "@/shared/ui";
+import { Toaster } from "@/shared/ui/Toast";
 import { FormHeader } from "./FormHeader";
 import { usePageTitle } from "./usePageTitle";
 
@@ -14,6 +15,7 @@ export default function RegisterLayout() {
           <Outlet />
         </ErrorBoundary>
       </main>
+      <Toaster />
     </div>
   );
 }

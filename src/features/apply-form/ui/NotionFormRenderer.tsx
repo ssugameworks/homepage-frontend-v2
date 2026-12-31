@@ -2,9 +2,10 @@ import type { AnyFieldApi, AnyFormApi } from "@tanstack/react-form";
 import { useForm } from "@tanstack/react-form";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { ApiError } from "@/shared/api";
 import { ROUTES } from "@/shared/config";
 import { fieldError, fieldValidators, formatStudentId, studentIdSchema } from "@/shared/lib";
-import { Button, TextField } from "@/shared/ui";
+import { Button, DmLink, TextField } from "@/shared/ui";
 import {
   CompleteStep,
   createCaptchaStep,
@@ -26,7 +27,7 @@ type NotionFormValues = Record<string, FieldValue> & {
   turnstileToken: string;
 };
 
-type MembershipStatus = "idle" | "checking" | "verified" | "not-found" | "error";
+type MembershipStatus = "idle" | "checking" | "verified" | "not-found" | "limited" | "error";
 
 /** 학번 형식이 유효해지면 디바운스 후 가입 신청 DB에 존재하는지 확인한다. */
 function useMembershipCheck(studentId: string, onResult: (verifiedId: string | null) => void) {
@@ -50,9 +51,9 @@ function useMembershipCheck(studentId: string, onResult: (verifiedId: string | n
           setStatus(result.exists ? "verified" : "not-found");
           onResult(result.exists ? studentId : null);
         })
-        .catch(() => {
+        .catch((error: unknown) => {
           if (cancelled) return;
-          setStatus("error");
+          setStatus(error instanceof ApiError && error.status === 429 ? "limited" : "error");
           onResult(null);
         });
     }, 400);
@@ -81,9 +82,12 @@ function StudentIdField({ fieldApi, form }: { fieldApi: AnyFieldApi; form: AnyFo
         ? "확인됐어요"
         : status === "not-found"
           ? "이 학번으로 가입한 기록이 없어요. 가입한 뒤에 신청할 수 있어요."
-          : status === "error"
-            ? "가입 여부를 확인하지 못했어요."
-            : undefined;
+          : status === "limited"
+            ? "지금 확인하는 사람이 많아요. 1분 뒤에 다시 확인해 주세요."
+            : status === "error"
+              ? "가입 여부를 확인하지 못했어요. 계속 안 되면 문의해 주세요."
+              : undefined;
+  const canRetry = status === "limited" || status === "error";
 
   return (
     <div className="flex flex-col items-start gap-5">
@@ -99,7 +103,7 @@ function StudentIdField({ fieldApi, form }: { fieldApi: AnyFieldApi; form: AnyFo
         onBlur={fieldApi.handleBlur}
         hint={message ?? membershipHint}
         state={
-          message || status === "not-found" || status === "error"
+          message || status === "not-found" || canRetry
             ? "error"
             : status === "verified"
               ? "success"
@@ -117,10 +121,13 @@ function StudentIdField({ fieldApi, form }: { fieldApi: AnyFieldApi; form: AnyFo
         </Link>
       ) : null}
 
-      {status === "error" ? (
-        <Button variant="outline" size="sm" onClick={retry}>
-          다시 확인하기
-        </Button>
+      {canRetry ? (
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={retry}>
+            다시 확인하기
+          </Button>
+          {status === "error" ? <DmLink /> : null}
+        </div>
       ) : null}
     </div>
   );
@@ -199,6 +206,7 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
       form={form}
       steps={steps}
       submitErrorTitle="활동 신청을 보내지 못했어요"
+      closedAction={{ label: "다른 활동 보기", onClick: () => navigate(ROUTES.ACTIVITIES) }}
       storageKey={`notion-form:${schema.slug}`}
       title={`${schema.title} 신청`}
       completeSlot={<CompleteStep title="신청했어요" subtitle="확인한 뒤 결과를 알려 드릴게요" />}

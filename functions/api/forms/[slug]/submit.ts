@@ -7,10 +7,10 @@ import {
 import { getClientIp } from "../../_lib/clientIp";
 import { SubmitLockedError, withSubmitLock } from "../../_lib/lock";
 import {
+  applyStatus,
   createPage,
   type Env,
-  findActivityBySlug,
-  isApplyOpen,
+  findPublishedActivity,
   queryDataSource,
   toRichText,
   updatePage,
@@ -72,12 +72,17 @@ export async function onRequestPost(context: Context) {
     );
   }
 
-  const activity = await findActivityBySlug(env, slug);
+  const activity = await findPublishedActivity(env, slug);
   if (!activity) {
     return Response.json({ error: "폼을 찾을 수 없어요" }, { status: 404 });
   }
-  if (!isApplyOpen(activity)) {
-    return Response.json({ error: "신청 기간이 아니에요" }, { status: 400 });
+  const status = applyStatus(activity);
+  // 신청서는 410을 보고 다시 제출하는 대신 다른 활동으로 안내한다.
+  if (status === "closed") {
+    return Response.json({ error: "신청이 마감됐어요" }, { status: 410 });
+  }
+  if (status === "before") {
+    return Response.json({ error: "아직 신청 기간이 아니에요" }, { status: 400 });
   }
 
   // 프론트의 학번 확인 스텝은 우회 가능하므로, 제출을 실제로 기록하기 전에 서버에서도 검증한다.

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import type { ApplyOutletContext } from "@/pages/apply";
 import { ErrorBoundary, LIVE_BACKDROP_PROPS } from "@/shared/ui";
+import { Toaster } from "@/shared/ui/Toast";
 import { Footer } from "@/widgets/footer";
 import { Header } from "@/widgets/header";
 import { FormHeader } from "./FormHeader";
@@ -23,6 +24,7 @@ export default function ApplyLayout() {
         </ErrorBoundary>
       </main>
       {isApplying ? null : <Footer />}
+      <Toaster />
     </div>
   );
 }
