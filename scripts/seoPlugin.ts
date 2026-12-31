@@ -10,6 +10,9 @@ import {
 
 const PLACEHOLDER = "<!--page-meta-->";
 
+/** 구글 서치 콘솔의 소유 확인 값. 지우면 등록이 풀린다. */
+const GOOGLE_SITE_VERIFICATION = "JQdAAkYbC5aBMOccQveY5xsgfQ6U2ObwNxab_tumgcA";
+
 function escapeHtml(text: string) {
   return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 }
@@ -51,7 +54,10 @@ function headTags(path: string, meta: PageMeta) {
       logo: `${SITE_URL}/apple-touch-icon.png`,
       sameAs: Object.values(SOCIAL_CHANNELS).map(({ href }) => href),
     };
-    tags.push(`<script type="application/ld+json">${JSON.stringify(organization)}</script>`);
+    tags.push(
+      `<meta name="google-site-verification" content="${GOOGLE_SITE_VERIFICATION}" />`,
+      `<script type="application/ld+json">${JSON.stringify(organization)}</script>`
+    );
   }
   return tags.join("\n    ");
 }
