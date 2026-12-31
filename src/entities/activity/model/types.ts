@@ -8,6 +8,7 @@ export const activityListItemSchema = z.object({
   id: z.string(),
   slug: z.string(),
   title: z.string(),
+  /** KST 날짜. 시각까지 정했으면 "2026-01-11T15:00"처럼 뒤에 붙는다. */
   applyStartDate: z.string(),
   applyEndDate: z.string(),
   activityStartDate: z.string(),

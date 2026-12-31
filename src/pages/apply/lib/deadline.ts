@@ -3,13 +3,17 @@ const HOUR = 60 * 60 * SECOND;
 /** 마감이 이만큼 남았을 때부터 남은 시간을 보여 준다. */
 const COUNTDOWN_WINDOW = 12 * HOUR;
 
-/** "2026.01.10 ~ 2026.01.11"의 마감 시각. 마감일 당일까지 받으므로 한국 시간으로 그날 밤 12시다. */
+/**
+ * 신청 기간의 마감 시각. "2026.01.10 ~ 2026.01.11 15:00"처럼 시각이 있으면 한국 시간으로 그 시각이고,
+ * 날짜만 있으면 마감일 당일까지 받으므로 그날 밤 12시다.
+ */
 export function getDeadline(applyPeriod: string): number | null {
-  const match = applyPeriod.match(/~\s*(\d{4})\.(\d{2})\.(\d{2})\s*$/);
+  const match = applyPeriod.match(/~\s*(\d{4})\.(\d{2})\.(\d{2})(?: (\d{2}:\d{2}))?\s*$/);
   if (!match) return null;
-  const [, year, month, day] = match;
-  const startOfDay = Date.parse(`${year}-${month}-${day}T00:00:00+09:00`);
-  return Number.isNaN(startOfDay) ? null : startOfDay + 24 * HOUR;
+  const [, year, month, day, time] = match;
+  const deadline = Date.parse(`${year}-${month}-${day}T${time ?? "00:00"}:00+09:00`);
+  if (Number.isNaN(deadline)) return null;
+  return time ? deadline : deadline + 24 * HOUR;
 }
 
 /** 마감까지 12시간 이내일 때만 "05:32:10" 형식으로 남은 시간을 준다. 그 밖에는 null이다. */

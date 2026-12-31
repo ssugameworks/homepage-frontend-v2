@@ -26,6 +26,24 @@ describe("활동 상태", () => {
     expect(getApplyStatus(activity("a", { applyEndDate: "2026-12-30" }), TODAY)).toBe("closed");
   });
 
+  it("시각을 정한 활동은 그 시각에 열고 닫는다", () => {
+    const timed = activity("a", {
+      applyStartDate: "2026-12-31T10:00",
+      applyEndDate: "2026-12-31T15:00",
+    });
+    expect(getApplyStatus(timed, "2026-12-31T09:59")).toBe("before");
+    expect(getApplyStatus(timed, "2026-12-31T10:00")).toBe("open");
+    expect(getApplyStatus(timed, "2026-12-31T14:59")).toBe("open");
+    expect(getApplyStatus(timed, "2026-12-31T15:00")).toBe("closed");
+  });
+
+  it("날짜만 정한 활동은 시작일 0시부터 마감일 밤 12시까지 받는다", () => {
+    const dated = activity("a", { applyStartDate: TODAY, applyEndDate: TODAY });
+    expect(getApplyStatus(dated, "2026-12-31T00:00")).toBe("open");
+    expect(getApplyStatus(dated, "2026-12-31T23:59")).toBe("open");
+    expect(getApplyStatus(dated, "2027-01-01T00:00")).toBe("closed");
+  });
+
   it("신청만 끝나고 활동이 남았으면 지난 활동이 아니다", () => {
     const closed = { applyEndDate: "2026-12-20" };
     expect(isPastActivity(activity("a", closed), TODAY)).toBe(false);

@@ -1,4 +1,4 @@
-export { todayKstDateString } from "./date";
+export { nowKstString, todayKstDateString } from "./date";
 export { useCarousel, useInView } from "./hooks";
 export { smoothScrollTo } from "./scroll";
 export {

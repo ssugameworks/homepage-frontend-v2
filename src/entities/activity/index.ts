@@ -1,5 +1,5 @@
 export { fetchActivities } from "./api/activityApi";
-export { formatActivityDays, formatPeriodText, toActivitySummary } from "./lib/period";
+export { formatActivityDays, formatPeriodText, parsePeriod, toActivitySummary } from "./lib/period";
 export { getApplyStatus, groupByYear, isPastActivity, sortUpcoming } from "./lib/status";
 export { type ActivityListItem, activityListItemSchema } from "./model/types";
 export { activitiesQueryKey, useActivities } from "./model/useActivities";

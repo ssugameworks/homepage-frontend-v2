@@ -8,10 +8,9 @@ import { getClientIp } from "../../_lib/clientIp";
 import { SubmitLockedError, withSubmitLock } from "../../_lib/lock";
 import {
   createPage,
-  dateRange,
   type Env,
   findActivityBySlug,
-  isWithinDateRange,
+  isApplyOpen,
   queryDataSource,
   toRichText,
   updatePage,
@@ -77,7 +76,7 @@ export async function onRequestPost(context: Context) {
   if (!activity) {
     return Response.json({ error: "폼을 찾을 수 없어요" }, { status: 404 });
   }
-  if (!isWithinDateRange(dateRange("신청기간", activity))) {
+  if (!isApplyOpen(activity)) {
     return Response.json({ error: "신청 기간이 아니에요" }, { status: 400 });
   }
 

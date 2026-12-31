@@ -182,11 +182,12 @@ export function dateRange(name: string, page: NotionPage): { start: string; end:
   return { start: prop?.date?.start ?? "", end: prop?.date?.end ?? null };
 }
 
-export function formatDateRange(range: { start: string; end: string | null }): string {
-  if (!range.start) return "";
-  const start = dayjs(range.start).format("YYYY.MM.DD");
-  const end = range.end ? dayjs(range.end).format("YYYY.MM.DD") : start;
-  return `${start} ~ ${end}`;
+/** 신청 폼 API가 주는 기간 문자열. 시각을 정한 날은 "2026.01.11 15:00"처럼 뒤에 붙는다. */
+export function formatPeriod({ start, end }: { start: string; end: string }): string {
+  if (!start) return "";
+  return [start, end || start]
+    .map((value) => value.replaceAll("-", ".").replace("T", " "))
+    .join(" ~ ");
 }
 
 /** 인스턴트/날짜 문자열을 KST(UTC+9) 기준 캘린더 날짜(YYYY-MM-DD)로 정규화한다. */
@@ -194,20 +195,31 @@ function kstDateString(value: string | Dayjs = dayjs.utc()): string {
   return dayjs.utc(value).add(9, "hour").format("YYYY-MM-DD");
 }
 
+/** 노션에서 시각까지 적었으면 KST "YYYY-MM-DDTHH:mm", 날짜만 적었으면 "YYYY-MM-DD". */
+function kstDateTimeString(value: string): string {
+  if (!value.includes("T")) return value;
+  return dayjs.utc(value).add(9, "hour").format("YYYY-MM-DDTHH:mm");
+}
+
 /**
- * 신청기간(있으면) 안에 있는지 검사한다 — 시작일 이전, 종료일 이후 모두 막는다.
- * now/range 모두 KST 캘린더 날짜로 정규화한 뒤 비교한다 — 서버(UTC)와 신청기간(KST) 기준이
- * 달라 시작일이 최대 9시간 늦게 열리거나 종료일 이후에도 최대 9시간 신청이 허용되는 것을 막는다.
+ * 신청을 받는 기간. 시각을 적은 날은 그 시각에, 날짜만 적은 날은 그날 0시에 열고 밤 12시에 닫는다.
+ * 노션은 시작과 종료에 시각을 함께 넣게 하므로, 0시에 시작하면 날짜만 적은 것과 같게 본다.
  */
-export function isWithinDateRange(
-  range: { start: string; end: string | null },
-  now: string | Dayjs = dayjs.utc()
-): boolean {
-  if (!range.start) return true;
-  const today = kstDateString(now);
-  if (today < kstDateString(range.start)) return false;
-  if (!range.end) return true;
-  return today <= kstDateString(range.end);
+export function applyPeriod(page: NotionPage): { start: string; end: string } {
+  const range = dateRange("신청기간", page);
+  const start = kstDateTimeString(range.start).replace(/T00:00$/, "");
+  return { start, end: range.end ? kstDateTimeString(range.end) : start.slice(0, 10) };
+}
+
+/** 지금 신청할 수 있는지 KST 기준으로 검사한다. 기간이 없으면 막지 않고, 종료일이 없으면 시작만 본다. */
+export function isApplyOpen(page: NotionPage, instant: string | Dayjs = dayjs.utc()): boolean {
+  const { start, end } = applyPeriod(page);
+  if (!start) return true;
+  const now = dayjs.utc(instant).add(9, "hour").format("YYYY-MM-DDTHH:mm");
+  const today = now.slice(0, 10);
+  if (start.includes("T") ? now < start : today < start) return false;
+  if (!dateRange("신청기간", page).end) return true;
+  return end.includes("T") ? now < end : today <= end;
 }
 
 const RICH_TEXT_CHUNK_SIZE = 2000;
@@ -223,9 +235,9 @@ export function toRichText(content: string): { text: { content: string } }[] | n
   return chunks.map((text) => ({ text: { content: text } }));
 }
 
-/** Notion date 프로퍼티는 시간까지 포함할 수 있다 — 날짜만 남긴 YYYY-MM-DD로 자른다. */
-export function dateOnly(iso: string): string {
-  return iso ? (iso.split("T")[0] ?? "") : "";
+/** Notion date 프로퍼티는 시간까지 포함할 수 있다. KST 날짜만 남긴 YYYY-MM-DD로 자른다. */
+export function dateOnly(value: string): string {
+  return kstDateTimeString(value).slice(0, 10);
 }
 
 /** files & media 프로퍼티의 첫 번째 파일 URL. Notion에 업로드된 파일의 URL은 약 1시간 후 만료된다. */
@@ -299,7 +311,7 @@ export async function findActivityBySlug(env: Env, slug: string): Promise<Notion
   if (!activity) return null;
 
   const applyEnd = dateRange("신청기간", activity).end;
-  if (applyEnd && applyEnd.split("T")[0]! < todayKstDateString()) {
+  if (applyEnd && dateOnly(applyEnd) < todayKstDateString()) {
     return null;
   }
   return activity;

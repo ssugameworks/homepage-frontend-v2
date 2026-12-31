@@ -4,10 +4,12 @@ import {
   getActivityFieldSpecs,
 } from "../_lib/activityForm";
 import {
+  applyPeriod,
+  dateOnly,
   dateRange,
   type Env,
   findActivityBySlug,
-  formatDateRange,
+  formatPeriod,
   richText,
   title,
 } from "../_lib/notion";
@@ -47,12 +49,16 @@ export async function onRequestGet(context: Context) {
     throw error;
   }
 
+  const activityPeriod = dateRange("활동기간", activity);
   const schema = {
     slug,
     title: title("활동명", activity),
     activity: {
-      applyPeriod: formatDateRange(dateRange("신청기간", activity)),
-      activityPeriod: formatDateRange(dateRange("활동기간", activity)),
+      applyPeriod: formatPeriod(applyPeriod(activity)),
+      activityPeriod: formatPeriod({
+        start: dateOnly(activityPeriod.start),
+        end: dateOnly(activityPeriod.end ?? ""),
+      }),
       location: richText("장소", activity),
       description: richText("설명", activity),
       imageUrl: posterUrl(activity),

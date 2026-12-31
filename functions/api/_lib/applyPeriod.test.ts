@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { applyPeriod, formatPeriod, isApplyOpen } from "./notion";
+
+const page = (start: string, end: string | null) => ({
+  id: "a",
+  properties: { 신청기간: { date: { start, end } } },
+});
+
+describe("신청 기간", () => {
+  it("날짜만 적으면 한국 시간으로 마감일 밤 12시까지 받는다", () => {
+    const dated = page("2027-01-01", "2027-01-02");
+    expect(formatPeriod(applyPeriod(dated))).toBe("2027.01.01 ~ 2027.01.02");
+    expect(isApplyOpen(dated, "2026-12-31T23:59:59+09:00")).toBe(false);
+    expect(isApplyOpen(dated, "2027-01-01T00:00:00+09:00")).toBe(true);
+    expect(isApplyOpen(dated, "2027-01-02T23:59:59+09:00")).toBe(true);
+    expect(isApplyOpen(dated, "2027-01-03T00:00:00+09:00")).toBe(false);
+  });
+
+  it("시각을 적으면 그 시각에 닫고, 0시 시작은 날짜만 쓴다", () => {
+    const timed = page("2027-01-01T00:00:00.000+09:00", "2027-01-01T15:00:00.000+09:00");
+    expect(formatPeriod(applyPeriod(timed))).toBe("2027.01.01 ~ 2027.01.01 15:00");
+    expect(isApplyOpen(timed, "2027-01-01T14:59:59+09:00")).toBe(true);
+    expect(isApplyOpen(timed, "2027-01-01T15:00:00+09:00")).toBe(false);
+  });
+
+  it("오전 9시 전이나 다른 시간대로 적혀도 한국 날짜로 읽는다", () => {
+    expect(applyPeriod(page("2027-01-01T08:00:00+09:00", "2027-01-01T15:30:00Z"))).toEqual({
+      start: "2027-01-01T08:00",
+      end: "2027-01-02T00:30",
+    });
+  });
+
+  it("기간이 없으면 막지 않고, 종료일이 없으면 시작만 본다", () => {
+    expect(isApplyOpen({ id: "a", properties: {} })).toBe(true);
+    expect(isApplyOpen(page("2027-01-01T10:00:00+09:00", null), "2027-01-01T09:59:00+09:00")).toBe(
+      false
+    );
+    expect(isApplyOpen(page("2027-01-01T10:00:00+09:00", null), "2027-01-01T10:00:00+09:00")).toBe(
+      true
+    );
+  });
+});

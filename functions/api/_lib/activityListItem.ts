@@ -1,10 +1,19 @@
-import { activitySlug, dateOnly, dateRange, type NotionPage, richText, title } from "./notion";
+import {
+  activitySlug,
+  applyPeriod,
+  dateOnly,
+  dateRange,
+  type NotionPage,
+  richText,
+  title,
+} from "./notion";
 import { posterUrl } from "./poster";
 
 export type ActivityListItem = {
   id: string;
   slug: string;
   title: string;
+  /** KST 날짜. 노션에 시각까지 적었으면 "2026-01-11T15:00"처럼 뒤에 붙는다. */
   applyStartDate: string;
   applyEndDate: string;
   activityStartDate: string;
@@ -15,17 +24,16 @@ export type ActivityListItem = {
 };
 
 export function toActivityListItem(page: NotionPage): ActivityListItem {
-  const applyPeriod = dateRange("신청기간", page);
+  const apply = applyPeriod(page);
   const activityPeriod = dateRange("활동기간", page);
-  const applyStartDate = dateOnly(applyPeriod.start);
   const activityStartDate = dateOnly(activityPeriod.start);
 
   return {
     id: page.id,
     slug: activitySlug(page),
     title: title("활동명", page),
-    applyStartDate,
-    applyEndDate: applyPeriod.end ? dateOnly(applyPeriod.end) : applyStartDate,
+    applyStartDate: apply.start,
+    applyEndDate: apply.end,
     activityStartDate,
     activityEndDate: activityPeriod.end ? dateOnly(activityPeriod.end) : activityStartDate,
     location: richText("장소", page),

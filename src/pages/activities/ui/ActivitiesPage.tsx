@@ -10,7 +10,7 @@ import {
 } from "@/entities/activity";
 import { describeError } from "@/shared/api";
 import Logo3D from "@/shared/assets/icons/logo-mark-3d.webp";
-import { todayKstDateString } from "@/shared/lib";
+import { nowKstString } from "@/shared/lib";
 import { StatusMessage } from "@/shared/ui";
 import { ActivityListSkeleton } from "./ActivityListSkeleton";
 import { DevPreviewFab, type DevPreviewMode } from "./DevPreviewFab";
@@ -51,18 +51,18 @@ export default function ActivitiesPage() {
   const [filter, setFilter] = useState<Filter>("upcoming");
   // 개발 중 DevPreviewFab으로만 켜지는 오버라이드. null이면 실제 API 상태를 그대로 보여준다.
   const [devPreview, setDevPreview] = useState<DevPreviewMode | null>(null);
-  const today = todayKstDateString();
+  const now = nowKstString();
 
   const activities =
     devPreview === "data" ? DUMMY_ACTIVITIES : devPreview === "skeleton" ? undefined : data;
   const failed = !devPreview && !activities && error;
 
-  const past = activities?.filter((activity) => isPastActivity(activity, today)) ?? [];
+  const past = activities?.filter((activity) => isPastActivity(activity, now)) ?? [];
   const upcoming = sortUpcoming(
-    activities?.filter((activity) => !isPastActivity(activity, today)) ?? [],
-    today
+    activities?.filter((activity) => !isPastActivity(activity, now)) ?? [],
+    now
   );
-  const openCount = upcoming.filter((item) => getApplyStatus(item, today) === "open").length;
+  const openCount = upcoming.filter((item) => getApplyStatus(item, now) === "open").length;
 
   const renderList = () => {
     if (failed) {

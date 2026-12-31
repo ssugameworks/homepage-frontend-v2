@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { applyFormPath } from "@/shared/config";
-import { todayKstDateString } from "@/shared/lib";
+import { nowKstString } from "@/shared/lib";
 import { formatActivityDays, formatDay } from "../lib/period";
 import { getApplyStatus, getDaysLeft } from "../lib/status";
 import type { ActivityListItem } from "../model/types";
@@ -9,14 +9,14 @@ import ActivityPoster from "./ActivityPoster";
 /** 마감이 이만큼 남았을 때부터 빨간색으로 알린다. */
 const URGENT_DAYS = 3;
 
-function ApplyStatusText({ activity, today }: { activity: ActivityListItem; today: string }) {
+function ApplyStatusText({ activity, now }: { activity: ActivityListItem; now: string }) {
   if (!activity.applyEndDate) return <>신청 일정을 정하고 있어요</>;
 
-  const status = getApplyStatus(activity, today);
+  const status = getApplyStatus(activity, now);
   if (status === "before") return <>{formatDay(activity.applyStartDate)}부터 신청</>;
   if (status === "closed") return <>신청이 끝났어요</>;
 
-  const daysLeft = getDaysLeft(activity, today);
+  const daysLeft = getDaysLeft(activity, now);
   return (
     <>
       {formatDay(activity.applyEndDate)}까지 신청 ·{" "}
@@ -38,7 +38,7 @@ function ApplyStatusText({ activity, today }: { activity: ActivityListItem; toda
  * 노션에서 비워 둔 칸은 여백까지 함께 사라지고, 포스터가 없으면 로고로 채운다.
  */
 export default function ActivityCard({ activity }: { activity: ActivityListItem }) {
-  const today = todayKstDateString();
+  const now = nowKstString();
   const place = [formatActivityDays(activity), activity.location].filter(Boolean).join(" · ");
 
   return (
@@ -52,7 +52,7 @@ export default function ActivityCard({ activity }: { activity: ActivityListItem 
       <div className="flex min-w-0 flex-1 flex-col items-start justify-between gap-4 md:flex-row md:items-center md:justify-between md:gap-8">
         <div className="min-w-0">
           <p className="text-body2 text-gray-700 lg:text-body1">
-            <ApplyStatusText activity={activity} today={today} />
+            <ApplyStatusText activity={activity} now={now} />
           </p>
           <h3 className="mt-1 line-clamp-2 break-keep font-bold text-heading3 text-primary-950 lg:mt-1.5 lg:text-heading2">
             {activity.title || "이름을 정하고 있는 활동"}
@@ -71,7 +71,7 @@ export default function ActivityCard({ activity }: { activity: ActivityListItem 
           ) : null}
         </div>
 
-        {getApplyStatus(activity, today) === "open" ? (
+        {getApplyStatus(activity, now) === "open" ? (
           <Link
             to={applyFormPath(activity.slug)}
             state={{ activity }}

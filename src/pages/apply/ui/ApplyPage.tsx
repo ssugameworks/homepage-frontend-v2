@@ -1,9 +1,13 @@
-import dayjs from "dayjs";
-import customParseFormat from "dayjs/plugin/customParseFormat";
 import { ChevronLeft } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useOutletContext, useParams } from "react-router-dom";
-import { type ActivityListItem, formatPeriodText, toActivitySummary } from "@/entities/activity";
+import {
+  type ActivityListItem,
+  formatPeriodText,
+  getApplyStatus,
+  parsePeriod,
+  toActivitySummary,
+} from "@/entities/activity";
 import {
   ApplyConsentNotice,
   fetchFormSchema,
@@ -13,25 +17,17 @@ import {
 } from "@/features/apply-form";
 import { ApiError, describeError } from "@/shared/api";
 import { ROUTES } from "@/shared/config";
-import { todayKstDateString } from "@/shared/lib";
+import { nowKstString } from "@/shared/lib";
 import { Button, FadeImage, FormNotice, type FormNoticeProps, StatusMessage } from "@/shared/ui";
 import { formColumnClass } from "@/shared/ui/form-wizard";
 import { formatTimeLeft, getDeadline } from "../lib/deadline";
 import { DeadlineBubble } from "./DeadlineBubble";
 
-dayjs.extend(customParseFormat);
-
-/** 브라우저 로컬 타임존과 무관하게 KST 기준으로 신청기간을 판정한다. */
-function getPeriodStatus(applyPeriod: string, now = dayjs(todayKstDateString())) {
-  const [startRaw, endRaw] = applyPeriod.split("~").map((part) => part?.trim());
-
-  const start = startRaw ? dayjs(startRaw, "YYYY.MM.DD") : null;
-  if (start?.isValid() && now.isBefore(start.startOf("day"))) return "before";
-
-  const end = endRaw ? dayjs(endRaw, "YYYY.MM.DD") : null;
-  if (end?.isValid() && now.isAfter(end.endOf("day"))) return "closed";
-
-  return "open";
+/** 기간을 정하지 않은 활동은 서버도 막지 않으므로 신청할 수 있게 둔다. */
+function getPeriodStatus(applyPeriod: string) {
+  const { start, end } = parsePeriod(applyPeriod);
+  if (!start) return "open";
+  return getApplyStatus({ applyStartDate: start, applyEndDate: end }, nowKstString());
 }
 
 /** 라우터 state는 조작될 수 있으므로, 카드 렌더링에 필요한 필드가 모두 있을 때만 사용한다. */

@@ -8,6 +8,12 @@ describe("getDeadline", () => {
     expect(getDeadline("2026.01.10 ~ 2026.01.11")).toBe(deadline);
   });
 
+  it("마감 시각을 정했으면 한국 시간으로 그 시각을 준다", () => {
+    expect(getDeadline("2026.01.10 ~ 2026.01.11 15:00")).toBe(
+      Date.parse("2026-01-11T15:00:00+09:00")
+    );
+  });
+
   it("마감일이 없으면 null을 준다", () => {
     expect(getDeadline("2026.01.10")).toBeNull();
     expect(getDeadline("")).toBeNull();

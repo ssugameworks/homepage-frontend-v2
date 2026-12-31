@@ -4,7 +4,7 @@ import { getApplyStatus, useActivities } from "@/entities/activity";
 import { IconArrowRight } from "@/shared/assets";
 import heroBackground from "@/shared/assets/backgrounds/hero.webp";
 import { ROUTES } from "@/shared/config";
-import { smoothScrollTo, todayKstDateString } from "@/shared/lib";
+import { nowKstString, smoothScrollTo } from "@/shared/lib";
 import { GlassLayer, LIVE_BACKDROP_PROPS } from "@/shared/ui";
 import { glassButtonClass } from "./glassButton";
 
@@ -16,8 +16,8 @@ const riseClass = "animate-hero-rise motion-reduce:animate-none";
 /** 첫 화면. 무엇을 하는 곳인지 제목과 한 줄 설명으로 알리고, 다음에 할 일 두 가지를 준다. */
 export function HeroSection() {
   const { data: activities } = useActivities();
-  const today = todayKstDateString();
-  const openCount = activities?.filter((item) => getApplyStatus(item, today) === "open").length;
+  const now = nowKstString();
+  const openCount = activities?.filter((item) => getApplyStatus(item, now) === "open").length;
 
   return (
     <section
