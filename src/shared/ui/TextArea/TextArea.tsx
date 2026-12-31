@@ -38,7 +38,7 @@ const textArea = tv({
       "typo-subheading typo-medium text-primary-950 outline-none transition-colors duration-150",
       "placeholder:font-medium placeholder:text-gray-400",
     ],
-    counter: "mt-2 self-end typo-body2",
+    counter: "",
   },
   variants: {
     state: {
@@ -115,14 +115,19 @@ export function TextArea({
         className={textareaClass()}
         {...rest}
       />
-      <FieldHint id={hintId} state={state}>
-        {hint}
-      </FieldHint>
-      {typeof counterMax === "number" ? (
-        <p id={counterId} className={counter()}>
-          {length}/{counterMax}
-        </p>
-      ) : null}
+      <div className="flex w-full items-start justify-between gap-4">
+        <div className="min-w-0">
+          <FieldHint id={hintId} state={state}>
+            {hint}
+          </FieldHint>
+        </div>
+        {typeof counterMax === "number" ? (
+          // FieldHint와 글자 크기, 위 여백이 같아야 한 줄에 놓인다.
+          <p id={counterId} className={`shrink-0 pt-2 text-body2 tabular-nums ${counter()}`}>
+            {length}/{counterMax}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -3,7 +3,8 @@ import { tv } from "tailwind-variants";
 import { FieldHint } from "../FieldHint";
 import { fieldLabelClass } from "../questionTitle";
 
-export type TextFieldState = "default" | "error";
+/** success는 확인된 값이라는 뜻으로 힌트만 강조색으로 바꾼다. */
+export type TextFieldState = "default" | "success" | "error";
 
 export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   label?: ReactNode;
@@ -28,6 +29,10 @@ const textField = tv({
   variants: {
     state: {
       default: {
+        input:
+          "border-gray-200 hover:border-[color:var(--color-button-outline)]/50 focus:border-[color:var(--color-button-outline)]",
+      },
+      success: {
         input:
           "border-gray-200 hover:border-[color:var(--color-button-outline)]/50 focus:border-[color:var(--color-button-outline)]",
       },

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { ReactNode } from "react";
 import { tv } from "tailwind-variants";
 
-export type FieldHintState = "default" | "error";
+export type FieldHintState = "default" | "success" | "error";
 
 export type FieldHintProps = {
   /** 상위 input/textarea의 `aria-describedby`가 가리키는 id. */
@@ -17,6 +17,7 @@ const hint = tv(
     variants: {
       state: {
         default: "text-gray-700",
+        success: "font-medium text-primary-600",
         error: "text-accent-red",
       },
     },
