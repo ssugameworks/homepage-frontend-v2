@@ -1,12 +1,5 @@
-import {
-  activitySlug,
-  dateOnly,
-  dateRange,
-  filesUrl,
-  type NotionPage,
-  richText,
-  title,
-} from "./notion";
+import { activitySlug, dateOnly, dateRange, type NotionPage, richText, title } from "./notion";
+import { posterUrl } from "./poster";
 
 export type ActivityListItem = {
   id: string;
@@ -37,6 +30,6 @@ export function toActivityListItem(page: NotionPage): ActivityListItem {
     activityEndDate: activityPeriod.end ? dateOnly(activityPeriod.end) : activityStartDate,
     location: richText("장소", page),
     description: richText("설명", page),
-    imageUrl: filesUrl("포스터", page),
+    imageUrl: posterUrl(page),
   };
 }
