@@ -1,4 +1,3 @@
-export { default as IconChatFill } from "./chat-fill.svg?react";
 export { default as IconDiscord } from "./discord.svg?react";
 export { default as IconGithub } from "./github.svg?react";
 export { default as IconInstagram } from "./instagram.svg?react";

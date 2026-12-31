@@ -1,67 +1,81 @@
 import { Link } from "react-router-dom";
-import { IconChatFill, IconDiscord, IconGithub, IconInstagram, IconMail } from "@/shared/assets";
+import { IconDiscord, IconGithub, IconInstagram, IconLogoMark, IconMail } from "@/shared/assets";
 import { CONTACT_LINKS, ROUTES } from "@/shared/config";
 import type { SocialLink } from "./Footer.types";
 
-const SOCIAL_LINKS: SocialLink[] = [
-  { ...CONTACT_LINKS.github, icon: IconGithub },
-  { ...CONTACT_LINKS.mail, icon: IconMail },
-  { ...CONTACT_LINKS.discord, icon: IconDiscord },
-  { ...CONTACT_LINKS.instagram, icon: IconInstagram },
+const PAGE_LINKS = [
+  { label: "소개", to: ROUTES.INTRODUCE },
+  { label: "활동", to: ROUTES.ACTIVITIES },
+  { label: "임원진", to: ROUTES.MEMBERS },
+  { label: "문의", to: ROUTES.CONTACT },
+  { label: "가입", to: ROUTES.REGISTER },
 ];
 
+const SOCIAL_LINKS: SocialLink[] = [
+  { ...CONTACT_LINKS.instagram, icon: IconInstagram },
+  { ...CONTACT_LINKS.discord, icon: IconDiscord },
+  { ...CONTACT_LINKS.github, icon: IconGithub },
+  { ...CONTACT_LINKS.mail, icon: IconMail },
+];
+
+/**
+ * 어디인지 → 어디로 갈 수 있는지 → 어떻게 연락하는지 순서로 읽힌다.
+ * 바로 위에 가입 버튼이 있는 페이지가 많아서, 여기서는 채운 버튼을 쓰지 않는다.
+ */
 export default function Footer() {
   return (
-    <footer className="flex w-full flex-col items-center justify-center border-gray-200 border-t bg-surface-white px-6 text-primary-950 py-5 md:h-62.5 md:px-12.5 md:py-7.5">
-      <div className="flex w-full flex-col items-start gap-4">
-        <div className="flex w-full flex-col items-start gap-7.5 md:flex-row md:items-center md:justify-between">
-          <div className="flex w-full flex-col items-start gap-2.5 md:w-93.75">
-            <p className="w-full text-body1 font-light leading-normal tracking-dense md:text-subheading md:tracking-dense">
-              글로벌미디어학부 대표 학술 소모임
-            </p>
-            <p className="w-full text-2xl font-bold text-primary-700 leading-normal md:text-heading1">
-              GAMEWORKS
-            </p>
-          </div>
-
-          <div className="flex w-full flex-col items-start gap-4 md:w-70.5 md:items-end">
+    <footer className="w-full border-gray-200 border-t bg-surface-white text-primary-950">
+      <div className="mx-auto max-w-268 px-6 pt-12 pb-8 lg:pt-16 lg:pb-10">
+        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+          <div>
             <Link
-              to={ROUTES.CONTACT}
-              className="order-2 inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full bg-primary-600 px-5 text-white transition-colors hover:bg-primary-700 py-2.5 text-body1 font-medium tracking-dense md:order-1 md:text-subheading md:tracking-dense"
+              to={ROUTES.HOME}
+              aria-label="GAMEWORKS 홈"
+              className="inline-flex h-11 items-center font-bold text-[26px] leading-none lg:text-3xl"
             >
-              <IconChatFill aria-hidden className="size-4" />
-              문의하기
+              <IconLogoMark aria-hidden className="size-5.75 lg:size-6.5" />
+              <span aria-hidden>AMEWORKS</span>
             </Link>
-
-            <div className="order-1 flex items-center gap-6 md:order-2 md:w-auto md:gap-4">
-              {SOCIAL_LINKS.map((link) => {
-                const Icon = link.icon;
-                return (
-                  <a
-                    key={link.name}
-                    href={link.href}
-                    aria-label={link.name}
-                    className="flex size-6 shrink-0 items-center justify-center md:size-8"
-                  >
-                    <Icon
-                      aria-hidden
-                      className="size-full text-primary-700 transition-colors hover:text-primary-600"
-                    />
-                  </a>
-                );
-              })}
-            </div>
+            <p className="mt-1 text-body1 text-gray-700">숭실대학교 글로벌미디어학부 학술 소모임</p>
           </div>
+
+          <nav aria-label="바닥글 메뉴" className="-mx-3 flex flex-wrap md:mr-[-0.75rem] md:ml-0">
+            {PAGE_LINKS.map(({ label, to }) => (
+              <Link
+                key={to}
+                to={to}
+                className="flex h-11 items-center px-3 font-medium text-body1 transition-colors hover:text-primary-600"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
         </div>
 
-        <div className="h-px w-full bg-gray-200" />
+        <div className="mt-10 flex flex-col-reverse gap-4 md:flex-row md:items-center md:justify-between lg:mt-16">
+          <div className="flex flex-wrap items-center gap-x-4 text-body2 text-gray-700">
+            <p>© {new Date().getFullYear()} GAMEWORKS</p>
+            <Link
+              to={ROUTES.PRIVACY}
+              className="flex h-11 items-center transition-colors hover:text-primary-950"
+            >
+              개인정보처리방침
+            </Link>
+          </div>
 
-        <div className="w-full text-center text-body2 leading-normal tracking-dense text-text-tertiary">
-          <p>© 2026 GAMEWORKS, All rights reserved.</p>
-          <p>26년의 역사를 이어온 종합 학술 소모임, GAMEWORKS</p>
-          <Link to={ROUTES.PRIVACY} className="underline underline-offset-2">
-            개인정보처리방침
-          </Link>
+          <ul className="-mx-3 flex">
+            {SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
+              <li key={name}>
+                <a
+                  href={href}
+                  aria-label={name}
+                  className="flex size-11 items-center justify-center text-gray-700 transition-colors hover:text-primary-600"
+                >
+                  <Icon aria-hidden className="size-5.5" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>
