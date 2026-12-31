@@ -6,7 +6,7 @@ import { NAV_ITEMS, type NavItemId } from "../config";
 const EASE = [0.32, 0.72, 0, 1] as const;
 
 const link = tv({
-  base: "flex min-h-15 items-center font-semibold text-[32px] leading-tight tracking-dense",
+  base: "flex min-h-13 items-center font-semibold text-[28px] leading-tight tracking-dense",
   variants: {
     isDark: { true: "", false: "" },
     active: { true: "", false: "" },
@@ -39,7 +39,7 @@ export function MobileMenu({ id, isOpen, isDark, currentActive, onNavigate }: Mo
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.24, ease: "easeOut" }}
-            className={`absolute inset-x-0 top-full h-[calc(100dvh-100%)] overflow-y-auto px-6 pt-6 pb-10 lg:hidden ${isDark ? "bg-primary-950" : "bg-surface-white"}`}
+            className={`absolute inset-x-0 top-full h-[calc(100dvh-100%)] overflow-y-auto px-10 pt-6 pb-10 lg:hidden ${isDark ? "bg-primary-950" : "bg-surface-white"}`}
           >
             <ul className="flex flex-col gap-1">
               {NAV_ITEMS.map((item, index) => (
