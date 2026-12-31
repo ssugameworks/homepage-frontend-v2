@@ -1,21 +1,13 @@
 import { Link } from "react-router-dom";
-import {
-  IconChatFill,
-  IconDiscord,
-  IconGithub,
-  IconInstagram,
-  IconMail,
-  IconYoutube,
-} from "@/shared/assets";
-import { ROUTES } from "@/shared/config";
+import { IconChatFill, IconDiscord, IconGithub, IconInstagram, IconMail } from "@/shared/assets";
+import { CONTACT_LINKS, ROUTES } from "@/shared/config";
 import type { SocialLink } from "./Footer.types";
 
 const SOCIAL_LINKS: SocialLink[] = [
-  { name: "GitHub", href: "#", icon: IconGithub },
-  { name: "Mail", href: "#", icon: IconMail },
-  { name: "YouTube", href: "#", icon: IconYoutube },
-  { name: "Discord", href: "#", icon: IconDiscord },
-  { name: "Instagram", href: "#", icon: IconInstagram },
+  { ...CONTACT_LINKS.github, icon: IconGithub },
+  { ...CONTACT_LINKS.mail, icon: IconMail },
+  { ...CONTACT_LINKS.discord, icon: IconDiscord },
+  { ...CONTACT_LINKS.instagram, icon: IconInstagram },
 ];
 
 export default function Footer() {
@@ -39,7 +31,7 @@ export default function Footer() {
               문의하기
             </Link>
 
-            <div className="order-1 flex w-46 items-center justify-between md:order-2 md:w-auto md:gap-4">
+            <div className="order-1 flex items-center gap-6 md:order-2 md:w-auto md:gap-4">
               {SOCIAL_LINKS.map((link) => {
                 const Icon = link.icon;
                 return (

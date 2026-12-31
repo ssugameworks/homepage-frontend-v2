@@ -27,8 +27,7 @@ export const router = createBrowserRouter([
       },
       {
         path: ROUTES.CONTACT.slice(1),
-        lazy: () => import("@/pages/placeholder").then((m) => ({ Component: m.default })),
-        loader: () => ({ title: "문의" }),
+        lazy: () => import("@/pages/contact").then((m) => ({ Component: m.default })),
       },
       {
         path: ROUTES.PRIVACY.slice(1),

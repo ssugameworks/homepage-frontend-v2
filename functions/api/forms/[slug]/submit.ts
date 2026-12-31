@@ -20,6 +20,8 @@ import { verifyTurnstile } from "../../_lib/turnstile";
 type SubmitBody = {
   studentId?: string;
   answers?: Record<string, unknown>;
+  privacyConsent?: boolean;
+  overseasTransferConsent?: boolean;
   turnstileToken?: string;
 };
 
@@ -46,6 +48,12 @@ export async function onRequestPost(context: Context) {
   const studentId = body.studentId.trim();
   if (!studentId || !/^\d{8}$/.test(studentId) || !body.turnstileToken) {
     return Response.json({ error: "필수 정보가 없어요" }, { status: 400 });
+  }
+  if (body.privacyConsent !== true || body.overseasTransferConsent !== true) {
+    return Response.json(
+      { error: "개인정보 수집·이용과 국외 이전에 모두 동의해주세요" },
+      { status: 400 }
+    );
   }
   if (body.answers != null && (typeof body.answers !== "object" || Array.isArray(body.answers))) {
     return Response.json({ error: "답변 형식이 올바르지 않아요" }, { status: 400 });

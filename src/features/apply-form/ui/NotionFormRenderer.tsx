@@ -309,6 +309,8 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
         await submitFormAnswers(schema.slug, {
           studentId: values.studentId,
           answers,
+          privacyConsent: values.consentGiven,
+          overseasTransferConsent: values.overseasTransferConsent,
           turnstileToken: values.turnstileToken,
         });
       }}

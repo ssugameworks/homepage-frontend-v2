@@ -4,19 +4,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/shared/ui";
 import { FormCard } from "./FormCard";
+import {
+  mergeSavedValues,
+  type PersistedProgress,
+  readProgress,
+  resolveRestoredStep,
+  restoreValues,
+} from "./progress";
 import { StepIndicator } from "./StepIndicator";
 import type { StepDefinition } from "./types";
-
-type PersistedProgress = { stepId: string; values: unknown };
-
-function readProgress(storageKey: string): PersistedProgress | null {
-  try {
-    const raw = sessionStorage.getItem(storageKey);
-    return raw ? (JSON.parse(raw) as PersistedProgress) : null;
-  } catch {
-    return null;
-  }
-}
 
 /** 매 키 입력마다 sessionStorage에 쓰지 않도록, 입력이 잠깐 멈췄을 때만 저장한다. */
 const PERSIST_DEBOUNCE_MS = 400;
@@ -69,10 +65,7 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   const [stepIndex, setStepIndex] = useState<number | "complete">(() => {
     const saved = readProgress(storageKey);
     if (!saved) return 0;
-    // 저장된 스텝을 id로 다시 찾는다 — Notion 폼 구조가 바뀌어 순서/개수가
-    // 달라졌을 때 엉뚱한 스텝으로 복원되는 것을 막는다. 못 찾으면 처음부터 시작한다.
-    const idx = steps.findIndex((step) => step.id === saved.stepId);
-    return idx === -1 ? 0 : idx;
+    return resolveRestoredStep(steps, saved.stepId, mergeSavedValues(form, saved));
   });
   const [direction, setDirection] = useState<1 | -1>(1);
   const [submitting, setSubmitting] = useState(false);
@@ -84,9 +77,7 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   // biome-ignore lint/correctness/useExhaustiveDependencies: 마운트 시 1회만 실행되어야 함
   useEffect(() => {
     const saved = readProgress(storageKey);
-    // sessionStorage에서 읽은 값은 unknown이라 완전한 런타임 검증은 못 하지만, 적어도
-    // 이 폼이 기대하는 형태로 단언해 `never`보다는 타입 체커의 도움을 받는다.
-    if (saved) form.reset(saved.values as TFormApi["state"]["values"]);
+    if (saved) restoreValues(form, saved);
   }, []);
 
   const currentStep = stepIndex === "complete" ? null : steps[stepIndex];

@@ -11,7 +11,8 @@ export class SubmitLockedError extends Error {
   }
 }
 
-const LOCK_TTL_SECONDS = 30;
+/** Cloudflare KV의 expirationTtl 최솟값이 60초다. 더 작으면 put이 400으로 거부된다. */
+const LOCK_TTL_SECONDS = 60;
 
 /**
  * Cloudflare KV는 compare-and-swap을 지원하지 않아 완전한 원자적 락은 아니다.
@@ -24,7 +25,9 @@ export async function withSubmitLock<T>(
   fn: () => Promise<T>
 ): Promise<T> {
   if (!kv) {
-    console.warn("[Lock] SUBMIT_LOCKS KV namespace is not bound. Proceeding without distributed lock.");
+    console.warn(
+      "[Lock] SUBMIT_LOCKS KV namespace is not bound. Proceeding without distributed lock."
+    );
     return await fn();
   }
 
@@ -36,7 +39,7 @@ export async function withSubmitLock<T>(
   try {
     return await fn();
   } finally {
-    await kv.delete(lockKey);
+    // 해제에 실패해도 TTL로 풀린다. 이미 저장된 제출을 실패로 응답하지 않도록 에러를 삼킨다.
+    await kv.delete(lockKey).catch((err) => console.error("[Lock] failed to release", err));
   }
 }
-

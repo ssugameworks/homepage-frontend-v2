@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useIntersectionObserver } from "react-simplikit";
 
 /**
@@ -8,14 +8,16 @@ import { useIntersectionObserver } from "react-simplikit";
 export function useInView<T extends HTMLElement>(threshold = 0.3) {
   const [inView, setInView] = useState(() => typeof IntersectionObserver === "undefined");
   const triggeredRef = useRef(inView);
-  const options = useMemo(() => ({ threshold }), [threshold]);
 
-  const ref = useIntersectionObserver<T>((entry) => {
-    if (entry.isIntersecting && !triggeredRef.current) {
-      triggeredRef.current = true;
-      setInView(true);
-    }
-  }, options);
+  const ref = useIntersectionObserver<T>({
+    onIntersect: (entry) => {
+      if (entry.isIntersecting && !triggeredRef.current) {
+        triggeredRef.current = true;
+        setInView(true);
+      }
+    },
+    threshold,
+  });
 
   return { ref, inView };
 }

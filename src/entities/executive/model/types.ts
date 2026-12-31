@@ -10,12 +10,11 @@ export type Executive = {
   department: string;
   /** 예: "24학번" */
   studentId: string;
-  photoUrl: string | null;
-  /** 명함 앞면 전체를 담은 이미지(Figma에서 내보낸 PNG). 없으면 카드가 비어 보인다 */
+  /** 명함 앞면 전체를 담은 이미지(Figma에서 내보낸 PNG). 없으면 이름과 직책을 텍스트로 보여준다 */
   frontImageUrl: string | null;
-  /** 명함 뒷면 전체를 담은 이미지(Figma에서 내보낸 PNG). 없으면 카드가 비어 보인다 */
+  /** 명함 뒷면 전체를 담은 이미지(Figma에서 내보낸 PNG). 없으면 소속을 텍스트로 보여준다 */
   backImageUrl: string | null;
-  contact: string | null;
-  /** false면 contact 값이 있어도 화면에 노출하지 않음 */
-  isContactPublic: boolean;
 };
+
+/** 한 해의 임원진 명단. */
+export type Roster = { year: number; executives: Executive[] };
