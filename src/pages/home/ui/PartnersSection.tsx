@@ -1,4 +1,5 @@
 import crycheeseburgerLogo from "@/shared/assets/partners/crycheeseburger.png";
+import designsolsolLogo from "@/shared/assets/partners/designsolsol.png";
 import flowLogo from "@/shared/assets/partners/flow.png";
 import itSupportLogo from "@/shared/assets/partners/it-support.svg";
 import monsterLogo from "@/shared/assets/partners/monster.png";
@@ -35,6 +36,12 @@ const PARTNERS: Partner[] = [
     logoWidth: 38,
     href: "https://ssu-it-landing.vercel.app/",
   },
+  {
+    name: "디자인솔솔",
+    logo: designsolsolLogo,
+    logoWidth: 44,
+    href: "https://www.instagram.com/designsolsol/",
+  },
   { name: "FLOW", logo: flowLogo, logoWidth: 80, href: "https://flow.team/ko" },
   {
     name: "크라이치즈버거",
@@ -58,7 +65,7 @@ export function PartnersSection() {
         <div className="flex flex-col gap-8 border-gray-200 border-t pt-8 lg:flex-row lg:items-center lg:justify-between lg:pt-10">
           <h2 className="font-medium text-body1 text-gray-700">게임웍스와 함께하는 분들</h2>
 
-          <ul className="flex flex-wrap items-center gap-x-10 gap-y-6 lg:gap-x-10">
+          <ul className="flex flex-wrap items-center gap-x-8 gap-y-6 lg:gap-x-7">
             {PARTNERS.map((partner) => (
               <li key={partner.name}>
                 <a
