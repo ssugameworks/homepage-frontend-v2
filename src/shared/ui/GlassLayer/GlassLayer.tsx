@@ -26,7 +26,7 @@ const LENS = {
     "--lg-glass-bend": 1.8,
     "--lg-glass-depth": 0.9,
     "--lg-glass-dispersion": 1.2,
-    "--lg-blur": "0.4px",
+    "--lg-blur": "0px",
   },
 } satisfies Record<string, Record<`--${string}`, string | number>>;
 
