@@ -10,8 +10,9 @@ const card = tv(
   {
     slots: {
       base: "team-card relative mt-6 overflow-hidden rounded-2xl px-6 pt-36 pb-6 lg:mt-10 lg:p-10",
+      // 흐르는 색에 덮여 흐려지지 않게 그 위에 둔다.
       emblem:
-        "-top-4 -right-8 lg:-translate-y-1/2 pointer-events-none absolute h-56 w-auto max-w-none select-none lg:top-[62%] lg:right-[2%] lg:h-92",
+        "z-1 -top-4 -right-8 lg:-translate-y-1/2 pointer-events-none absolute h-56 w-auto max-w-none select-none lg:top-[62%] lg:right-[2%] lg:h-92",
       role: "text-body2 lg:text-body1",
       names:
         "mt-1 flex flex-wrap gap-x-4 gap-y-1 font-bold text-heading3 tracking-dense lg:mt-2 lg:gap-x-7 lg:text-heading2",
