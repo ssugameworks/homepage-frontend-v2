@@ -23,6 +23,7 @@ export type ActivitySummary = {
   activityPeriod: string;
   location: string;
   description: string;
+  imageUrl: string;
 };
 
 const toPeriod = (start: string, end: string) =>
@@ -41,5 +42,6 @@ export function toActivitySummary(activity: ActivityListItem): ActivitySummary {
     activityPeriod: toPeriod(activity.activityStartDate, activity.activityEndDate),
     location: activity.location,
     description: activity.description,
+    imageUrl: activity.imageUrl,
   };
 }

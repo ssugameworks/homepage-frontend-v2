@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { type ActivityListItem, formatPeriodText, toActivitySummary } from "@/entities/activity";
 import {
+  ApplyConsentNotice,
   fetchFormSchema,
   type NotionActivityInfo,
   NotionFormRenderer,
@@ -63,24 +64,40 @@ function BackToActivitiesLink() {
   );
 }
 
+/** 글자까지 읽을 수 있도록 자르지 않고 원래 비율로 보여 준다. */
+function PosterImage({ src, title }: { src: string; title: string }) {
+  // 노션이 준 이미지 주소는 약 1시간 뒤에 만료된다. 깨진 그림 대신 자리를 없앤다.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  if (failedSrc === src) return null;
+  return (
+    <img
+      src={src}
+      alt={`${title} 포스터`}
+      onError={() => setFailedSrc(src)}
+      className="mt-6 h-auto w-full rounded-2xl bg-gray-100"
+    />
+  );
+}
+
 function ActivityIntro({
   title,
   activity,
-  fieldsReady,
+  schema,
   failure,
   onRetry,
   onStart,
 }: {
   title: string;
   activity: NotionActivityInfo;
-  /** 다음 단계(실제 신청 폼)에 필요한 필드 스키마 로딩이 끝났으면 true. */
-  fieldsReady: boolean;
+  /** 다음 단계인 신청 폼에 필요한 정보. 불러오는 중이면 null. */
+  schema: NotionFormSchema | null;
   /** 신청 폼을 불러오지 못했을 때의 안내. */
   failure: FormNoticeProps | null;
   onRetry: () => void;
   onStart: () => void;
 }) {
   const status = getPeriodStatus(activity.applyPeriod);
+  const fieldsReady = schema !== null;
   const facts = [
     ["신청 기간", formatPeriodText(activity.applyPeriod)],
     ["활동 날짜", formatPeriodText(activity.activityPeriod)],
@@ -93,11 +110,13 @@ function ActivityIntro({
       <h1 className="mt-4 text-pretty font-bold text-3xl text-primary-950 leading-tight tracking-dense lg:mt-6 lg:text-5xl lg:leading-tight">
         {title}
       </h1>
-      <p className="mt-4 whitespace-pre-line text-pretty text-gray-700 text-subheading leading-relaxed">
-        {activity.description}
-      </p>
+      {activity.description ? (
+        <p className="mt-4 whitespace-pre-line text-pretty text-gray-700 text-subheading leading-relaxed">
+          {activity.description}
+        </p>
+      ) : null}
 
-      <dl className="mt-10 divide-y divide-gray-200 border-gray-200 border-y">
+      <dl className="mt-6 divide-y divide-gray-200">
         {facts.map(([label, value]) => (
           <div key={label} className="flex gap-4 py-4 text-body1">
             <dt className="w-20 shrink-0 text-gray-700">{label}</dt>
@@ -106,7 +125,10 @@ function ActivityIntro({
         ))}
       </dl>
 
-      <div className="mt-auto pt-10 lg:mt-0">
+      {activity.imageUrl ? <PosterImage src={activity.imageUrl} title={title} /> : null}
+
+      {/* 포스터가 길어도 신청하기 버튼이 늘 화면 아래에 보이게 한다. */}
+      <div className="sticky bottom-0 -mb-6 mt-auto bg-linear-to-t from-80% from-surface-white to-transparent pt-10 pb-6 lg:mt-0 lg:mb-0">
         {failure && status === "open" ? (
           <>
             <FormNotice {...failure} />
@@ -115,23 +137,26 @@ function ActivityIntro({
             </Button>
           </>
         ) : (
-          <Button
-            size="lg"
-            fullWidth
-            disabled={status !== "open" || !fieldsReady}
-            onClick={() => {
-              if (getPeriodStatus(activity.applyPeriod) !== "open") return;
-              onStart();
-            }}
-          >
-            {status === "before"
-              ? "아직 신청 전이에요"
-              : status === "closed"
-                ? "신청이 끝났어요"
-                : fieldsReady
-                  ? "신청하기"
-                  : "불러오는 중…"}
-          </Button>
+          <>
+            {status === "open" ? <ApplyConsentNotice schema={schema} /> : null}
+            <Button
+              size="lg"
+              fullWidth
+              disabled={status !== "open" || !fieldsReady}
+              onClick={() => {
+                if (getPeriodStatus(activity.applyPeriod) !== "open") return;
+                onStart();
+              }}
+            >
+              {status === "before"
+                ? "아직 신청 전이에요"
+                : status === "closed"
+                  ? "신청이 끝났어요"
+                  : fieldsReady
+                    ? "신청하기"
+                    : "불러오는 중…"}
+            </Button>
+          </>
         )}
       </div>
     </div>
@@ -146,7 +171,7 @@ function ActivityIntroSkeleton() {
       <div className="animate-pulse motion-reduce:animate-none">
         <div className="mt-4 h-10 w-3/5 rounded-lg bg-gray-200 lg:mt-6 lg:h-15" />
         <div className="mt-4 h-7 w-full rounded-md bg-gray-200" />
-        <div className="mt-10 divide-y divide-gray-200 border-gray-200 border-y">
+        <div className="mt-6 divide-y divide-gray-200">
           {["w-52", "w-36", "w-28"].map((width) => (
             <div key={width} className="flex h-14 items-center gap-4">
               <div className="h-4 w-14 rounded bg-gray-200" />
@@ -194,8 +219,13 @@ export default function ApplyPage() {
   }, [slug, retryKey]);
 
   const title = schema?.title ?? preloadedActivity?.title;
-  const activityInfo =
-    schema?.activity ?? (preloadedActivity && toActivitySummary(preloadedActivity));
+  const preloadedInfo = preloadedActivity && toActivitySummary(preloadedActivity);
+  const activityInfo = schema
+    ? {
+        ...schema.activity,
+        imageUrl: schema.activity.imageUrl ?? preloadedInfo?.imageUrl,
+      }
+    : preloadedInfo;
 
   const retry = () => setRetryKey((n) => n + 1);
 
@@ -243,7 +273,7 @@ export default function ApplyPage() {
     <ActivityIntro
       title={title}
       activity={activityInfo}
-      fieldsReady={schema !== null}
+      schema={schema}
       failure={failure}
       onRetry={retry}
       onStart={() => setStarted(true)}

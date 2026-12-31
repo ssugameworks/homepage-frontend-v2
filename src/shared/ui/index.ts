@@ -9,8 +9,9 @@ export type { FormNoticeProps } from "./FormNotice";
 export { FormNotice } from "./FormNotice";
 export type { GlassLayerProps } from "./GlassLayer";
 export { GlassLayer, LIVE_BACKDROP_PROPS } from "./GlassLayer";
-export type { PrivacyPolicyItem } from "./PrivacyConsentField";
 export { PrivacyConsentField } from "./PrivacyConsentField";
+export type { PrivacyPolicyItem } from "./PrivacyPolicyDialog";
+export { PrivacyPolicyDialog } from "./PrivacyPolicyDialog";
 export {
   Dialog,
   DialogClose,
