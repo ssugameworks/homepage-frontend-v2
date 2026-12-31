@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
+import { useSiteSettings } from "@/entities/site-setting";
 import { IconDiscord, IconGithub, IconInstagram, IconLogoMark, IconMail } from "@/shared/assets";
-import { CONTACT_LINKS, ROUTES } from "@/shared/config";
+import { ROUTES, SOCIAL_CHANNELS } from "@/shared/config";
 import type { SocialLink } from "./Footer.types";
 
 const PAGE_LINKS = [
@@ -12,10 +13,9 @@ const PAGE_LINKS = [
 ];
 
 const SOCIAL_LINKS: SocialLink[] = [
-  { ...CONTACT_LINKS.instagram, icon: IconInstagram },
-  { ...CONTACT_LINKS.discord, icon: IconDiscord },
-  { ...CONTACT_LINKS.github, icon: IconGithub },
-  { ...CONTACT_LINKS.mail, icon: IconMail },
+  { ...SOCIAL_CHANNELS.instagram, icon: IconInstagram },
+  { ...SOCIAL_CHANNELS.discord, icon: IconDiscord },
+  { ...SOCIAL_CHANNELS.github, icon: IconGithub },
 ];
 
 /**
@@ -23,6 +23,17 @@ const SOCIAL_LINKS: SocialLink[] = [
  * 바로 위에 가입 버튼이 있는 페이지가 많아서, 여기서는 채운 버튼을 쓰지 않는다.
  */
 export default function Footer() {
+  const { data: settings } = useSiteSettings();
+  const links: SocialLink[] = [
+    ...SOCIAL_LINKS,
+    {
+      name: "이메일",
+      // 이메일을 아직 모르면 문의 페이지로 보낸다.
+      href: settings?.contactEmail ? `mailto:${settings.contactEmail}` : ROUTES.CONTACT,
+      icon: IconMail,
+    },
+  ];
+
   return (
     <footer className="w-full border-gray-200 border-t bg-surface-white text-primary-950">
       <div className="mx-auto max-w-268 px-6 pt-12 pb-8 lg:pt-16 lg:pb-10">
@@ -64,7 +75,7 @@ export default function Footer() {
           </div>
 
           <ul className="-mx-3 flex">
-            {SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
+            {links.map(({ name, href, icon: Icon }) => (
               <li key={name}>
                 <a
                   href={href}

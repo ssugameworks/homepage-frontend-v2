@@ -1,24 +1,29 @@
 import { useRef, useState } from "react";
+import { type SiteSettings, useSiteSettings } from "@/entities/site-setting";
 import { fieldError, fieldValidators, todayKstDateString } from "@/shared/lib";
 import { Button, TextField } from "@/shared/ui";
 import { StepHeading } from "@/shared/ui/form-wizard";
-import {
-  PAYMENT_ACCOUNT_COPY_TEXT,
-  PAYMENT_ACCOUNT_HOLDER_TEXT,
-  PAYMENT_ACCOUNT_TEXT,
-  PAYMENT_AMOUNT_TEXT,
-} from "../../model/constants";
 import type { RegisterForm } from "../../model/types";
 import type { RegisterFormApi } from "../../model/useRegisterForm";
 import { formatPaymentDate, isValidPaymentDate, paymentDateSchema } from "../../model/validation";
 
-function CopyAccountButton({ onFail }: { onFail: (failed: boolean) => void }) {
+type Payment = NonNullable<SiteSettings["payment"]>;
+
+function CopyAccountButton({
+  payment,
+  onFail,
+}: {
+  payment: Payment;
+  onFail: (failed: boolean) => void;
+}) {
   const [copied, setCopied] = useState(false);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(PAYMENT_ACCOUNT_COPY_TEXT);
+      await navigator.clipboard.writeText(
+        `${payment.bank} ${payment.accountNumber} ${payment.accountHolder}`
+      );
       setCopied(true);
       onFail(false);
       // 복사 상태 해제 전 다시 복사하면, 먼저 걸린 타이머가 이번 복사 상태를 조기에 꺼버리지 않도록 갱신한다.
@@ -37,28 +42,64 @@ function CopyAccountButton({ onFail }: { onFail: (failed: boolean) => void }) {
   );
 }
 
-export function PaymentDateStep({ form }: { form: RegisterFormApi }) {
+/** 보낼 금액과 계좌. 불러오지 못하면 옛 계좌 대신 다시 불러오게 한다. */
+function PaymentAccount() {
+  const { data: settings, isFetching, refetch } = useSiteSettings();
   const [copyFailed, setCopyFailed] = useState(false);
+  const payment = settings?.payment;
 
+  if (!payment && isFetching) {
+    return (
+      <div
+        role="status"
+        aria-label="계좌를 불러오고 있어요"
+        className="h-34 animate-pulse rounded-2xl bg-gray-100 motion-reduce:animate-none"
+      />
+    );
+  }
+  if (!payment) {
+    return (
+      <div role="alert" className="flex flex-col items-start gap-4 rounded-2xl bg-gray-100 p-5">
+        <div>
+          <p className="font-bold text-primary-950 text-subheading">계좌를 불러오지 못했어요</p>
+          <p className="mt-1 text-body1 text-gray-700">
+            다시 불러와도 안 보이면 운영진에게 알려 주세요.
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => refetch()}>
+          다시 불러오기
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl bg-gray-100 p-5">
+      <div className="flex items-center justify-between gap-4">
+        <p className="font-bold text-2xl text-primary-950 tracking-dense">
+          {payment.amount.toLocaleString("ko-KR")}원
+        </p>
+        <CopyAccountButton payment={payment} onFail={setCopyFailed} />
+      </div>
+      <p className="mt-3 text-body1 text-primary-950">
+        {payment.bank} {payment.accountNumber}
+      </p>
+      <p className="text-body2 text-gray-700">예금주: {payment.accountHolder}</p>
+      {copyFailed ? (
+        <p role="alert" className="mt-3 text-accent-red text-body2">
+          복사하지 못했어요. 계좌번호를 길게 눌러 복사해 주세요
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function PaymentDateStep({ form }: { form: RegisterFormApi }) {
   return (
     <div className="flex flex-col gap-8">
       <StepHeading title="회비를 보내고 날짜를 알려 주세요" />
 
-      <div className="rounded-2xl bg-gray-100 p-5">
-        <div className="flex items-center justify-between gap-4">
-          <p className="font-bold text-2xl text-primary-950 tracking-dense">
-            {PAYMENT_AMOUNT_TEXT}
-          </p>
-          <CopyAccountButton onFail={setCopyFailed} />
-        </div>
-        <p className="mt-3 text-body1 text-primary-950">{PAYMENT_ACCOUNT_TEXT}</p>
-        <p className="text-body2 text-gray-700">{PAYMENT_ACCOUNT_HOLDER_TEXT}</p>
-        {copyFailed ? (
-          <p role="alert" className="mt-3 text-accent-red text-body2">
-            복사하지 못했어요. 계좌번호를 길게 눌러 복사해 주세요
-          </p>
-        ) : null}
-      </div>
+      <PaymentAccount />
 
       <form.Field name="paymentDate" validators={fieldValidators(paymentDateSchema)}>
         {(field) => {

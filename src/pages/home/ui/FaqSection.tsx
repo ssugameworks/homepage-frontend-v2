@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { tv } from "tailwind-variants";
+import { useSiteSettings } from "@/entities/site-setting";
 import { ROUTES } from "@/shared/config";
 import { sectionColumnClass, sectionTitleClass } from "./section";
 
@@ -20,7 +21,7 @@ const chevron = tv({
 });
 
 // TODO: FAQ 내용 확정 필요 (Figma memo — 실제 내용으로 채워야 함)
-const FAQ_ITEMS = [
+const FAQ_ITEMS: { question: string; answer: string | ((amount?: number) => string) }[] = [
   {
     question: "가입 대상은 어떻게 되나요?",
     answer: "숭실대학교 재학생이라면 전공과 학년에 상관없이 누구나 가입할 수 있어요.",
@@ -32,7 +33,10 @@ const FAQ_ITEMS = [
   },
   {
     question: "회비는 얼마인가요?",
-    answer: "학기당 20,000원이며, 군휴학생은 회비가 면제돼요.",
+    answer: (amount) =>
+      amount
+        ? `학기당 ${amount.toLocaleString("ko-KR")}원이며, 군휴학생은 회비가 면제돼요.`
+        : "학기마다 내고, 군휴학생은 면제돼요. 금액은 가입할 때 안내해 드려요.",
   },
 ];
 
@@ -40,6 +44,7 @@ const FAQ_ITEMS = [
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const baseId = useId();
+  const { data: settings } = useSiteSettings();
 
   return (
     <section className="bg-surface-white py-20 lg:py-28" aria-label="자주 묻는 질문">
@@ -91,7 +96,9 @@ export function FaqSection() {
                       className="overflow-hidden"
                     >
                       <p className="text-pretty break-keep pr-11 pb-6 text-body1 text-gray-700 leading-relaxed">
-                        {item.answer}
+                        {typeof item.answer === "string"
+                          ? item.answer
+                          : item.answer(settings?.payment?.amount)}
                       </p>
                     </motion.section>
                   ) : null}

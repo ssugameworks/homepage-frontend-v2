@@ -1,6 +1,34 @@
-import { CONTACT_EMAIL, CONTACT_LINKS } from "@/shared/config";
+import { useSiteSettings } from "@/entities/site-setting";
+import { SOCIAL_CHANNELS } from "@/shared/config";
 
-const { mail, ...SOCIAL_CHANNELS } = CONTACT_LINKS;
+function ContactEmail() {
+  const { data: settings, isPending } = useSiteSettings();
+
+  if (isPending) {
+    return (
+      <div
+        role="status"
+        aria-label="이메일을 불러오고 있어요"
+        className="h-8 w-72 max-w-full animate-pulse rounded-md bg-gray-200 motion-reduce:animate-none"
+      />
+    );
+  }
+  if (!settings?.contactEmail) {
+    return (
+      <p role="alert" className="typo-body1 text-text-primary">
+        이메일을 불러오지 못했어요. 아래 채널로 문의해 주세요.
+      </p>
+    );
+  }
+  return (
+    <a
+      href={`mailto:${settings.contactEmail}`}
+      className="typo-heading3 typo-bold w-fit break-all text-primary-600 underline underline-offset-4"
+    >
+      {settings.contactEmail}
+    </a>
+  );
+}
 
 export default function ContactPage() {
   return (
@@ -13,12 +41,7 @@ export default function ContactPage() {
           </p>
         </div>
 
-        <a
-          href={mail.href}
-          className="typo-heading3 typo-bold w-fit break-all text-primary-600 underline underline-offset-4"
-        >
-          {CONTACT_EMAIL}
-        </a>
+        <ContactEmail />
 
         <section className="flex flex-col gap-3">
           <h2 className="typo-subheading typo-bold text-text-primary">다른 채널</h2>
