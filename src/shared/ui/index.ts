@@ -6,7 +6,7 @@ export { ErrorBoundary } from "./ErrorBoundary";
 export type { FieldHintProps, FieldHintState } from "./FieldHint";
 export { FieldHint } from "./FieldHint";
 export type { GlassLayerProps } from "./GlassLayer";
-export { GlassLayer } from "./GlassLayer";
+export { GlassLayer, LIVE_BACKDROP_PROPS } from "./GlassLayer";
 export type { PrivacyPolicyItem } from "./PrivacyConsentField";
 export { PrivacyConsentField } from "./PrivacyConsentField";
 export {

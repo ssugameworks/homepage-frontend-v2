@@ -3,7 +3,7 @@ import { type RefObject, useLayoutEffect, useState } from "react";
 type HeaderSurface = {
   /** 헤더 뒤에 어두운 구간(`data-header-tone="dark"`)이 있으면 true */
   isDark: boolean;
-  /** 맨 위에서 벗어나 내용이 헤더 밑을 지나가면 true */
+  /** 맨 위에서 벗어나 내용이 로고 자리까지 올라오면 true */
   isScrolled: boolean;
 };
 
@@ -22,7 +22,7 @@ export function useHeaderSurface(
         const { top, bottom } = section.getBoundingClientRect();
         return top <= middle && bottom > middle;
       });
-      const isScrolled = window.scrollY > 4;
+      const isScrolled = window.scrollY > 24;
       setSurface((prev) =>
         prev.isDark === isDark && prev.isScrolled === isScrolled ? prev : { isDark, isScrolled }
       );

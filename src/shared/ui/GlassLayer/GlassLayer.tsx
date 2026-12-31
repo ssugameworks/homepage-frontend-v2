@@ -8,6 +8,10 @@ const TONE = {
   clear: "rgb(255 255 255 / 0.05)",
   /** 어둡게 눌러 준다. 밝은 무늬 위에서도 흰 글자가 읽혀야 할 때 쓴다. */
   dark: "rgb(3 10 28 / 0.42)",
+  /** 밝게 덮는다. 밝은 페이지 위에서 짙은 글자가 읽혀야 할 때 쓴다. */
+  light: "rgb(255 255 255 / 0.7)",
+  /** 색을 거의 입히지 않고 비춘다. 밝은 페이지 위의 짙은 아이콘에 쓴다. */
+  lightClear: "rgb(255 255 255 / 0.35)",
 } as const;
 
 export type GlassLayerProps = {
@@ -23,8 +27,6 @@ const GLASS_STYLE = {
   zIndex: -1,
   borderRadius: "inherit",
   pointerEvents: "none",
-  // 투명도 줄이기 설정에서는 유리 대신 Canvas 색이 깔린다. 흰 글자가 읽히도록 어두운 쪽을 쓴다.
-  colorScheme: "dark",
   "--lg-glass-bend": 3.4,
   "--lg-glass-depth": 0.75,
   "--lg-glass-dispersion": 1.4,
@@ -35,11 +37,14 @@ const GLASS_STYLE = {
  * 뒤 배경을 굴절시키는 유리 판. 링크나 버튼 안에 넣으면 그 모양대로 배경에 깔린다.
  *
  * - 부모에 `relative isolate`와 모서리 반경이 있어야 한다.
- * - 뒤에 놓인 이미지에 `data-glisse-backdrop=""`을 붙여야 Safari에서도 굴절된다.
+ * - 본문 안에서는 뒤에 놓인 이미지에 `data-glisse-backdrop=""`을 붙여야 Safari에서도 굴절된다.
+ *   헤더처럼 본문 위에 떠 있는 유리는 LIVE_BACKDROP_PROPS가 맡는다.
  * - 뒤에 이미지가 없는 단색 배경에서는 효과가 거의 보이지 않는다.
  */
 export function GlassLayer({ tone = "clear", tint }: GlassLayerProps) {
   const color = TONE[tone];
+  // 투명도 줄이기 설정에서는 유리 대신 Canvas 색이 깔린다. 위에 놓인 글자가 읽히는 쪽을 쓴다.
+  const theme = tone.startsWith("light") ? "light" : "dark";
 
   return (
     <Suspense
@@ -54,9 +59,9 @@ export function GlassLayer({ tone = "clear", tint }: GlassLayerProps) {
       <Glass
         aria-hidden
         variant="clear"
-        data-theme="dark"
+        data-theme={theme}
         tint={tint}
-        style={{ ...GLASS_STYLE, "--lg-glass-clear": color } as CSSProperties}
+        style={{ ...GLASS_STYLE, colorScheme: theme, "--lg-glass-clear": color } as CSSProperties}
       />
     </Suspense>
   );

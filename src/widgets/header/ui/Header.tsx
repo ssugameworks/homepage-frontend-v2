@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { tv } from "tailwind-variants";
 import { IconLogoMark } from "@/shared/assets";
 import { ROUTES } from "@/shared/config";
+import { GlassLayer } from "@/shared/ui";
 import { NAV_ITEMS, resolveActiveItem } from "../config";
 import { useHeaderSurface, useMobileMenu } from "../lib";
 import type { HeaderProps } from "./Header.types";
@@ -13,35 +14,40 @@ const HERO_PATHS: string[] = [ROUTES.HOME, ROUTES.INTRODUCE];
 
 const header = tv({
   slots: {
-    root: "fixed inset-x-0 top-0 z-40 h-14 transition-colors duration-300",
-    // 바탕은 따로 깐다. 헤더 자체에 backdrop-filter를 주면 안쪽 메뉴가 화면 전체로 펼쳐지지 못한다.
-    material:
-      "-z-10 absolute inset-0 backdrop-blur-xl backdrop-saturate-180 transition-[background-color,opacity] duration-300",
-    link: "flex h-14 items-center px-4.5 text-[15px] transition-colors duration-200",
-    join: "ml-3 flex h-8.5 items-center rounded-full bg-primary-600 px-4.5 font-medium text-[15px] text-white transition-colors duration-200 hover:bg-primary-700",
+    // 바탕이 없는 헤더라서, 로고와 알약 사이의 빈 곳은 아래 내용이 그대로 눌려야 한다.
+    root: "pointer-events-none fixed inset-x-0 top-0 z-40 h-16 transition-colors duration-300 lg:h-20",
+    logo: "pointer-events-auto flex h-11 items-center font-bold text-[26px] leading-none transition-opacity duration-300 lg:text-3xl",
+    glass: "pointer-events-auto relative isolate rounded-full transition-shadow duration-300",
+    mark: "flex h-11 items-center justify-center overflow-hidden transition-[width,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+    // 색을 물려받으면 헤더와 링크의 전환이 겹쳐 글자가 늦게 바뀐다. 톤마다 색을 직접 준다.
+    link: "flex h-11 items-center px-5 font-medium text-base transition-colors duration-200",
+    join: "ml-1.5 flex h-11 items-center rounded-full bg-primary-600 px-6 font-semibold text-base text-white transition-colors duration-200 hover:bg-primary-700",
   },
   variants: {
     isDark: {
-      true: { root: "text-white", material: "bg-primary-950/70" },
-      false: { root: "text-primary-950", material: "bg-surface-white/85" },
+      true: { root: "text-white", glass: "shadow-[0_12px_40px_rgba(0,0,0,0.28)]" },
+      false: {
+        root: "text-primary-950",
+        glass: "shadow-[0_0_0_1px_rgba(0,11,26,0.06),0_8px_28px_rgba(0,11,26,0.1)]",
+      },
     },
-    /** 맨 위에서는 바탕 없이 히어로나 페이지에 그대로 얹힌다. */
-    showMaterial: {
-      true: { material: "opacity-100" },
-      false: { material: "opacity-0" },
+    /** 스크롤하면 큰 로고가 사라지고, 알약 안에 심볼이 대신 나타난다. */
+    showLogo: {
+      true: { mark: "w-0 opacity-0" },
+      false: { logo: "pointer-events-none opacity-0", mark: "w-12 opacity-100" },
     },
     active: { true: {}, false: {} },
   },
   compoundVariants: [
-    { isDark: true, active: false, class: { link: "text-white/85 hover:text-white" } },
+    { isDark: true, active: false, class: { link: "text-white hover:text-primary-200" } },
     { isDark: true, active: true, class: { link: "text-primary-300" } },
-    { isDark: false, active: false, class: { link: "text-primary-950/80 hover:text-primary-950" } },
+    { isDark: false, active: false, class: { link: "text-primary-950 hover:text-primary-700" } },
     { isDark: false, active: true, class: { link: "text-primary-700" } },
   ],
 });
 
 const menuLine =
-  "absolute left-1/2 h-[1.5px] w-5.5 -translate-x-1/2 bg-current transition-[top,rotate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none";
+  "absolute left-1/2 h-[1.5px] w-4.5 -translate-x-1/2 bg-current transition-[top,rotate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none";
 
 export function Header({ className, activeItem }: HeaderProps) {
   const location = useLocation();
@@ -52,31 +58,40 @@ export function Header({ className, activeItem }: HeaderProps) {
   const menu = useMobileMenu(rootRef, toggleRef, location.key);
 
   const currentActive = activeItem ?? resolveActiveItem(location.pathname);
-  const { root, material, link, join } = header({ isDark, showMaterial: isScrolled });
+  const showLogo = !isScrolled || menu.isOpen;
+  const { root, logo, glass, mark, link, join } = header({ isDark, showLogo });
+  const glassTone = isDark ? "dark" : "light";
 
   return (
     <>
-      {HERO_PATHS.includes(location.pathname) ? null : <div aria-hidden className="h-14" />}
+      {HERO_PATHS.includes(location.pathname) ? null : <div aria-hidden className="h-16 lg:h-20" />}
       <header ref={rootRef} className={root({ className })}>
-        <div aria-hidden className={material()} />
-        {/* 메뉴가 열리면 바도 메뉴와 같은 불투명한 색이 된다. */}
+        {/* 모바일 메뉴가 열리면 헤더 자리도 메뉴와 같은 색으로 채운다. */}
         <div
           aria-hidden
           className={`-z-10 absolute inset-0 transition-opacity duration-240 lg:hidden ${isDark ? "bg-primary-950" : "bg-surface-white"} ${menu.isOpen ? "opacity-100" : "opacity-0"}`}
         />
 
-        <div className="mx-auto flex h-full max-w-268 items-center justify-between px-6">
+        <div className="mx-auto flex h-full max-w-360 items-center justify-between px-6 lg:px-20">
           <Link
             to={ROUTES.HOME}
             aria-label="GAMEWORKS 홈"
             onClick={menu.close}
-            className="flex h-14 items-center font-bold text-[23px] leading-none"
+            inert={!showLogo}
+            className={logo()}
           >
-            <IconLogoMark aria-hidden className="size-5" />
+            <IconLogoMark aria-hidden className="size-5.75 lg:size-6.5" />
             <span aria-hidden>AMEWORKS</span>
           </Link>
 
-          <nav aria-label="주요 메뉴" className="-mr-0.5 hidden items-center lg:flex">
+          <nav
+            aria-label="주요 메뉴"
+            className={glass({ class: "hidden items-center p-1.5 lg:flex" })}
+          >
+            <GlassLayer tone={glassTone} />
+            <Link to={ROUTES.HOME} aria-label="GAMEWORKS 홈" inert={showLogo} className={mark()}>
+              <IconLogoMark aria-hidden className="size-5.5 shrink-0" />
+            </Link>
             {NAV_ITEMS.map((item) => {
               const active = currentActive === item.id;
               return (
@@ -99,13 +114,16 @@ export function Header({ className, activeItem }: HeaderProps) {
             aria-expanded={menu.isOpen}
             aria-controls={menuId}
             onClick={menu.toggle}
-            className="-mr-4.25 relative size-14 cursor-pointer lg:hidden"
+            className={glass({
+              class: `size-11 cursor-pointer lg:hidden ${menu.isOpen ? "shadow-none" : ""}`,
+            })}
           >
+            {menu.isOpen ? null : <GlassLayer tone={glassTone} />}
             <span
-              className={`${menuLine} ${menu.isOpen ? "top-[27px] rotate-45" : "top-[23px]"}`}
+              className={`${menuLine} ${menu.isOpen ? "top-[21px] rotate-45" : "top-[18px]"}`}
             />
             <span
-              className={`${menuLine} ${menu.isOpen ? "-rotate-45 top-[27px]" : "top-[31px]"}`}
+              className={`${menuLine} ${menu.isOpen ? "-rotate-45 top-[21px]" : "top-[24px]"}`}
             />
           </button>
         </div>
