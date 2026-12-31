@@ -7,13 +7,17 @@ import { GlassLayer } from "@/shared/ui";
 
 type Mode = "down" | "up";
 
+/** 가입 안내 구간 위에 멈출 때 남기는 간격 */
 const DOCK_MARGIN = 40;
+/** 떠 있을 때 화면 아래와의 간격. 버튼의 bottom-13.25와 같은 값이다. */
+const FLOATING_BOTTOM = 53;
 
 const indicator = tv({
   slots: {
     button: [
       // mobile은 히어로 안에 별도로 고정 없이 보여주므로(HeroSection 참고) 여기선 태블릿(md) 이상만 담당한다.
-      "fixed right-10 bottom-13.25 z-40 hidden size-15 cursor-pointer isolate items-center justify-center rounded-full border-0 bg-transparent p-0 transition-[color,box-shadow] duration-300 md:flex",
+      // 열린 모바일 메뉴가 버튼을 덮도록 헤더(z-40)보다 한 층 아래에 둔다.
+      "fixed right-10 bottom-13.25 z-30 hidden size-15 cursor-pointer isolate items-center justify-center rounded-full border-0 bg-transparent p-0 transition-[color,box-shadow] duration-300 md:flex",
     ],
     icon: "block transition-transform duration-300 motion-reduce:animate-none md:size-6.75",
   },
@@ -42,8 +46,8 @@ const indicator = tv({
  * - [⬇ down-filled] 히어로에서 노출
  * - [⬆ top-filled] position: fixed, down-filled와 동일한 위치, 항상 노출
  *
- * 문서 하단(푸터) 근처에서는 fixed 위치를 유지하면 푸터 위에 겹쳐 보이므로,
- * 그 구간에서는 absolute로 전환해 푸터 바로 위에 도킹시킨다.
+ * 마지막 가입 안내 구간부터는 그 구간의 버튼만 보이도록,
+ * absolute로 전환해 구간 바로 위에 멈춰 세운다.
  */
 export function ScrollIndicator() {
   const [mode, setMode] = useState<Mode>("down");
@@ -76,11 +80,11 @@ export function ScrollIndicator() {
         );
       }
 
-      const footer = document.querySelector("footer");
-      if (footer && button) {
-        const footerTop = footer.getBoundingClientRect().top + y;
-        const wouldOverlapFooter = y + window.innerHeight >= footerTop + button.offsetHeight;
-        setDockTop(wouldOverlapFooter ? footerTop - button.offsetHeight - DOCK_MARGIN : null);
+      const lastCall = document.querySelector<HTMLElement>('[aria-label="가입 안내"]');
+      if (lastCall && button) {
+        const limit = lastCall.getBoundingClientRect().top + y - button.offsetHeight - DOCK_MARGIN;
+        const floatingTop = y + window.innerHeight - FLOATING_BOTTOM - button.offsetHeight;
+        setDockTop(floatingTop > limit ? limit : null);
       }
     };
 

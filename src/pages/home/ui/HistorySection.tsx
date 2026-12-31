@@ -1,7 +1,7 @@
 import NumberFlow from "@number-flow/react";
 import { useEffect, useState } from "react";
 import { useInView } from "@/shared/lib";
-import { SectionHeading } from "@/shared/ui";
+import { sectionColumnClass, sectionTitleClass } from "./section";
 
 const STATS = [
   { value: 25, suffix: "년", label: "역사" },
@@ -12,32 +12,16 @@ const STATS = [
 /** 항목 간 카운트업 시작 시점 간격 — 왼쪽부터 차례로 시작하게 만든다. */
 const STAGGER_MS = 200;
 
-/**
- * Figma spec (web 1440×500 · mobile 390×200)
- * - 섹션: bg #FAFAFA, content 세로 중앙 / content gap/xlarge (32 · mobile 24), items-center
- * - main_content/title: gap 8 — "History" body1-500(16) gray-400,
- *   "함께 걸어온 시간" heading1-700(38 · mobile 24) static/black
- * - history: padding 16, radius 15, gap 100(web) / 30(mobile)
- * - 숫자: hero1-700 (80/130 · mobile 36), tracking -3%, primary/900 #003580
- * - 접미사: heading1-700 (38 · mobile 28), 같은 색
- * - 라벨: body1-300 (16, Light), tracking -3%, gray-600
- * - 인터랙션: 기존 홈페이지와 동일한 숫자 카운팅
- */
+/** 믿을 만한 곳인지 숫자로 보여 준다. 숫자는 소개 문장보다 커지지 않게 한다. */
 export function HistorySection() {
   const { ref, inView } = useInView<HTMLDivElement>();
 
   return (
-    <section
-      className="flex min-h-50 items-center bg-surface-white py-10 lg:min-h-125 lg:py-0"
-      aria-label="게임웍스가 걸어온 시간"
-    >
-      <div className="mx-auto flex w-full max-w-360 flex-col items-center gap-6 px-6 text-center lg:gap-8">
-        <SectionHeading eyebrow="History" title="함께 걸어온 시간" align="center" />
+    <section className="bg-surface-white py-20 lg:py-28" aria-label="게임웍스가 걸어온 시간">
+      <div className={sectionColumnClass}>
+        <h2 className={sectionTitleClass}>함께 걸어온 시간</h2>
 
-        <div
-          ref={ref}
-          className="flex justify-center gap-5 rounded-2xl md:gap-7.5 md:p-4 lg:gap-25"
-        >
+        <div ref={ref} className="mt-8 grid grid-cols-3 gap-4 md:gap-8 lg:mt-12">
           {STATS.map((stat, index) => (
             <StatItem key={stat.label} {...stat} start={inView} delayMs={index * STAGGER_MS} />
           ))}
@@ -70,18 +54,16 @@ function StatItem({
   }, [start, delayMs]);
 
   return (
-    <div className="flex flex-col items-center">
-      {/* Figma: 숫자·접미사 모두 hero1의 letter-spacing(-3% of 80 = -2.4px · mobile -1.08px) 상속 */}
-      <p className="whitespace-nowrap font-bold text-primary-800 tracking-dense">
+    <div className="flex flex-col">
+      <p className="whitespace-nowrap font-bold text-primary-600 tracking-dense">
         <NumberFlow
           value={active ? value : 0}
           transformTiming={{ duration: 1200, easing: "cubic-bezier(0.33, 1, 0.68, 1)" }}
-          className="text-3xl leading-tight md:text-6xl lg:text-[80px]"
+          className="text-3xl leading-tight md:text-5xl lg:text-hero"
         />
-        {/* 상위 p의 tracking(-3%, 숫자 크기 기준)을 그대로 물려받아야 해서 typo-* 토큰(자체 tracking 포함) 대신 크기만 지정한다 */}
-        <span className="text-xl leading-normal md:text-3xl lg:text-heading1">{suffix}</span>
+        <span className="text-lg md:text-2xl lg:text-heading2">{suffix}</span>
       </p>
-      <p className="font-light text-base text-gray-600 leading-normal tracking-dense">{label}</p>
+      <p className="text-body2 text-gray-700 md:text-body1">{label}</p>
     </div>
   );
 }

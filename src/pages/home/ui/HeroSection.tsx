@@ -55,16 +55,13 @@ export function HeroSection() {
         <div
           className={`mt-8 flex flex-col gap-3 md:flex-row lg:mt-10 ${riseClass} [animation-delay:280ms]`}
         >
-          <Link
-            to={ROUTES.REGISTER}
-            className={`${glassButtonClass({ variant: "lens" })} ${ctaClass} font-bold`}
-          >
+          <Link to={ROUTES.REGISTER} className={`${glassButtonClass()} ${ctaClass} font-bold`}>
             <GlassLayer tint="rgb(0 84 255)" />
             가입하기
           </Link>
           <Link
             to={ROUTES.ACTIVITIES}
-            className={`${glassButtonClass({ variant: "lens", sweep: true })} ${ctaClass} group font-medium`}
+            className={`${glassButtonClass({ sweep: true })} ${ctaClass} group font-medium`}
           >
             <GlassLayer tone="dark" />
             <span className="relative inline-flex items-center gap-2 transition-colors duration-300 group-hover:text-primary-950 group-focus-visible:text-primary-950">

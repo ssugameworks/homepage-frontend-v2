@@ -43,6 +43,7 @@ export type { SelectProps } from "./Select";
 export { Select } from "./Select";
 export type { StatusMessageProps } from "./StatusMessage";
 export { StatusMessage } from "./StatusMessage";
+export { sheetDialogClass, sheetDialogOverlayClass } from "./sheetDialog";
 export type { TextAreaProps, TextAreaState } from "./TextArea";
 export { TextArea } from "./TextArea";
 export type { TextFieldProps, TextFieldState } from "./TextField";
