@@ -8,12 +8,8 @@ export type Executive = {
   /** 예: "회장", "부회장", "총무", "운영진" */
   role: string;
   department: string;
-  /** 예: "24학번" */
-  studentId: string;
-  /** 명함 앞면 전체를 담은 이미지(Figma에서 내보낸 PNG). 없으면 이름과 직책을 텍스트로 보여준다 */
-  frontImageUrl: string | null;
-  /** 명함 뒷면 전체를 담은 이미지(Figma에서 내보낸 PNG). 없으면 소속을 텍스트로 보여준다 */
-  backImageUrl: string | null;
+  /** 예: "24학번". 아직 모르면 비워 둔다 */
+  studentId?: string;
 };
 
 /** 한 해의 임원진 명단. */

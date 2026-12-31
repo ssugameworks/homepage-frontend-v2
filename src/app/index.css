@@ -89,35 +89,11 @@
 
   --tracking-dense: var(--letter-spacing-tight);
 
-  --animate-card-slide-next: card-slide-next 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-card-slide-prev: card-slide-prev 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-hero-drift: hero-drift 24s ease-in-out infinite alternate;
   /* 끝난 뒤에 opacity가 남으면 안쪽 유리가 뒤 배경을 읽지 못하므로 forwards는 쓰지 않는다. */
   --animate-hero-rise: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-bounce-y: bounce-y 1.6s ease-in-out infinite;
   --animate-marquee-left: marquee-left 28s linear infinite;
-}
-
-@keyframes card-slide-next {
-  from {
-    transform: translateX(24px);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes card-slide-prev {
-  from {
-    transform: translateX(-24px);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
 }
 
 @keyframes hero-rise {

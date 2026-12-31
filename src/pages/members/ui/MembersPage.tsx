@@ -1,168 +1,59 @@
-import { useState } from "react";
 import { tv } from "tailwind-variants";
-import {
-  ExecutiveCard,
-  ExecutiveRosterCard,
-  TeamCard,
-  useCurrentRoster,
-  usePastRosters,
-} from "@/entities/executive";
-import playArrowIcon from "@/shared/assets/icons/play-arrow.svg";
-import productTeamBack from "@/shared/assets/images/executives/product-team-back.webp";
-import productTeamFront from "@/shared/assets/images/executives/product-team-front.webp";
-import { useCarousel } from "@/shared/lib";
-import { SectionHeading } from "@/shared/ui";
+import { ExecutiveCard, groupByRole, useCurrentRoster, usePastRosters } from "@/entities/executive";
+import { PastRosters } from "./PastRosters";
+import { ProductTeamSection } from "./ProductTeamSection";
 
-const scrollArrows = tv({ base: "flex shrink-0 items-center" });
+// 큰 회장 카드 옆과 아래가 비지 않도록 인원에 맞춰 열 수를 고른다.
+const grid = tv({
+  base: "mt-8 grid grid-cols-2 gap-3 lg:mt-12 lg:gap-5",
+  variants: { columns: { 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" } },
+});
 
-const PRODUCT_TEAM = {
-  teamName: "Product team",
-  frontImageUrl: productTeamFront,
-  backImageUrl: productTeamBack,
-};
+const cell = tv({
+  variants: {
+    featured: { true: "col-span-2 lg:row-span-2" },
+    wide: { true: "col-span-2 lg:col-span-1" },
+  },
+});
 
-type ScrollArrowsProps = {
-  onPrev: () => void;
-  onNext: () => void;
-  prevLabel: string;
-  nextLabel: string;
-  className?: string;
-};
-
-// Figma "Component 25" (material-symbols-light:play-arrow-rounded) 재현
-function ScrollArrows({ onPrev, onNext, prevLabel, nextLabel, className }: ScrollArrowsProps) {
-  return (
-    <div className={scrollArrows({ className })}>
-      <button
-        type="button"
-        aria-label={prevLabel}
-        onClick={onPrev}
-        className="flex size-6.75 items-center justify-center"
-      >
-        <img src={playArrowIcon} alt="" className="h-3.75 w-3.125 -scale-x-100" />
-      </button>
-      <button
-        type="button"
-        aria-label={nextLabel}
-        onClick={onNext}
-        className="flex size-6.75 items-center justify-center"
-      >
-        <img src={playArrowIcon} alt="" className="h-3.75 w-3.125" />
-      </button>
-    </div>
-  );
-}
-
+/** 지금 누가 이끄는지 → 함께하는 팀 → 그동안 이끌어 온 사람들 순서로 읽힌다. */
 export default function MembersPage() {
-  const { currentRoster, isLoading: currentRosterLoading } = useCurrentRoster();
-  const { pastRosters: pastYears, isLoading: pastRostersLoading } = usePastRosters();
-  const executives = currentRoster?.executives ?? [];
-  const isLoading = currentRosterLoading || pastRostersLoading;
-  const pastRosters = currentRoster ? [currentRoster, ...pastYears] : pastYears;
-  const {
-    scrollerRef: rosterScrollRef,
-    goPrev: rosterPrev,
-    goNext: rosterNext,
-  } = useCarousel(pastRosters.length);
-
-  // 모바일 임원진 카드: 스와이프 제스처 대신 화살표 클릭으로만 전환하되, 스와이프 느낌의 슬라이드 연출을 준다
-  const totalCards = executives.length + 1;
-  const [cardIndex, setCardIndex] = useState(0);
-  const [cardDirection, setCardDirection] = useState<"prev" | "next">("next");
-  const goToCard = (direction: "prev" | "next") => {
-    setCardDirection(direction);
-    setCardIndex((prev) =>
-      direction === "next" ? (prev + 1) % totalCards : (prev - 1 + totalCards) % totalCards
-    );
-  };
+  const { currentRoster } = useCurrentRoster();
+  const { pastRosters } = usePastRosters();
+  const groups = groupByRole(currentRoster?.executives ?? []);
+  const executives = groups.flatMap(({ members }) => members);
+  // 회장이 한 명일 때만 크게 보여 준다. 공동 회장이면 모두 같은 크기로 둔다.
+  const soleLeader = groups[0]?.members.length === 1 ? groups[0].members[0] : undefined;
+  const restCount = executives.length - (soleLeader ? 1 : 0);
 
   return (
-    <div className="bg-surface-white pb-24">
-      <div className="mx-auto w-full max-w-97.5 px-5 pt-24 pb-16 md:max-w-none md:px-10 lg:max-w-330.5 lg:px-37.5">
-        <div className="flex items-end justify-between md:flex-col md:items-center md:gap-2 md:text-center">
-          <div>
-            <p className="font-medium text-body1 text-text-tertiary leading-normal lg:text-heading3">
-              Team GameWorks {currentRoster?.year}
-            </p>
-            <h1 className="font-bold text-2xl text-gray-950 leading-tight tracking-dense lg:text-6xl">
-              게임웍스 임원진
-            </h1>
-          </div>
+    <div className="mx-auto flex w-full max-w-268 flex-col gap-20 px-6 pt-10 pb-20 lg:gap-32 lg:pt-20 lg:pb-32">
+      <section>
+        <h1 className="font-bold text-3xl text-primary-950 leading-tight tracking-dense lg:text-5xl lg:leading-tight">
+          게임웍스 임원진
+        </h1>
+        {currentRoster ? (
+          <p className="mt-2 text-body1 text-gray-700 lg:mt-3 lg:text-subheading">
+            {currentRoster.year}년 게임웍스를 이끄는 {executives.length}명이에요
+          </p>
+        ) : null}
+        <ul className={grid({ columns: soleLeader && restCount % 4 !== 0 ? 3 : 4 })}>
+          {executives.map((executive, index) => {
+            const featured = executive === soleLeader;
+            // 모바일 2열에서 마지막 한 명이 혼자 남으면 줄을 채운다.
+            const wide = !featured && restCount % 2 === 1 && index === executives.length - 1;
+            return (
+              <li key={executive.id} className={cell({ featured, wide })}>
+                <ExecutiveCard executive={executive} featured={featured} wide={wide} />
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
-          <ScrollArrows
-            className="md:hidden"
-            prevLabel="이전 카드"
-            nextLabel="다음 카드"
-            onPrev={() => goToCard("prev")}
-            onNext={() => goToCard("next")}
-          />
-        </div>
-      </div>
+      <ProductTeamSection />
 
-      {isLoading ? (
-        <p className="text-center text-body1 text-gray-600">불러오는 중...</p>
-      ) : (
-        <>
-          {/* 모바일: 스와이프가 아닌 화살표로만 전환되는 단일 카드 뷰 — 양옆에 다른 카드가 보이지 않는다 */}
-          <div className="mx-auto w-full max-w-97.5 overflow-hidden px-5 md:hidden">
-            {(() => {
-              const currentExecutive = executives[cardIndex];
-              const slideClassName =
-                cardDirection === "next" ? "animate-card-slide-next" : "animate-card-slide-prev";
-              return currentExecutive ? (
-                <ExecutiveCard
-                  key={currentExecutive.id}
-                  executive={currentExecutive}
-                  className={`w-full ${slideClassName}`}
-                />
-              ) : (
-                <TeamCard
-                  key="product-team"
-                  {...PRODUCT_TEAM}
-                  className={`w-full ${slideClassName}`}
-                />
-              );
-            })()}
-          </div>
-
-          {/* 태블릿 2열, 데스크탑 3열 그리드 (Figma web/executives, card-big 420px 기준) */}
-          <div className="mx-auto hidden w-full max-w-330.5 grid-cols-2 gap-6 px-10 md:grid lg:grid-cols-3 lg:gap-8 lg:px-37.5">
-            {executives.map((executive) => (
-              <ExecutiveCard key={executive.id} executive={executive} className="w-full" />
-            ))}
-            <TeamCard {...PRODUCT_TEAM} className="w-full" />
-          </div>
-
-          <div className="mx-auto mt-24 w-full max-w-97.5 px-5 md:max-w-none md:px-10 lg:max-w-330.5 lg:px-37.5">
-            <div className="mb-8 flex items-end justify-between">
-              <SectionHeading eyebrow="Past GameWorks Executives" title="역대 게임웍스 임원진" />
-
-              {pastRosters.length > 1 ? (
-                <ScrollArrows
-                  prevLabel="이전 연도"
-                  nextLabel="다음 연도"
-                  onPrev={rosterPrev}
-                  onNext={rosterNext}
-                />
-              ) : null}
-            </div>
-
-            <div
-              ref={rosterScrollRef}
-              className="-mx-5 flex snap-x snap-mandatory items-stretch gap-2 overflow-x-auto scroll-smooth px-5 pb-2 scroll-pl-5 scroll-pr-5 scrollbar-none [&::-webkit-scrollbar]:hidden md:-mx-10 md:gap-6 md:px-10 md:scroll-pl-10 md:scroll-pr-10 lg:-mx-37.5 lg:px-37.5 lg:scroll-pl-37.5 lg:scroll-pr-37.5"
-            >
-              {pastRosters.map((roster) => (
-                <ExecutiveRosterCard
-                  key={roster.year}
-                  year={roster.year}
-                  executives={roster.executives}
-                  className="w-full shrink-0 snap-start md:w-88.5"
-                />
-              ))}
-            </div>
-          </div>
-        </>
-      )}
+      {pastRosters.length > 0 ? <PastRosters rosters={pastRosters} /> : null}
     </div>
   );
 }
