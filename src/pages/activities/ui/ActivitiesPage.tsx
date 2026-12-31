@@ -1,5 +1,5 @@
 import NumberFlow from "@number-flow/react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { tv } from "tailwind-variants";
 import {
   ActivityCard,
@@ -33,6 +33,18 @@ const tab = tv({
     },
   },
 });
+
+/** 목록이 비었을 때 목록 자리를 채운다. */
+function EmptyPanel({ message, children }: { message: string; children?: ReactNode }) {
+  return (
+    <div className="mt-6 flex flex-col items-start justify-between gap-6 rounded-3xl bg-gray-100 p-6 md:flex-row md:items-center md:p-10 lg:mt-8">
+      <p className="text-balance break-keep font-medium text-primary-950 text-subheading leading-relaxed lg:text-heading3">
+        {message}
+      </p>
+      {children}
+    </div>
+  );
+}
 
 export default function ActivitiesPage() {
   const { data, error, refetch, isFetching } = useActivities();
@@ -74,7 +86,7 @@ export default function ActivitiesPage() {
           <PastTimeline activities={past} />
         </div>
       ) : (
-        <p className="py-16 text-body1 text-gray-700">아직 지난 활동이 없어요</p>
+        <EmptyPanel message="아직 지난 활동이 없어요" />
       );
     }
 
@@ -87,18 +99,17 @@ export default function ActivitiesPage() {
         ))}
       </ul>
     ) : (
-      <div className="flex flex-col items-start gap-2 py-16">
-        <p className="text-body1 text-gray-700">새 활동이 열리면 여기에서 신청할 수 있어요</p>
+      <EmptyPanel message="새 활동이 열리면 여기에서 신청할 수 있어요">
         {past.length > 0 ? (
           <button
             type="button"
             onClick={() => setFilter("past")}
-            className="min-h-11 cursor-pointer font-medium text-body1 text-primary-600 underline-offset-4 hover:underline"
+            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white px-6 font-medium text-body1 text-primary-950 transition-colors hover:text-primary-600"
           >
             지난 활동 보기
           </button>
         ) : null}
-      </div>
+      </EmptyPanel>
     );
   };
 
