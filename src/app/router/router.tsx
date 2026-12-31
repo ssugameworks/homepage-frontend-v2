@@ -61,4 +61,15 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  {
+    path: ROUTES.ACTIVITY_PREVIEW,
+    lazy: () => import("@/app/layouts/RegisterLayout").then((m) => ({ Component: m.default })),
+    errorElement: <RouteErrorPage />,
+    children: [
+      {
+        index: true,
+        lazy: () => import("@/pages/activity-preview").then((m) => ({ Component: m.default })),
+      },
+    ],
+  },
 ]);

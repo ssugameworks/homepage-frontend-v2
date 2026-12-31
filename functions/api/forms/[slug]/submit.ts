@@ -115,7 +115,7 @@ export async function onRequestPost(context: Context) {
   }
 
   try {
-    await withSubmitLock(env.SUBMIT_LOCKS, `forms:${slug}:${studentId}`, async () => {
+    await withSubmitLock(env.SUBMIT_LOCKS, `forms:${activity.id}:${studentId}`, async () => {
       const { results } = await queryDataSource(env, env.NOTION_RESPONSE_DATA_SOURCE_ID, {
         filter: {
           and: [

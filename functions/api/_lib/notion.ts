@@ -20,6 +20,16 @@ const NOTION_API = "https://api.notion.com/v1";
 export type NotionProperties = Record<string, unknown>;
 export type NotionPage = { id: string; properties: NotionProperties };
 
+export class NotionApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+    this.name = "NotionApiError";
+  }
+}
+
 function notionHeaders(env: Env) {
   return {
     Authorization: `Bearer ${env.NOTION_TOKEN}`,
@@ -31,20 +41,75 @@ function notionHeaders(env: Env) {
 async function notionFetch(env: Env, path: string, init?: RequestInit) {
   const res = await fetch(`${NOTION_API}${path}`, { ...init, headers: notionHeaders(env) });
   if (!res.ok) {
-    throw new Error(`Notion API ${path} failed: ${res.status} ${await res.text()}`);
+    throw new NotionApiError(
+      `Notion API ${path} failed: ${res.status} ${await res.text()}`,
+      res.status
+    );
   }
   return res.json();
 }
 
-export function queryDataSource(
+/** 노션 칸 이름 뒤에는 안내로 "(필수)"나 "(선택)"을 붙일 수 있다. 코드에서는 떼고 부른다. */
+function baseName(name: string): string {
+  return name.replace(/\s*\((필수|선택)\)\s*$/, "");
+}
+
+function withBaseNames<T extends NotionPage>(page: T): T {
+  const properties = Object.fromEntries(
+    Object.entries(page.properties).map(([name, value]) => [baseName(name), value])
+  );
+  return { ...page, properties };
+}
+
+/** 데이터 소스별로 코드에서 부르는 이름을 노션의 실제 칸 이름에 잇는다. */
+const actualNames = new Map<string, Map<string, string>>();
+
+async function loadActualNames(env: Env, dataSourceId: string): Promise<Map<string, string>> {
+  const { properties } = (await notionFetch(env, `/data_sources/${dataSourceId}`)) as {
+    properties: Record<string, unknown>;
+  };
+  return new Map(Object.keys(properties).map((name) => [baseName(name), name]));
+}
+
+/** 필터와 정렬에 적힌 칸 이름을 노션의 실제 이름으로 바꾼다. */
+function withActualNames(value: unknown, names: Map<string, string> | undefined): unknown {
+  if (!names || typeof value !== "object" || value === null) return value;
+  if (Array.isArray(value)) return value.map((item) => withActualNames(item, names));
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key,
+      key === "property" && typeof item === "string"
+        ? (names.get(item) ?? item)
+        : withActualNames(item, names),
+    ])
+  );
+}
+
+export async function queryDataSource(
   env: Env,
   dataSourceId: string,
   body: { filter?: unknown; sorts?: unknown[] }
 ): Promise<{ results: NotionPage[] }> {
-  return notionFetch(env, `/data_sources/${dataSourceId}/query`, {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
+  const query = async () => {
+    const response: { results: NotionPage[] } = await notionFetch(
+      env,
+      `/data_sources/${dataSourceId}/query`,
+      {
+        method: "POST",
+        body: JSON.stringify(withActualNames(body, actualNames.get(dataSourceId))),
+      }
+    );
+    return { ...response, results: response.results.map(withBaseNames) };
+  };
+
+  try {
+    return await query();
+  } catch (error) {
+    // 없는 칸 이름으로 찾으면 400이 온다. 그사이 노션에서 이름이 바뀌었는지 확인하고 한 번만 다시 찾는다.
+    if (!(error instanceof NotionApiError) || error.status !== 400) throw error;
+    actualNames.set(dataSourceId, await loadActualNames(env, dataSourceId));
+    return query();
+  }
 }
 
 /** Steps live in a database nested inside the activity page — find it and return its queryable data source id. */
@@ -174,7 +239,44 @@ function todayKstDateString(): string {
   return kstDateString();
 }
 
-export async function findActivityBySlug(env: Env, slug: string): Promise<NotionPage | null> {
+const PAGE_ID_PATTERN = /^[0-9a-f]{32}$/;
+
+/** 하이픈이 있든 없든 노션 페이지 ID면 32자리로 맞춰 돌려주고, 아니면 null. */
+export function toPageId(value: string): string | null {
+  const id = value.replaceAll("-", "").toLowerCase();
+  return PAGE_ID_PATTERN.test(id) ? id : null;
+}
+
+/** 주소에 쓸 이름. 노션에서 slug를 비워 두면 페이지 ID로 대신한다. */
+export function activitySlug(page: NotionPage): string {
+  return richText("slug", page).trim() || page.id.replaceAll("-", "");
+}
+
+/**
+ * 활동 DB에 있는 페이지만 ID로 찾는다. 초안도 돌려주므로 공개할 곳에서는 상태를 따로 확인한다.
+ * 같은 노션 토큰으로 읽을 수 있는 응답·가입 페이지가 새지 않도록 어느 DB의 페이지인지 확인한다.
+ */
+export async function findActivityById(env: Env, id: string): Promise<NotionPage | null> {
+  const pageId = toPageId(id);
+  if (!pageId) return null;
+
+  let page: NotionPage & {
+    parent?: { data_source_id?: string };
+    in_trash?: boolean;
+  };
+  try {
+    page = await notionFetch(env, `/pages/${pageId}`);
+  } catch (error) {
+    if (error instanceof NotionApiError && error.status === 404) return null;
+    throw error;
+  }
+
+  const parentId = toPageId(page.parent?.data_source_id ?? "");
+  if (!parentId || parentId !== toPageId(env.NOTION_ACTIVITY_DATA_SOURCE_ID)) return null;
+  return page.in_trash ? null : withBaseNames(page);
+}
+
+async function findPublishedActivity(env: Env, slug: string): Promise<NotionPage | null> {
   const { results } = await queryDataSource(env, env.NOTION_ACTIVITY_DATA_SOURCE_ID, {
     filter: {
       and: [
@@ -183,7 +285,14 @@ export async function findActivityBySlug(env: Env, slug: string): Promise<Notion
       ],
     },
   });
-  const activity = results[0];
+  if (results[0]) return results[0];
+
+  const page = await findActivityById(env, slug);
+  return page && select("상태", page) !== "초안" ? page : null;
+}
+
+export async function findActivityBySlug(env: Env, slug: string): Promise<NotionPage | null> {
+  const activity = await findPublishedActivity(env, slug);
   if (!activity) return null;
 
   const applyEnd = dateRange("신청기간", activity).end;
