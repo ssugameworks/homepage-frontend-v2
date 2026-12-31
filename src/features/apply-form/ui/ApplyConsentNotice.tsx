@@ -73,7 +73,7 @@ export function ApplyConsentNotice({ schema }: { schema: NotionFormSchema | null
   ] as const;
 
   return (
-    <p className="mb-3 text-pretty break-keep text-center text-body2 text-gray-700">
+    <p className="mb-1 text-pretty break-keep text-center text-body2 text-gray-700">
       신청하면{" "}
       <PolicyLink
         label="개인정보 이용"

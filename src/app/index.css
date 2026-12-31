@@ -92,6 +92,7 @@
   --animate-hero-drift: hero-drift 24s ease-in-out infinite alternate;
   /* 끝난 뒤에 opacity가 남으면 안쪽 유리가 뒤 배경을 읽지 못하므로 forwards는 쓰지 않는다. */
   --animate-hero-rise: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-heartbeat: heartbeat 1.2s ease-in-out infinite;
   --animate-bounce-y: bounce-y 1.6s ease-in-out infinite;
   --animate-marquee-left: marquee-left 28s linear infinite;
 }
@@ -109,6 +110,22 @@
   }
   to {
     transform: scale(1.1) translate3d(1.5%, 1%, 0);
+  }
+}
+
+/* 심장처럼 두 번 뛰고 잠깐 쉰다. */
+@keyframes heartbeat {
+  0%,
+  56%,
+  100% {
+    transform: scale(1);
+  }
+  14%,
+  42% {
+    transform: scale(1.07);
+  }
+  28% {
+    transform: scale(1.01);
   }
 }
 

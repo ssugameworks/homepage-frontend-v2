@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { ChevronLeft } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useOutletContext, useParams } from "react-router-dom";
 import { type ActivityListItem, formatPeriodText, toActivitySummary } from "@/entities/activity";
 import {
@@ -16,6 +16,8 @@ import { ROUTES } from "@/shared/config";
 import { todayKstDateString } from "@/shared/lib";
 import { Button, FormNotice, type FormNoticeProps, StatusMessage } from "@/shared/ui";
 import { formColumnClass } from "@/shared/ui/form-wizard";
+import { formatTimeLeft, getDeadline } from "../lib/deadline";
+import { DeadlineBubble } from "./DeadlineBubble";
 
 dayjs.extend(customParseFormat);
 
@@ -87,6 +89,12 @@ function ActivityIntro({
   onStart: () => void;
 }) {
   const status = getPeriodStatus(activity.applyPeriod);
+  const deadline = getDeadline(activity.applyPeriod);
+  /** 마감 말풍선이 뜰 자리를 미리 비워 둔다. */
+  const closingSoon = deadline !== null && formatTimeLeft(deadline, Date.now()) !== null;
+  // 페이지를 켜 둔 채 마감되면 다시 그려서 버튼을 바로 닫는다.
+  const [, setExpired] = useState(false);
+  const handleExpire = useCallback(() => setExpired(true), []);
   const fieldsReady = schema !== null;
   // 노션이 준 이미지 주소는 약 1시간 뒤에 만료된다. 깨진 그림 대신 자리를 없애고 한 열로 보여 준다.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -132,8 +140,13 @@ function ActivityIntro({
             </dl>
           </div>
 
-          {/* 포스터가 길어도 신청하기 버튼이 늘 화면 아래에 보이게 한다. */}
-          <div className="sticky bottom-0 order-2 -mb-6 mt-auto bg-linear-to-t from-80% from-surface-white to-transparent pt-10 pb-6 lg:mt-0 lg:mb-0">
+          {/* 포스터가 길어도 신청하기 버튼이 늘 화면 아래에 보이게 한다. 위쪽 여백에서만 흐려져 글자 뒤로 비치지 않는다. */}
+          <div
+            className={`sticky bottom-0 order-2 -mb-6 mt-auto bg-[linear-gradient(to_top,var(--color-surface-white)_calc(100%-var(--space-above)),transparent_calc(100%-var(--space-above)+2.5rem))] pt-(--space-above) pb-6 lg:mt-0 lg:mb-0 ${closingSoon ? "[--space-above:5rem]" : "[--space-above:2.5rem]"}`}
+          >
+            {status === "open" && deadline !== null ? (
+              <DeadlineBubble deadline={deadline} onExpire={handleExpire} />
+            ) : null}
             {failure && status === "open" ? (
               <>
                 <FormNotice {...failure} />
