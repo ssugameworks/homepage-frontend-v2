@@ -6,7 +6,8 @@ import { IconArrowRight } from "@/shared/assets";
 import heroBackground from "@/shared/assets/backgrounds/hero.png";
 import { ROUTES } from "@/shared/config";
 import { smoothScrollTo, todayKstDateString } from "@/shared/lib";
-import { glassButtonClass, glassButtonLabelClass } from "./glassButton";
+import { GlassLayer } from "@/shared/ui";
+import { glassButtonClass } from "./glassButton";
 
 /** 게임웍스 소개 히어로 섹션. */
 export function HeroSection() {
@@ -25,6 +26,7 @@ export function HeroSection() {
         src={heroBackground}
         alt=""
         aria-hidden="true"
+        data-glisse-backdrop=""
         className="-z-10 absolute inset-0 size-full max-w-none animate-hero-drift object-cover object-[72%_center] will-change-transform motion-reduce:animate-none md:object-center"
       />
 
@@ -48,22 +50,20 @@ export function HeroSection() {
           <div className="flex flex-col items-stretch gap-4 md:items-start">
             <Link
               to={ROUTES.REGISTER}
-              className={`${glassButtonClass({ variant: "primary", onDark: true })} w-full gap-4 px-8 py-4 md:w-auto md:px-4 md:py-2`}
+              className={`${glassButtonClass({ variant: "lens" })} w-full gap-4 px-8 py-4 md:w-auto md:px-4 md:py-2`}
             >
-              <span
-                className={`${glassButtonLabelClass} font-bold text-lg text-white leading-normal md:typo-heading3`}
-              >
+              <GlassLayer tint="rgb(0 84 255)" />
+              <span className="inline-flex items-center gap-2 whitespace-nowrap font-bold text-lg text-white leading-normal md:typo-heading3">
                 가입하기
                 <IconArrowRight className="-rotate-90 hidden md:block" />
               </span>
             </Link>
             <Link
               to={ROUTES.ACTIVITIES}
-              className={`${glassButtonClass({ variant: "secondary", onDark: true, sweep: true })} w-full gap-4 px-8 py-4 md:w-auto md:px-4 md:py-2`}
+              className={`${glassButtonClass({ variant: "lens", sweep: true })} group w-full gap-4 px-8 py-4 md:w-auto md:px-4 md:py-2`}
             >
-              <span
-                className={`${glassButtonLabelClass} font-medium text-lg text-primary-950 leading-normal md:typo-heading3 md:typo-medium`}
-              >
+              <GlassLayer tone="dark" />
+              <span className="relative inline-flex items-center gap-2 whitespace-nowrap font-medium text-lg text-white leading-normal transition-colors duration-300 group-hover:text-primary-950 group-focus-visible:text-primary-950 md:typo-heading3 md:typo-medium">
                 모집 중인 활동 보기
                 <IconArrowRight className="-rotate-90 hidden md:block" />
               </span>

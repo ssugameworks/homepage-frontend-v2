@@ -5,17 +5,21 @@ import { Link, useLocation } from "react-router-dom";
 import { tv } from "tailwind-variants";
 import { IconLogoMark, IconMenuBar, IconMenuClose } from "@/shared/assets";
 import { ROUTES } from "@/shared/config";
+import { GlassLayer } from "@/shared/ui";
 import type { HeaderProps, NavItemId } from "./Header.types";
 
 const header = tv({
   slots: {
     bar: "fixed inset-x-0 top-0 z-40 w-full transition-colors duration-200",
     // 글자 크기를 navLink에 두면 tv가 text-subheading을 색상으로 보고 활성 색상과 병합해 지운다.
-    nav: "flex shrink-0 items-start rounded-full border border-solid p-2.5 text-subheading",
+    nav: "relative isolate flex shrink-0 items-start rounded-full border border-solid p-2.5 text-subheading",
   },
   variants: {
     overHero: {
-      true: { bar: "bg-transparent text-logo", nav: "border-border bg-overlay" },
+      true: {
+        bar: "bg-transparent text-logo",
+        nav: "border-transparent shadow-[0_12px_40px_rgba(0,0,0,0.28)]",
+      },
       false: {
         bar: "bg-surface-white text-primary-950 shadow-[0_1px_0_var(--color-gray-200)]",
         nav: "border-gray-200 bg-white",
@@ -130,6 +134,7 @@ export function Header({ className, activeItem }: HeaderProps) {
           </Link>
 
           <nav aria-label="주요 메뉴" className={nav()}>
+            {overHero ? <GlassLayer tone="dark" /> : null}
             {NAV_ITEMS.map((item) => {
               const isActive = currentActive === item.id;
               return (

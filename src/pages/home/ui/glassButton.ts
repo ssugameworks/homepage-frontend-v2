@@ -10,6 +10,8 @@ const glassButton = tv({
     variant: {
       primary: "",
       secondary: "",
+      /** 배경은 GlassLayer가 그린다. 히어로처럼 이미지 위에 놓일 때 쓴다. */
+      lens: "shadow-[0_12px_40px_rgba(0,0,0,0.28)] backdrop-blur-none after:hidden",
     },
     onDark: {
       true: "",

@@ -13,6 +13,7 @@
         "dayjs": "^1.11.23",
         "es-toolkit": "^1.54.0",
         "framer-motion": "~15.0.4",
+        "glisse": "1.0.4",
         "lucide-react": "^1.98.0",
         "radix-ui": "^1.10.1",
         "react": "^19.3.1",
@@ -785,6 +786,8 @@
     "get-own-enumerable-keys": ["get-own-enumerable-keys@1.0.0", "", {}, "sha512-PKsK2FSrQCyxcGHsGrLDcK0lx+0Ke+6e8KFFozA9/fIQLhQzPaRvJFdcz7+Axg3jUH/Mq+NI4xa5u/UT2tQskA=="],
 
     "get-stream": ["get-stream@9.0.1", "", { "dependencies": { "@sec-ant/readable-stream": "^0.4.1", "is-stream": "^4.0.1" } }, "sha512-kVCxPF3vQM/N0B1PmoqVUqgHP+EeVjmZSQn+1oCRPxd2P21P2F19lIgbR3HBosbB1PUhOAoctJnfEn2GbN2eZA=="],
+
+    "glisse": ["glisse@1.0.4", "", { "peerDependencies": { "react": ">=18", "react-dom": ">=18" } }, "sha512-UOBJ0wlL/I5PhozUpf0eWHmycQRxL2Rxvrdh8xZyr3zXT4aF8TFVuXBgWNPVrI7iNahij3AT1rB2Qf4BJbGh6A=="],
 
     "glob-parent": ["glob-parent@5.1.2", "", { "dependencies": { "is-glob": "^4.0.1" } }, "sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow=="],
 

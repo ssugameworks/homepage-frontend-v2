@@ -2,6 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { tv } from "tailwind-variants";
 import { smoothScrollTo } from "@/shared/lib";
+import { GlassLayer } from "@/shared/ui";
 
 type Mode = "down" | "up";
 
@@ -17,8 +18,8 @@ const indicator = tv({
   },
   variants: {
     mode: {
-      // 최상단(down 모드) — 어두운 히어로 위라 반투명 배경 + 흰 아이콘, 애니메이션으로 스크롤을 유도한다.
-      down: { button: "bg-white/15 backdrop-blur-sm", icon: "text-white animate-bounce" },
+      // 최상단(down 모드) — 어두운 히어로 위라 유리 배경 + 흰 아이콘, 애니메이션으로 스크롤을 유도한다.
+      down: { button: "bg-transparent", icon: "text-white animate-bounce" },
       // 스크롤한 뒤(up 모드) — 밝은 배경 위를 지나가므로 채워진 흰 배경 + 진한 아이콘으로 대비를 확보한다.
       up: { button: "bg-white", icon: "text-primary-950 rotate-180" },
     },
@@ -87,6 +88,7 @@ export function ScrollIndicator() {
       style={dockTop !== null ? { position: "absolute", top: dockTop, bottom: "auto" } : undefined}
       className={button()}
     >
+      {mode === "down" ? <GlassLayer /> : null}
       <ChevronDown className={icon()} />
     </button>
   );

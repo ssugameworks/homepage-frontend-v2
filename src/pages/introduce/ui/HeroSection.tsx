@@ -17,6 +17,7 @@ export function HeroSection() {
         src={introduceHeroBackground}
         alt=""
         aria-hidden="true"
+        data-glisse-backdrop=""
         className="-z-20 absolute inset-0 size-full max-w-none animate-hero-drift object-cover will-change-transform motion-reduce:animate-none"
       />
       <div
