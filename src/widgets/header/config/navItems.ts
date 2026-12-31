@@ -1,4 +1,4 @@
-import { ROUTES } from "@/shared/config";
+import { applyFormPath, ROUTES } from "@/shared/config";
 
 export type NavItemId = "introduce" | "activities" | "members" | "join" | "contact";
 
@@ -19,6 +19,8 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export function resolveActiveItem(pathname: string): NavItemId | null {
+  // 활동 상세는 주소가 신청(/apply)으로 시작하지만 활동 메뉴에 속한다.
+  if (pathname.startsWith(applyFormPath(""))) return "activities";
   const match = NAV_ITEMS.find(
     (item) => pathname === item.to || pathname.startsWith(`${item.to}/`)
   );

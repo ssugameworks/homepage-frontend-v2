@@ -7,12 +7,20 @@ type HeaderSurface = {
   isScrolled: boolean;
 };
 
+/** 이만큼 내려가면 내용이 로고 자리까지 올라온다. */
+const SCROLLED_Y = 24;
+
 /** 헤더 뒤를 지나는 구간에 맞춰 글자와 바탕의 톤을 정한다. 값이 바뀔 때만 다시 렌더링한다. */
 export function useHeaderSurface(
   ref: RefObject<HTMLElement | null>,
   pathname: string
 ): HeaderSurface {
-  const [surface, setSurface] = useState<HeaderSurface>({ isDark: false, isScrolled: false });
+  // 스크롤된 채 다른 레이아웃으로 옮기면 헤더가 새로 만들어진다. 이때 심볼이 다시 나타나지 않고
+  // 맨 위로 올라가며 사라지기만 하도록, 처음부터 지금 위치에 맞춘다.
+  const [surface, setSurface] = useState<HeaderSurface>(() => ({
+    isDark: false,
+    isScrolled: window.scrollY > SCROLLED_Y,
+  }));
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: 페이지가 바뀌면 어두운 구간도 바뀌므로 다시 잰다.
   useLayoutEffect(() => {
@@ -22,7 +30,7 @@ export function useHeaderSurface(
         const { top, bottom } = section.getBoundingClientRect();
         return top <= middle && bottom > middle;
       });
-      const isScrolled = window.scrollY > 24;
+      const isScrolled = window.scrollY > SCROLLED_Y;
       setSurface((prev) =>
         prev.isDark === isDark && prev.isScrolled === isScrolled ? prev : { isDark, isScrolled }
       );

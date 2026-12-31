@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useOutletContext, useParams } from "react-router-dom";
 import { type ActivityListItem, formatPeriodText, toActivitySummary } from "@/entities/activity";
 import {
   ApplyConsentNotice,
@@ -64,20 +64,10 @@ function BackToActivitiesLink() {
   );
 }
 
-/** 글자까지 읽을 수 있도록 자르지 않고 원래 비율로 보여 준다. */
-function PosterImage({ src, title }: { src: string; title: string }) {
-  // 노션이 준 이미지 주소는 약 1시간 뒤에 만료된다. 깨진 그림 대신 자리를 없앤다.
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  if (failedSrc === src) return null;
-  return (
-    <img
-      src={src}
-      alt={`${title} 포스터`}
-      onError={() => setFailedSrc(src)}
-      className="mt-6 h-auto w-full rounded-2xl bg-gray-100"
-    />
-  );
-}
+/** 데스크톱에서 포스터와 활동 정보를 나란히 둔다. 모바일은 기본 본문 열과 같다. */
+const splitColumnClass = `${formColumnClass} lg:max-w-268`;
+const splitGridClass =
+  "flex flex-1 flex-col lg:mt-6 lg:grid lg:flex-none lg:grid-cols-2 lg:items-start lg:gap-16";
 
 function ActivityIntro({
   title,
@@ -98,6 +88,9 @@ function ActivityIntro({
 }) {
   const status = getPeriodStatus(activity.applyPeriod);
   const fieldsReady = schema !== null;
+  // 노션이 준 이미지 주소는 약 1시간 뒤에 만료된다. 깨진 그림 대신 자리를 없애고 한 열로 보여 준다.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const posterSrc = activity.imageUrl === failedSrc ? undefined : activity.imageUrl;
   const facts = [
     ["신청 기간", formatPeriodText(activity.applyPeriod)],
     ["활동 날짜", formatPeriodText(activity.activityPeriod)],
@@ -105,59 +98,73 @@ function ActivityIntro({
   ].filter(([, value]) => value);
 
   return (
-    <div className={formColumnClass}>
+    <div className={posterSrc ? splitColumnClass : formColumnClass}>
       <BackToActivitiesLink />
-      <h1 className="mt-4 text-pretty font-bold text-3xl text-primary-950 leading-tight tracking-dense lg:mt-6 lg:text-5xl lg:leading-tight">
-        {title}
-      </h1>
-      {activity.description ? (
-        <p className="mt-4 whitespace-pre-line text-pretty text-gray-700 text-subheading leading-relaxed">
-          {activity.description}
-        </p>
-      ) : null}
+      <div className={posterSrc ? splitGridClass : "flex flex-1 flex-col lg:mt-6 lg:flex-none"}>
+        {/* 글자까지 읽을 수 있도록 자르지 않고 원래 비율로 보여 준다. 모바일에서는 활동 정보 아래에 온다. */}
+        {posterSrc ? (
+          <img
+            src={posterSrc}
+            alt={`${title} 포스터`}
+            onError={() => setFailedSrc(posterSrc)}
+            className="order-1 mt-6 h-auto w-full rounded-2xl bg-gray-100 lg:sticky lg:top-24 lg:order-none lg:mt-0"
+          />
+        ) : null}
 
-      <dl className="mt-6 divide-y divide-gray-200">
-        {facts.map(([label, value]) => (
-          <div key={label} className="flex gap-4 py-4 text-body1">
-            <dt className="w-20 shrink-0 text-gray-700">{label}</dt>
-            <dd className="min-w-0 break-keep font-medium text-primary-950">{value}</dd>
+        <div className="contents lg:block">
+          <div>
+            <h1 className="mt-4 text-pretty font-bold text-3xl text-primary-950 leading-tight tracking-dense lg:mt-0 lg:text-5xl lg:leading-tight">
+              {title}
+            </h1>
+            {activity.description ? (
+              <p className="mt-4 whitespace-pre-line text-pretty text-gray-700 text-subheading leading-relaxed">
+                {activity.description}
+              </p>
+            ) : null}
+
+            <dl className="mt-6 divide-y divide-gray-200">
+              {facts.map(([label, value]) => (
+                <div key={label} className="flex gap-4 py-4 text-body1">
+                  <dt className="w-20 shrink-0 text-gray-700">{label}</dt>
+                  <dd className="min-w-0 break-keep font-medium text-primary-950">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        ))}
-      </dl>
 
-      {activity.imageUrl ? <PosterImage src={activity.imageUrl} title={title} /> : null}
-
-      {/* 포스터가 길어도 신청하기 버튼이 늘 화면 아래에 보이게 한다. */}
-      <div className="sticky bottom-0 -mb-6 mt-auto bg-linear-to-t from-80% from-surface-white to-transparent pt-10 pb-6 lg:mt-0 lg:mb-0">
-        {failure && status === "open" ? (
-          <>
-            <FormNotice {...failure} />
-            <Button size="lg" fullWidth onClick={onRetry}>
-              다시 불러오기
-            </Button>
-          </>
-        ) : (
-          <>
-            {status === "open" ? <ApplyConsentNotice schema={schema} /> : null}
-            <Button
-              size="lg"
-              fullWidth
-              disabled={status !== "open" || !fieldsReady}
-              onClick={() => {
-                if (getPeriodStatus(activity.applyPeriod) !== "open") return;
-                onStart();
-              }}
-            >
-              {status === "before"
-                ? "아직 신청 전이에요"
-                : status === "closed"
-                  ? "신청이 끝났어요"
-                  : fieldsReady
-                    ? "신청하기"
-                    : "불러오는 중…"}
-            </Button>
-          </>
-        )}
+          {/* 포스터가 길어도 신청하기 버튼이 늘 화면 아래에 보이게 한다. */}
+          <div className="sticky bottom-0 order-2 -mb-6 mt-auto bg-linear-to-t from-80% from-surface-white to-transparent pt-10 pb-6 lg:mt-0 lg:mb-0">
+            {failure && status === "open" ? (
+              <>
+                <FormNotice {...failure} />
+                <Button size="lg" fullWidth onClick={onRetry}>
+                  다시 불러오기
+                </Button>
+              </>
+            ) : (
+              <>
+                {status === "open" ? <ApplyConsentNotice schema={schema} /> : null}
+                <Button
+                  size="lg"
+                  fullWidth
+                  disabled={status !== "open" || !fieldsReady}
+                  onClick={() => {
+                    if (getPeriodStatus(activity.applyPeriod) !== "open") return;
+                    onStart();
+                  }}
+                >
+                  {status === "before"
+                    ? "아직 신청 전이에요"
+                    : status === "closed"
+                      ? "신청이 끝났어요"
+                      : fieldsReady
+                        ? "신청하기"
+                        : "불러오는 중…"}
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -166,25 +173,35 @@ function ActivityIntro({
 /** ActivityIntro와 같은 자리에 놓아, 불러온 뒤에도 내용이 움직이지 않게 한다. */
 function ActivityIntroSkeleton() {
   return (
-    <div className={formColumnClass} role="status" aria-label="활동 정보를 불러오고 있어요">
+    <div className={splitColumnClass} role="status" aria-label="활동 정보를 불러오고 있어요">
       <BackToActivitiesLink />
-      <div className="animate-pulse motion-reduce:animate-none">
-        <div className="mt-4 h-10 w-3/5 rounded-lg bg-gray-200 lg:mt-6 lg:h-15" />
-        <div className="mt-4 h-7 w-full rounded-md bg-gray-200" />
-        <div className="mt-6 divide-y divide-gray-200">
-          {["w-52", "w-36", "w-28"].map((width) => (
-            <div key={width} className="flex h-14 items-center gap-4">
-              <div className="h-4 w-14 rounded bg-gray-200" />
-              <div className={`ml-6 h-4 rounded bg-gray-200 ${width}`} />
-            </div>
-          ))}
+      <div className={`${splitGridClass} animate-pulse motion-reduce:animate-none`}>
+        <div className="hidden aspect-2/3 rounded-2xl bg-gray-200 lg:block" />
+        <div>
+          <div className="mt-4 h-10 w-3/5 rounded-lg bg-gray-200 lg:mt-0 lg:h-15" />
+          <div className="mt-4 h-7 w-full rounded-md bg-gray-200" />
+          <div className="mt-6 divide-y divide-gray-200">
+            {["w-52", "w-36", "w-28"].map((width) => (
+              <div key={width} className="flex h-14 items-center gap-4">
+                <div className="h-4 w-14 rounded bg-gray-200" />
+                <div className={`ml-6 h-4 rounded bg-gray-200 ${width}`} />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
+/** 신청서를 쓰는 중인지. 레이아웃이 메뉴와 푸터를 감출 때도 쓴다. */
+export type ApplyOutletContext = {
+  isApplying: boolean;
+  setIsApplying: (isApplying: boolean) => void;
+};
+
 export default function ApplyPage() {
+  const { isApplying, setIsApplying } = useOutletContext<ApplyOutletContext>();
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
   // ActivitiesPage 목록 카드에서 이미 불러온 데이터가 있으면 넘겨받아, 폼 필드가
@@ -193,7 +210,6 @@ export default function ApplyPage() {
 
   const [schema, setSchema] = useState<NotionFormSchema | null>(null);
   const [error, setError] = useState<unknown>(null);
-  const [started, setStarted] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: retryKey는 "다시 시도"로 재요청하기 위한 값이다.
@@ -203,7 +219,7 @@ export default function ApplyPage() {
     let cancelled = false;
     setSchema(null);
     setError(null);
-    setStarted(false);
+    setIsApplying(false);
 
     fetchFormSchema(slug)
       .then((result) => {
@@ -216,7 +232,7 @@ export default function ApplyPage() {
     return () => {
       cancelled = true;
     };
-  }, [slug, retryKey]);
+  }, [slug, retryKey, setIsApplying]);
 
   const title = schema?.title ?? preloadedActivity?.title;
   const preloadedInfo = preloadedActivity && toActivitySummary(preloadedActivity);
@@ -226,6 +242,12 @@ export default function ApplyPage() {
         imageUrl: schema.activity.imageUrl ?? preloadedInfo?.imageUrl,
       }
     : preloadedInfo;
+
+  /** 소개와 신청서는 길이가 달라서, 바꿀 때마다 맨 위에서 시작한다. */
+  const switchTo = (next: boolean) => {
+    setIsApplying(next);
+    window.scrollTo(0, 0);
+  };
 
   const retry = () => setRetryKey((n) => n + 1);
 
@@ -256,10 +278,10 @@ export default function ApplyPage() {
     );
   }
 
-  if (started) {
+  if (isApplying) {
     // 폼 필드는 preloadedActivity에 없으므로, 진짜 신청 폼으로 넘어갈 때는 schema가 필요하다.
     return schema ? (
-      <NotionFormRenderer schema={schema} onExit={() => setStarted(false)} />
+      <NotionFormRenderer schema={schema} onExit={() => switchTo(false)} />
     ) : (
       <ActivityIntroSkeleton />
     );
@@ -276,7 +298,7 @@ export default function ApplyPage() {
       schema={schema}
       failure={failure}
       onRetry={retry}
-      onStart={() => setStarted(true)}
+      onStart={() => switchTo(true)}
     />
   );
 }
