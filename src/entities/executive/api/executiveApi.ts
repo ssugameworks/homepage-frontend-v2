@@ -13,6 +13,7 @@ const CURRENT_ROSTER: Roster = {
     executive("exec-03", "김윤교", "부회장"),
     executive("exec-04", "송태환", "부회장"),
     executive("exec-05", "이재현", "부회장"),
+    executive("exec-06", "이정혁", "부회장"),
   ],
 };
 
