@@ -44,10 +44,17 @@ export type OverlaySection<Card> = {
 type OverlayBase = {
   id: ActivityId;
   title: string;
-  description: string;
+  /** 목록에서 활동 이름 아래에 보이는 한 줄 */
+  headline: string;
+  /** 상세 창에서 보이는 설명. 한 항목에 한 가지만 쓴다. */
+  points: string[];
+  /** 설명 옆에 놓는 세로 이미지. 활동 사진이 생기면 포스터 대신 넣는다. */
+  cover?: { src: string; alt: string };
 };
 
+/** 사진이나 수상작 같은 자료가 생기면 variant와 sections를 더한다. 없으면 설명만 보인다. */
 export type ActivityOverlay =
+  | (OverlayBase & { variant?: undefined; sections?: undefined })
   | (OverlayBase & { variant: "person"; sections: OverlaySection<PersonCard>[] })
   | (OverlayBase & { variant: "project"; sections: OverlaySection<ProjectCard>[] })
   | (OverlayBase & { variant: "gallery"; sections: OverlaySection<GalleryCard>[] })

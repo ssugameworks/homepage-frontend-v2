@@ -7,4 +7,6 @@ export type {
   NotionFieldSpec,
   NotionFormSchema,
 } from "./model/types";
+export { notionFieldSpecSchema } from "./model/types";
+export { ApplyConsentNotice } from "./ui/ApplyConsentNotice";
 export { NotionFormRenderer } from "./ui/NotionFormRenderer";

@@ -59,4 +59,4 @@ export const OVERLAY_VARIANT_RENDERERS = {
       ),
       false
     ),
-} satisfies Record<ActivityOverlay["variant"], OverlayVariantRenderer>;
+} satisfies Record<NonNullable<ActivityOverlay["variant"]>, OverlayVariantRenderer>;

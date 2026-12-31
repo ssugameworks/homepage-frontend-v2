@@ -1,4 +1,6 @@
-export type NavItemId = "introduce" | "activities" | "members" | "join" | "contact";
+import type { NavItemId } from "../config";
+
+export type { NavItemId };
 
 export type HeaderProps = {
   className?: string;

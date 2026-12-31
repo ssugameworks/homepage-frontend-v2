@@ -1,200 +1,142 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight } from "lucide-react";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { tv } from "tailwind-variants";
-import { IconLogoMark, IconMenuBar, IconMenuClose } from "@/shared/assets";
+import { IconLogoMark } from "@/shared/assets";
 import { ROUTES } from "@/shared/config";
-import type { HeaderProps, NavItemId } from "./Header.types";
+import { GlassLayer } from "@/shared/ui";
+import { NAV_ITEMS, resolveActiveItem } from "../config";
+import { useHeaderSurface, useMobileMenu } from "../lib";
+import type { HeaderProps } from "./Header.types";
+import { MobileMenu } from "./MobileMenu";
 
-const bar = tv({ base: "fixed inset-x-0 top-0 z-40 w-full bg-primary-950" });
+/** 첫 구간의 배경이 화면 맨 위까지 이어지는 페이지. 헤더가 자리를 차지하지 않고 그 위에 겹친다. */
+const OVERLAY_PATHS: string[] = [ROUTES.HOME, ROUTES.INTRODUCE, ROUTES.ACTIVITIES];
 
-const navLink = tv({
-  base: "flex items-center justify-center rounded-full px-6 font-medium text-subheading leading-tight tracking-dense whitespace-nowrap transition-colors",
+const header = tv({
+  slots: {
+    // 바탕이 없는 헤더라서, 로고와 알약 사이의 빈 곳은 아래 내용이 그대로 눌려야 한다.
+    root: "pointer-events-none fixed inset-x-0 top-0 z-40 h-16 transition-colors duration-300 lg:h-20",
+    logo: "pointer-events-auto flex h-11 items-center font-bold text-[26px] leading-none transition-opacity duration-300 lg:text-3xl",
+    glass: "pointer-events-auto relative isolate rounded-full transition-shadow duration-300",
+    mark: "flex h-11 items-center justify-center overflow-hidden transition-[width,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+    // 색을 물려받으면 헤더와 링크의 전환이 겹쳐 글자가 늦게 바뀐다. 톤마다 색을 직접 준다.
+    link: "flex h-11 items-center px-5 font-medium text-base transition-colors duration-200",
+    join: "ml-1.5 flex h-11 items-center rounded-full bg-primary-600 px-6 font-semibold text-base text-white transition-colors duration-200 hover:bg-primary-700",
+  },
   variants: {
-    active: {
-      true: "text-primary-200",
-      false: "text-white hover:text-primary-200",
+    isDark: {
+      true: { root: "text-white", glass: "shadow-[0_12px_40px_rgba(0,0,0,0.28)]" },
+      false: {
+        root: "text-primary-950",
+        glass: "shadow-[0_0_0_1px_rgba(0,11,26,0.06),0_8px_28px_rgba(0,11,26,0.1)]",
+      },
     },
+    /** 스크롤하면 큰 로고가 사라지고, 알약 안에 심볼이 대신 나타난다. */
+    showLogo: {
+      true: { mark: "w-0 opacity-0" },
+      false: { logo: "pointer-events-none opacity-0", mark: "w-12 opacity-100" },
+    },
+    active: { true: {}, false: {} },
   },
-  defaultVariants: {
-    active: false,
-  },
+  compoundVariants: [
+    { isDark: true, active: false, class: { link: "text-white hover:text-primary-200" } },
+    { isDark: true, active: true, class: { link: "text-primary-300" } },
+    { isDark: false, active: false, class: { link: "text-primary-950 hover:text-primary-700" } },
+    { isDark: false, active: true, class: { link: "text-primary-700" } },
+  ],
 });
 
-const NAV_ITEMS: { id: NavItemId; label: string; to: string }[] = [
-  { id: "introduce", label: "소개", to: ROUTES.INTRODUCE },
-  { id: "activities", label: "활동", to: ROUTES.ACTIVITIES },
-  { id: "members", label: "임원진", to: ROUTES.MEMBERS },
-  { id: "join", label: "가입", to: ROUTES.REGISTER },
-  { id: "contact", label: "문의", to: ROUTES.CONTACT },
-];
-
-function resolveActiveItem(pathname: string): NavItemId | null {
-  const match = NAV_ITEMS.find(
-    (item) => pathname === item.to || pathname.startsWith(`${item.to}/`)
-  );
-  return match?.id ?? null;
-}
+const menuLine =
+  "absolute left-1/2 h-[1.5px] w-4.5 -translate-x-1/2 bg-current transition-[top,rotate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none";
 
 export function Header({ className, activeItem }: HeaderProps) {
   const location = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
+  const rootRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const { isDark, isScrolled } = useHeaderSurface(rootRef, location.pathname);
+  const menu = useMobileMenu(rootRef, toggleRef, location.key);
+
   const currentActive = activeItem ?? resolveActiveItem(location.pathname);
-
-  const barRef = useRef<HTMLElement>(null);
-  const [barHeight, setBarHeight] = useState(0);
-
-  useLayoutEffect(() => {
-    const el = barRef.current;
-    if (!el) return;
-
-    const updateHeight = () => setBarHeight(el.offsetHeight);
-    updateHeight();
-
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
+  const showLogo = !isScrolled || menu.isOpen;
+  const { root, logo, glass, mark, link, join } = header({ isDark, showLogo });
+  const glassTone = isDark ? "dark" : "light";
 
   return (
     <>
-      <div aria-hidden style={{ height: barHeight }} />
-      <header ref={barRef} className={bar({ className })}>
-        {/* Desktop */}
-        <div className="mx-auto hidden w-full max-w-360 items-center justify-between px-20 py-3.75 lg:flex">
-          <Link to={ROUTES.HOME} className="flex shrink-0 items-center overflow-hidden px-1 py-1.5">
-            <span className="relative size-6.5 shrink-0 overflow-clip text-logo">
-              <IconLogoMark aria-hidden className="absolute inset-0 block size-full max-w-none" />
-            </span>
-            <span className="flex flex-col justify-center text-center font-bold text-3xl leading-tight text-logo whitespace-nowrap">
-              AMEWORKS
-            </span>
+      {OVERLAY_PATHS.includes(location.pathname) ? null : (
+        <div aria-hidden className="h-16 lg:h-20" />
+      )}
+      <header ref={rootRef} className={root({ className })}>
+        {/* 모바일 메뉴가 열리면 헤더 자리도 메뉴와 같은 색으로 채운다. */}
+        <div
+          aria-hidden
+          className={`-z-10 absolute inset-0 transition-opacity duration-240 lg:hidden ${isDark ? "bg-primary-950" : "bg-surface-white"} ${menu.isOpen ? "opacity-100" : "opacity-0"}`}
+        />
+
+        <div className="mx-auto flex h-full max-w-268 items-center justify-between px-6">
+          <Link
+            to={ROUTES.HOME}
+            aria-label="GAMEWORKS 홈"
+            onClick={menu.close}
+            inert={!showLogo}
+            className={logo()}
+          >
+            <IconLogoMark aria-hidden className="size-5.75 lg:size-6.5" />
+            <span aria-hidden>AMEWORKS</span>
           </Link>
 
           <nav
             aria-label="주요 메뉴"
-            className="flex shrink-0 items-start rounded-full border border-solid border-border bg-overlay p-2.5"
+            className={glass({ class: "hidden items-center p-1.5 lg:flex" })}
           >
+            <GlassLayer tone={glassTone} lens="smooth" />
+            <Link to={ROUTES.HOME} aria-label="GAMEWORKS 홈" inert={showLogo} className={mark()}>
+              <IconLogoMark aria-hidden className="size-5.5 shrink-0" />
+            </Link>
             {NAV_ITEMS.map((item) => {
-              const isActive = currentActive === item.id;
+              const active = currentActive === item.id;
               return (
                 <Link
                   key={item.id}
                   to={item.to}
-                  className={navLink({ active: isActive })}
-                  aria-current={isActive ? "page" : undefined}
+                  aria-current={active ? "page" : undefined}
+                  className={item.primary ? join() : link({ active })}
                 >
                   {item.label}
                 </Link>
               );
             })}
           </nav>
-        </div>
-
-        {/* Mobile bar — 로고 크기는 데스크톱 바와 맞추되, 높이는 고정값을 써서 메뉴를 열었을 때(아래 오버레이 상단 바)와
-            로고 위치가 어긋나지 않게 한다. */}
-        <div className="flex h-16 w-full items-center justify-between px-6 lg:hidden">
-          <Link to={ROUTES.HOME} className="flex items-center overflow-hidden px-1 py-1.5">
-            <span className="relative size-6.5 shrink-0 overflow-clip text-logo">
-              <IconLogoMark aria-hidden className="absolute inset-0 block size-full max-w-none" />
-            </span>
-            <span className="flex flex-col justify-center text-center font-bold text-3xl leading-tight text-logo whitespace-nowrap">
-              AMEWORKS
-            </span>
-          </Link>
 
           <button
+            ref={toggleRef}
             type="button"
-            className="relative -m-1.5 flex size-11 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0"
-            aria-label="메뉴 열기"
-            aria-expanded={menuOpen}
+            aria-label={menu.isOpen ? "메뉴 닫기" : "메뉴 열기"}
+            aria-expanded={menu.isOpen}
             aria-controls={menuId}
-            onClick={() => setMenuOpen(true)}
+            onClick={menu.toggle}
+            className={glass({
+              class: `size-11 cursor-pointer lg:hidden ${menu.isOpen ? "shadow-none" : ""}`,
+            })}
           >
-            <IconMenuBar aria-hidden className="block size-8 max-w-none" />
+            {menu.isOpen ? null : <GlassLayer tone={glassTone} lens="smooth" />}
+            <span
+              className={`${menuLine} ${menu.isOpen ? "top-[21px] rotate-45" : "top-[18px]"}`}
+            />
+            <span
+              className={`${menuLine} ${menu.isOpen ? "-rotate-45 top-[21px]" : "top-[24px]"}`}
+            />
           </button>
         </div>
 
-        {/* Mobile menu overlay */}
-        <AnimatePresence>
-          {menuOpen ? (
-            <motion.div
-              key="mobile-menu"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              id={menuId}
-              className="fixed inset-0 z-50 flex flex-col bg-primary-950 lg:hidden"
-              role="dialog"
-              aria-modal="true"
-              aria-label="모바일 메뉴"
-            >
-              <div className="flex h-16 w-full items-center justify-between px-6">
-                <Link
-                  to={ROUTES.HOME}
-                  aria-label="GAMEWORKS"
-                  className="flex items-center overflow-hidden px-1 py-1.5"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <span className="relative size-6.5 shrink-0 overflow-clip text-logo">
-                    <IconLogoMark
-                      aria-hidden
-                      className="absolute inset-0 block size-full max-w-none"
-                    />
-                  </span>
-                </Link>
-                <button
-                  type="button"
-                  className="relative -m-1.5 flex size-11 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0"
-                  aria-label="메뉴 닫기"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <IconMenuClose aria-hidden className="block size-4 max-w-none" />
-                </button>
-              </div>
-
-              <nav
-                aria-label="모바일 주요 메뉴"
-                className="mt-6.25 flex w-full flex-col gap-4 px-6 pb-6"
-              >
-                {NAV_ITEMS.map((item) => (
-                  <Link
-                    key={item.id}
-                    to={item.to}
-                    className="relative flex h-7 w-full items-center justify-end px-2.5 py-1.5"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <span className="absolute top-0 right-0 left-0 font-bold text-body1 leading-normal text-surface-white">
-                      {item.label}
-                    </span>
-                    <span className="relative flex h-3 w-1.75 shrink-0 items-center justify-center text-gray-700">
-                      <ChevronRight aria-hidden className="block size-full max-w-none" />
-                    </span>
-                  </Link>
-                ))}
-              </nav>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+        <MobileMenu
+          id={menuId}
+          isOpen={menu.isOpen}
+          isDark={isDark}
+          currentActive={currentActive}
+          onNavigate={menu.close}
+        />
       </header>
     </>
   );

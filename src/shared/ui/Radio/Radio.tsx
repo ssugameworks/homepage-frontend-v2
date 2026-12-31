@@ -10,7 +10,7 @@ export type RadioProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "n
 
 const label = tv({
   base: [
-    "group inline-flex cursor-pointer items-center gap-2.75",
+    "group flex min-h-15 cursor-pointer items-center gap-3 py-4",
     "has-disabled:cursor-not-allowed has-disabled:opacity-50",
   ],
 });
@@ -39,7 +39,9 @@ export function Radio({ label: labelText, className, ...rest }: RadioProps) {
           className="pointer-events-none absolute inset-0 rounded-full peer-focus-visible:outline peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-600"
         />
       </span>
-      <span className="typo-body1 text-black">{labelText}</span>
+      <span className="text-body1 text-primary-950 group-has-checked:font-semibold">
+        {labelText}
+      </span>
     </label>
   );
 }

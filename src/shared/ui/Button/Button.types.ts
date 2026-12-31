@@ -1,8 +1,8 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-export type ButtonVariant = "primary" | "primarySolid" | "outline";
+export type ButtonVariant = "primary" | "outline" | "ghost";
 
-export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type ButtonSize = "sm" | "md" | "lg";
 
 export type ButtonProps = {
   variant?: ButtonVariant;

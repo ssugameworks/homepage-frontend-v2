@@ -1,5 +1,6 @@
 import type { RegisterFormApi } from "@/features/register";
 import { PrivacyConsentField } from "@/shared/ui";
+import { StepHeading } from "@/shared/ui/form-wizard";
 import type { RegisterForm } from "../../model/types";
 
 const POLICY_ITEMS = [
@@ -29,33 +30,36 @@ const OVERSEAS_TRANSFER_ITEMS = [
 
 export function ConsentStep({ form }: { form: RegisterFormApi }) {
   return (
-    <div className="flex flex-col gap-6">
-      <p className="typo-heading3 typo-bold text-primary-950">
-        개인정보 수집 및 이용에 동의해주세요
-      </p>
+    <div className="flex flex-col gap-8">
+      <StepHeading
+        title="개인정보 이용에 동의해 주세요"
+        description="두 항목 모두 동의가 필요해요"
+      />
 
-      <form.Field name="privacyConsent">
-        {(field) => (
-          <PrivacyConsentField
-            policyItems={POLICY_ITEMS}
-            checked={field.state.value}
-            onCheckedChange={field.handleChange}
-          />
-        )}
-      </form.Field>
+      <div className="flex flex-col gap-3">
+        <form.Field name="privacyConsent">
+          {(field) => (
+            <PrivacyConsentField
+              policyItems={POLICY_ITEMS}
+              checked={field.state.value}
+              onCheckedChange={field.handleChange}
+            />
+          )}
+        </form.Field>
 
-      <form.Field name="overseasTransferConsent">
-        {(field) => (
-          <PrivacyConsentField
-            title="개인정보 국외 이전 동의"
-            checkboxLabel="개인정보 국외 이전에 동의합니다"
-            name="overseasTransferConsent"
-            policyItems={OVERSEAS_TRANSFER_ITEMS}
-            checked={field.state.value}
-            onCheckedChange={field.handleChange}
-          />
-        )}
-      </form.Field>
+        <form.Field name="overseasTransferConsent">
+          {(field) => (
+            <PrivacyConsentField
+              title="개인정보 국외 이전 동의"
+              checkboxLabel="개인정보 국외 이전에 동의합니다"
+              name="overseasTransferConsent"
+              policyItems={OVERSEAS_TRANSFER_ITEMS}
+              checked={field.state.value}
+              onCheckedChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+      </div>
     </div>
   );
 }

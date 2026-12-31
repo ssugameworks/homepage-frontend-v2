@@ -27,12 +27,15 @@ export const router = createBrowserRouter([
       },
       {
         path: ROUTES.CONTACT.slice(1),
-        lazy: () => import("@/pages/placeholder").then((m) => ({ Component: m.default })),
-        loader: () => ({ title: "문의" }),
+        lazy: () => import("@/pages/contact").then((m) => ({ Component: m.default })),
       },
       {
         path: ROUTES.PRIVACY.slice(1),
         lazy: () => import("@/pages/privacy").then((m) => ({ Component: m.default })),
+      },
+      {
+        path: "*",
+        lazy: () => import("@/pages/not-found").then((m) => ({ Component: m.default })),
       },
     ],
   },
@@ -55,6 +58,17 @@ export const router = createBrowserRouter([
       {
         index: true,
         lazy: () => import("@/pages/apply").then((m) => ({ Component: m.default })),
+      },
+    ],
+  },
+  {
+    path: ROUTES.ACTIVITY_PREVIEW,
+    lazy: () => import("@/app/layouts/RegisterLayout").then((m) => ({ Component: m.default })),
+    errorElement: <RouteErrorPage />,
+    children: [
+      {
+        index: true,
+        lazy: () => import("@/pages/activity-preview").then((m) => ({ Component: m.default })),
       },
     ],
   },

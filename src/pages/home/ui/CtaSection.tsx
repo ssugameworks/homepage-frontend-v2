@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { IconArrowRight, IconLogoMark } from "@/shared/assets";
+import { IconLogoMark } from "@/shared/assets";
 import { ROUTES } from "@/shared/config";
-import { glassButtonClass, glassButtonLabelClass } from "./glassButton";
+import { sectionColumnClass } from "./section";
 
 /** 한 벌에 들어가는 로고 개수 — 가장 넓은 화면에서도 왼쪽으로 흐를 때 빈틈이 안 보일 만큼 넉넉하게 둔다. */
 const LOGO_COUNT_PER_SET = 14;
@@ -27,49 +27,30 @@ function CtaLogoMarquee() {
   );
 }
 
-/** 가입 유도 CTA 섹션. 모바일은 Button/filled, 데스크톱은 밑줄 Button/text로 시안이 다르다. */
+/** 페이지의 마지막 행동. 히어로의 가입 버튼에서 결정하지 못한 사람에게 한 번 더 묻는다. */
 export function CtaSection() {
   return (
     <section
       className="relative isolate overflow-hidden bg-linear-to-r from-primary-800 to-primary-700"
       aria-label="가입 안내"
+      data-header-tone="dark"
     >
       <CtaLogoMarquee />
 
-      <div className="mx-auto flex min-h-44 max-w-360 items-center justify-center px-6 py-7.5 lg:min-h-42.5 lg:px-27.5 lg:py-5">
-        <div className="flex flex-col items-center gap-5 lg:items-start lg:gap-2">
-          <h2 className="text-center font-bold text-2xl text-white leading-normal lg:typo-heading1">
-            <span className="lg:hidden">
-              함께 몰입하고 성장할
-              <br />
-              여러분을 기다려요
-            </span>
-            <span className="hidden lg:inline">함께 몰입하고 성장할 여러분을 기다려요</span>
-          </h2>
-
-          <Link
-            to={ROUTES.REGISTER}
-            className={`${glassButtonClass({ variant: "primary", onDark: true })} gap-4 px-4 py-2 lg:hidden`}
-          >
-            <span
-              className={`${glassButtonLabelClass} font-bold text-lg text-white leading-normal`}
-            >
-              가입하기
-            </span>
-          </Link>
-          <span className="hidden px-3.75 py-2.5 lg:block">
-            <Link
-              to={ROUTES.REGISTER}
-              className="flex flex-col items-start justify-center gap-1 text-gray-100"
-            >
-              <span className="flex items-center gap-2 font-medium text-base leading-normal">
-                가입하기
-                <IconArrowRight className="-rotate-90" />
-              </span>
-              <span aria-hidden="true" className="block h-px w-full bg-current" />
-            </Link>
-          </span>
-        </div>
+      <div
+        className={`flex flex-col items-start gap-8 py-20 lg:flex-row lg:items-end lg:justify-between lg:py-28 ${sectionColumnClass}`}
+      >
+        <h2 className="font-bold text-3xl text-white leading-tight tracking-dense md:text-heading1 lg:text-hero">
+          함께 몰입하고 성장할
+          <br />
+          여러분을 기다려요
+        </h2>
+        <Link
+          to={ROUTES.REGISTER}
+          className="inline-flex h-14 w-full shrink-0 items-center justify-center rounded-full bg-white px-8 font-bold text-primary-700 text-subheading transition-colors hover:bg-white/90 md:w-auto"
+        >
+          가입하기
+        </Link>
       </div>
     </section>
   );

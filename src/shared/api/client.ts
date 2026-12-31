@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { ApiError } from "./error";
 
 const API_BASE = "/api";
 
@@ -7,12 +8,23 @@ async function request<T>(
   init: RequestInit | undefined,
   fallbackErrorMessage: string
 ): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, init);
+  // 네트워크 단절이나 JSON이 아닌 응답은 브라우저의 영문 에러 대신 화면용 문구로 바꾼다.
+  const res = await fetch(`${API_BASE}${path}`, init).catch((cause: unknown) => {
+    throw new ApiError(fallbackErrorMessage, "network", { cause });
+  });
   if (!res.ok) {
+    const { status } = res;
+    // 5xx에는 설정 오류처럼 운영자만 알면 되는 문구가 담길 수 있어 화면에 내보내지 않는다.
+    if (status >= 500) throw new ApiError(fallbackErrorMessage, "server", { status });
     const body = await res.json().catch(() => null);
-    throw new Error(body?.error ?? fallbackErrorMessage);
+    if (typeof body?.error !== "string") {
+      throw new ApiError(fallbackErrorMessage, "server", { status });
+    }
+    throw new ApiError(body.error, "rejected", { status });
   }
-  return res.json();
+  return res.json().catch((cause: unknown) => {
+    throw new ApiError(fallbackErrorMessage, "server", { cause });
+  });
 }
 
 export function apiGet<T>(path: string, fallbackErrorMessage: string): Promise<T> {
@@ -30,7 +42,7 @@ export async function apiGetValidated<T>(
 ): Promise<T> {
   const raw = await apiGet<unknown>(path, fallbackErrorMessage);
   const result = schema.safeParse(raw);
-  if (!result.success) throw new Error(fallbackErrorMessage);
+  if (!result.success) throw new ApiError(fallbackErrorMessage, "server");
   return result.data;
 }
 

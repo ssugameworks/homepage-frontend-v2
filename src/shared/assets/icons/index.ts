@@ -1,11 +1,8 @@
-export { default as IconChatFill } from "./chat-fill.svg?react";
 export { default as IconDiscord } from "./discord.svg?react";
 export { default as IconGithub } from "./github.svg?react";
 export { default as IconInstagram } from "./instagram.svg?react";
 export { default as IconLogoMark } from "./logo-mark.svg?react";
 export { default as IconMail } from "./mail.svg?react";
-export { default as IconMenuBar } from "./menu-bar.svg?react";
-export { default as IconMenuClose } from "./menu-close.svg?react";
 export { default as IconYoutube } from "./youtube.svg?react";
 export { default as IconArrowBack } from "./register/arrow-back.svg?react";
 export { default as IconCheckCircle } from "./register/check-circle.svg?react";
@@ -15,4 +12,3 @@ export { default as IconRadioChecked } from "./register/radio-checked.svg?react"
 export { default as IconRadioDot } from "./register/radio-dot.svg?react";
 export { default as IconWarning } from "./register/warning.svg?react";
 export { default as IconArrowRight } from "./home/arrow-right.svg?react";
-export { default as IconPlus } from "./home/plus.svg?react";

@@ -1,10 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ROUTES } from "@/shared/config";
 import { Checkbox } from "./Checkbox";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./primitives/dialog";
-
-export type PrivacyPolicyItem = readonly [label: string, value: string];
+import { PrivacyPolicyDialog, type PrivacyPolicyItem } from "./PrivacyPolicyDialog";
 
 type PrivacyConsentFieldProps = {
   /** 다이얼로그 제목. 기본값은 일반적인 "개인정보 수집 및 이용 동의". */
@@ -19,9 +15,8 @@ type PrivacyConsentFieldProps = {
 };
 
 /**
- * "동의합니다" 체크박스만 눈에 띄게 두고, 실제 고지 항목(수집 목적/항목/보유기간/국외이전 등)은
- * "전체 내용 보기"를 눌렀을 때만 다이얼로그로 보여준다. 체크 전에 반드시 필요한 정보는
- * 다이얼로그를 통해 확인할 수 있어야 하므로, 체크박스 자체를 가리지는 않는다.
+ * 실제 고지 항목(수집 목적/항목/보유기간/국외이전 등)을 본 뒤에만 동의할 수 있는 체크박스.
+ * 체크하려고 누르면 바로 체크되지 않고 내용이 열리며, 그 안에서 동의해야 체크된다. 해제는 바로 된다.
  */
 export function PrivacyConsentField({
   title = "개인정보 수집 및 이용 동의",
@@ -32,48 +27,44 @@ export function PrivacyConsentField({
   onCheckedChange,
 }: PrivacyConsentFieldProps) {
   const [detailOpen, setDetailOpen] = useState(false);
+  // 동의하자마자 checked가 바뀌므로, 닫히는 동안 버튼 글자가 바뀌지 않게 열 때의 상태를 쓴다.
+  const [agreedOnOpen, setAgreedOnOpen] = useState(false);
+
+  const openDetail = () => {
+    setAgreedOnOpen(checked);
+    setDetailOpen(true);
+  };
 
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-gray-200 border-solid pr-4 transition-colors duration-150 has-checked:border-primary-600 has-checked:bg-primary-600/5">
       <Checkbox
         name={name}
         checked={checked}
-        onChange={(e) => onCheckedChange(e.target.checked)}
+        onChange={() => (checked ? onCheckedChange(false) : openDetail())}
         label={checkboxLabel}
+        className="flex-1 self-stretch py-3 pl-4"
       />
 
       <button
         type="button"
-        onClick={() => setDetailOpen(true)}
-        className="shrink-0 whitespace-nowrap typo-body2 text-(--color-button-outline) underline"
+        onClick={openDetail}
+        aria-label={`${title} 내용 보기`}
+        className="h-11 shrink-0 cursor-pointer whitespace-nowrap text-body2 text-gray-700 underline underline-offset-4 hover:text-primary-950"
       >
-        전체 내용 보기
+        내용 보기
       </button>
 
-      <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
-        <DialogContent className="max-w-105">
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-          </DialogHeader>
-
-          <div className="flex max-h-96 flex-col gap-2 overflow-y-auto">
-            {policyItems.map(([label, value]) => (
-              <p key={label} className="typo-body2 text-gray-700">
-                <span className="typo-medium text-primary-950">{label}: </span>
-                {value}
-              </p>
-            ))}
-          </div>
-
-          <Link
-            to={ROUTES.PRIVACY}
-            onClick={() => setDetailOpen(false)}
-            className="w-fit typo-body2 text-(--color-button-outline) underline"
-          >
-            개인정보처리방침 전체 문서 보기
-          </Link>
-        </DialogContent>
-      </Dialog>
+      <PrivacyPolicyDialog
+        title={title}
+        policyItems={policyItems}
+        agreed={agreedOnOpen}
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        onConfirm={() => {
+          if (!checked) onCheckedChange(true);
+          setDetailOpen(false);
+        }}
+      />
     </div>
   );
 }

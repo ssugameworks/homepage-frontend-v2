@@ -4,7 +4,7 @@ import { z } from "zod";
 export const phoneSchema = z
   .string()
   .transform((phone) => phone.replace(/\D/g, ""))
-  .pipe(z.string().regex(/^010\d{8}$/, "올바른 휴대폰 번호를 입력해주세요"));
+  .pipe(z.string().regex(/^010\d{8}$/, "010으로 시작하는 휴대폰 번호 11자리를 입력해 주세요"));
 
 export const urlSchema = z
   .string()
@@ -18,10 +18,13 @@ export const urlSchema = z
         return false;
       }
     },
-    { message: "올바른 URL을 입력해주세요" }
+    { message: "https://로 시작하는 주소를 입력해 주세요" }
   );
 
-export const emailSchema = z.string().trim().pipe(z.email("올바른 이메일을 입력해주세요"));
+export const emailSchema = z
+  .string()
+  .trim()
+  .pipe(z.email("이메일 주소를 name@example.com처럼 입력해 주세요"));
 
 export function isValidPhone(phone: string) {
   return phoneSchema.safeParse(phone).success;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { sectionColumnClass } from "./section";
 
 const WORDS = ["기획", "디자인", "개발"] as const;
 
@@ -6,16 +7,7 @@ const WORDS = ["기획", "디자인", "개발"] as const;
 const HOLD_MS = 900;
 const TRANSITION_MS = 350;
 
-/**
- * Figma spec (web 1440×700 · mobile 390×500)
- * - 섹션: bg semantic/background/white(#FAFAFA), content 세로 중앙 정렬
- * - content: flex-col gap/large (24 · mobile 16), items-center
- * - main(title): hero2 700 (60/130 · mobile 28), tracking -3%, gray-950
- *   - Component 9: 기획 · 디자인 · 개발, gap 8, overflow-clip
- *   - 하이라이트는 linear/intro (primary/900 80% → primary/800 80% → primary/900 80%)
- *     — 그라디언트는 단어 하나 폭을 기준으로 걸리므로 단어마다 개별 적용
- * - sub: subheading-500 (18 · mobile 16), gray-500, center
- */
+/** 게임웍스에서 하는 일 한 문장. 히어로 다음으로 크게 보인다. */
 export function IntroSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const wordsRef = useRef<HTMLSpanElement | null>(null);
@@ -50,14 +42,14 @@ export function IntroSection() {
   return (
     <section
       id="intro"
-      className="flex min-h-125 items-center bg-surface-white lg:min-h-175"
+      className="bg-surface-white pt-24 pb-20 lg:pt-40 lg:pb-32"
       aria-label="게임웍스 활동 소개"
     >
-      <div className="mx-auto flex w-full max-w-360 flex-col items-center gap-4 px-6 text-center lg:gap-6">
-        <h2 className="flex flex-col items-center typo-heading2 text-gray-950 md:text-5xl lg:text-6xl">
-          {/* Component 9 — 하이라이트가 한 흐름처럼 단어 사이를 미끄러져 이동 */}
-          <span className="home-intro-words gap-2 overflow-clip">
-            <span ref={wordsRef} className="inline-flex gap-2">
+      <div className={sectionColumnClass}>
+        <h2 className="flex flex-col items-start font-bold text-[clamp(1.75rem,8.4vw,3.75rem)] text-primary-950 leading-tight tracking-dense">
+          {/* 하이라이트가 한 흐름처럼 단어 사이를 미끄러져 이동 */}
+          <span className="home-intro-words gap-2 overflow-clip lg:gap-3">
+            <span ref={wordsRef} className="inline-flex gap-2 lg:gap-3">
               {WORDS.map((word) => (
                 <span key={word}>{word}</span>
               ))}
@@ -72,7 +64,7 @@ export function IntroSection() {
                 } as React.CSSProperties
               }
             >
-              <span className="inline-flex gap-2">
+              <span className="inline-flex gap-2 lg:gap-3">
                 {WORDS.map((word) => (
                   <span key={word} className="home-intro-word">
                     {word}
@@ -81,18 +73,11 @@ export function IntroSection() {
               </span>
             </span>
           </span>
-          <span>함께 배우고 직접 만들어봐요</span>
+          <span>함께 배우고 직접 만들어요</span>
         </h2>
 
-        <p className="font-medium text-base text-gray-500 leading-normal lg:text-lg">
-          <span className="lg:hidden">
-            스터디와 멘토링으로 배우고,
-            <br />
-            아이디어톤과 해커톤으로 실전 경험을 쌓아요
-          </span>
-          <span className="hidden lg:inline">
-            스터디와 멘토링으로 배우고, 아이디어톤과 해커톤으로 실전 경험을 쌓아요
-          </span>
+        <p className="mt-5 text-pretty break-keep text-body1 text-gray-700 leading-relaxed md:text-subheading lg:mt-7 lg:text-heading3 lg:leading-relaxed">
+          스터디와 멘토링으로 배우고, 아이디어톤과 해커톤으로 실전 경험을 쌓아요
         </p>
       </div>
     </section>

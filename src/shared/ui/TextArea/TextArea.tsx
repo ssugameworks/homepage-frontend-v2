@@ -7,11 +7,14 @@ import {
 } from "react";
 import { tv } from "tailwind-variants";
 import { FieldHint } from "../FieldHint";
+import { fieldLabelClass } from "../questionTitle";
 
 export type TextAreaState = "default" | "error";
 
 export type TextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   label?: ReactNode;
+  /** 질문이 하나뿐인 스텝이면 "question"으로 라벨을 그 화면의 제목으로 키운다. */
+  labelStyle?: "field" | "question";
   state?: TextAreaState;
   /** 도움말 또는 에러 메시지. textarea의 `aria-describedby`에 자동 연결된다. */
   hint?: string;
@@ -30,20 +33,19 @@ function initialLength(value: TextAreaProps["value"], defaultValue: TextAreaProp
 const textArea = tv({
   slots: {
     base: "flex w-full flex-col items-start",
-    label: "mb-4 typo-subheading typo-medium text-primary-950",
     textarea: [
-      "h-75 w-full resize-none rounded-2xl border-2 border-solid bg-transparent px-4.25 py-2.75 md:h-90",
+      "h-60 w-full resize-none rounded-2xl border-2 border-solid bg-transparent px-4 py-3.5 lg:h-72",
       "typo-subheading typo-medium text-primary-950 outline-none transition-colors duration-150",
       "placeholder:font-medium placeholder:text-gray-400",
     ],
-    counter: "mt-1 self-end px-2.5 py-1 typo-body2 typo-light",
+    counter: "",
   },
   variants: {
     state: {
       default: {
         textarea:
           "border-gray-200 hover:border-[color:var(--color-button-outline)]/50 focus:border-[color:var(--color-button-outline)]",
-        counter: "text-primary-600",
+        counter: "text-gray-700",
       },
       error: {
         textarea: "border-accent-red hover:border-accent-red/70",
@@ -64,6 +66,7 @@ const textArea = tv({
  */
 export function TextArea({
   label,
+  labelStyle = "field",
   state = "default",
   hint,
   maxLengthDisplay,
@@ -86,7 +89,7 @@ export function TextArea({
     initialLength(value, defaultValue)
   );
   const length = isControlled ? initialLength(value, undefined) : uncontrolledLength;
-  const { base, label: labelClass, textarea: textareaClass, counter } = textArea({ state });
+  const { base, textarea: textareaClass, counter } = textArea({ state });
 
   const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     if (!isControlled) {
@@ -98,7 +101,7 @@ export function TextArea({
   return (
     <div className={base({ className })}>
       {label ? (
-        <label htmlFor={fieldId} className={labelClass()}>
+        <label htmlFor={fieldId} className={fieldLabelClass[labelStyle]}>
           {label}
         </label>
       ) : null}
@@ -112,14 +115,19 @@ export function TextArea({
         className={textareaClass()}
         {...rest}
       />
-      <FieldHint id={hintId} state={state}>
-        {hint}
-      </FieldHint>
-      {typeof counterMax === "number" ? (
-        <p id={counterId} className={counter()}>
-          {length}/{counterMax}
-        </p>
-      ) : null}
+      <div className="flex w-full items-start justify-between gap-4">
+        <div className="min-w-0">
+          <FieldHint id={hintId} state={state}>
+            {hint}
+          </FieldHint>
+        </div>
+        {typeof counterMax === "number" ? (
+          // FieldHint와 글자 크기, 위 여백이 같아야 한 줄에 놓인다.
+          <p id={counterId} className={`shrink-0 pt-2 text-body2 tabular-nums ${counter()}`}>
+            {length}/{counterMax}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }
