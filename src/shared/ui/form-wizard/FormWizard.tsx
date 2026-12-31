@@ -2,7 +2,8 @@ import { type AnyFormApi, useStore } from "@tanstack/react-form";
 import { debounce } from "es-toolkit";
 import { AnimatePresence, motion } from "framer-motion";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Button } from "@/shared/ui";
+import { describeError } from "@/shared/api";
+import { Button, FormNotice, type FormNoticeProps } from "@/shared/ui";
 import { FormCard } from "./FormCard";
 import {
   mergeSavedValues,
@@ -40,6 +41,8 @@ type FormWizardProps<TFormApi extends AnyFormApi> = {
   completeSlot: ReactNode;
   submitLabel?: string;
   completeLabel?: string;
+  /** 제출에 실패했을 때 보여 줄 제목. 서버가 이유를 알려 주면 그 문구를 대신 쓴다. */
+  submitErrorTitle: string;
   /** sessionStorage에 진행 상황(스텝+입력값)을 저장할 때 쓰는 키. 폼마다 고유해야 함. */
   storageKey: string;
   /** Called once, right before moving into the complete step. Throw to stay on the last step and show the error. */
@@ -57,6 +60,7 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   completeSlot,
   submitLabel = "제출하기",
   completeLabel = "다음",
+  submitErrorTitle,
   storageKey,
   onComplete,
   onFinish,
@@ -69,7 +73,10 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   });
   const [direction, setDirection] = useState<1 | -1>(1);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<FormNoticeProps | null>(null);
+  // 답하지 않은 채 "다음"을 누른 스텝. 답을 채우거나 스텝을 옮기면 안내도 사라진다.
+  const [attemptedStepId, setAttemptedStepId] = useState<string | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const [retryCount, setRetryCount] = useState(0);
   const values = useStore(form.store, (state) => state.values);
 
@@ -111,6 +118,8 @@ export function FormWizard<TFormApi extends AnyFormApi>({
 
   const goPrev = () => {
     if (stepIndex === "complete") return;
+    setSubmitError(null);
+    setAttemptedStepId(null);
     if (isFirstStep) {
       persistProgress.cancel();
       sessionStorage.removeItem(storageKey);
@@ -121,13 +130,31 @@ export function FormWizard<TFormApi extends AnyFormApi>({
     setStepIndex(stepIndex - 1);
   };
 
+  /** 막힌 이유를 보여 주고, 고쳐야 할 첫 칸으로 옮겨 준다. */
+  const showIncomplete = async (stepId: string) => {
+    setAttemptedStepId(stepId);
+    await form.validateAllFields("submit");
+    requestAnimationFrame(() => {
+      const invalid = cardRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      const target = invalid?.matches("input, textarea")
+        ? invalid
+        : invalid?.querySelector("input");
+      target?.focus();
+    });
+  };
+
   const goNext = async () => {
     if (stepIndex === "complete") {
       onFinish();
       return;
     }
-    if (!currentStep?.canProceed(values)) return;
+    if (submitting || !currentStep) return;
+    if (!currentStep.canProceed(values)) {
+      await showIncomplete(currentStep.id);
+      return;
+    }
 
+    setAttemptedStepId(null);
     setDirection(1);
 
     if (isLastStep) {
@@ -139,7 +166,11 @@ export function FormWizard<TFormApi extends AnyFormApi>({
         sessionStorage.removeItem(storageKey);
         setStepIndex("complete");
       } catch (err) {
-        setSubmitError(err instanceof Error ? err.message : "제출에 실패했어요");
+        const { title: reason, description } = describeError(err, submitErrorTitle);
+        setSubmitError({
+          title: reason,
+          description: description && `${description} 입력한 내용은 그대로 있어요.`,
+        });
         setRetryCount((n) => n + 1);
       } finally {
         setSubmitting(false);
@@ -150,9 +181,20 @@ export function FormWizard<TFormApi extends AnyFormApi>({
     setStepIndex(stepIndex + 1);
   };
 
-  const nextEnabled =
-    stepIndex === "complete" || (Boolean(currentStep?.canProceed(values)) && !submitting);
-  const nextLabel = isLastStep ? (submitting ? "제출 중…" : submitLabel) : "다음";
+  const incomplete =
+    currentStep?.incompleteMessage &&
+    attemptedStepId === currentStep.id &&
+    !currentStep.canProceed(values)
+      ? { title: currentStep.incompleteMessage }
+      : null;
+  const notice = incomplete ?? submitError;
+  const nextLabel = isLastStep
+    ? submitting
+      ? "제출 중…"
+      : submitError
+        ? "다시 제출하기"
+        : submitLabel
+    : "다음";
 
   const footer =
     stepIndex === "complete" ? (
@@ -160,13 +202,7 @@ export function FormWizard<TFormApi extends AnyFormApi>({
         {completeLabel}
       </Button>
     ) : isFirstStep ? (
-      <Button
-        size="xl"
-        fullWidth
-        className={ctaButtonClass}
-        disabled={!nextEnabled}
-        onClick={goNext}
-      >
+      <Button size="xl" fullWidth className={ctaButtonClass} disabled={submitting} onClick={goNext}>
         {nextLabel}
       </Button>
     ) : (
@@ -175,6 +211,7 @@ export function FormWizard<TFormApi extends AnyFormApi>({
           size="lg"
           variant="outline"
           className={`${pairButtonClass} font-bold`}
+          disabled={submitting}
           onClick={goPrev}
         >
           이전
@@ -182,7 +219,7 @@ export function FormWizard<TFormApi extends AnyFormApi>({
         <Button
           size="lg"
           className={`${pairButtonClass} font-bold`}
-          disabled={!nextEnabled}
+          disabled={submitting}
           onClick={goNext}
         >
           {nextLabel}
@@ -192,11 +229,16 @@ export function FormWizard<TFormApi extends AnyFormApi>({
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-6 py-22 short:py-8">
-      <div className="flex w-full max-w-130 flex-col items-center gap-4">
+      <div ref={cardRef} className="flex w-full max-w-130 flex-col items-center gap-4">
         {title}
 
         <FormCard
-          footer={footer}
+          footer={
+            <>
+              {notice ? <FormNotice {...notice} /> : null}
+              {footer}
+            </>
+          }
           className={stepIndex === "complete" ? "h-112 min-h-0" : undefined}
         >
           {showProgress ? (
@@ -216,12 +258,6 @@ export function FormWizard<TFormApi extends AnyFormApi>({
               {stepIndex === "complete" ? completeSlot : currentStep?.render(form, { retryCount })}
             </motion.div>
           </AnimatePresence>
-
-          {submitError ? (
-            <p className="mt-4 typo-body2 text-accent-red" role="alert">
-              {submitError}
-            </p>
-          ) : null}
         </FormCard>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Button } from "../Button";
 
 declare global {
   interface Window {
@@ -81,7 +82,10 @@ export function Turnstile({ siteKey, onVerify, resetKey }: TurnstileProps) {
         const clearToken = () => onVerifyRef.current("");
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
-          callback: (token) => onVerifyRef.current(token),
+          callback: (token) => {
+            setFailed(false);
+            onVerifyRef.current(token);
+          },
           "expired-callback": () => {
             console.warn("[Turnstile] Token expired");
             clearToken();
@@ -89,6 +93,7 @@ export function Turnstile({ siteKey, onVerify, resetKey }: TurnstileProps) {
           "error-callback": (error) => {
             console.error("[Turnstile] Widget error code:", error);
             clearToken();
+            setFailed(true);
           },
         });
       })
@@ -100,6 +105,7 @@ export function Turnstile({ siteKey, onVerify, resetKey }: TurnstileProps) {
     return () => {
       cancelled = true;
       if (widgetIdRef.current) window.turnstile?.remove(widgetIdRef.current);
+      widgetIdRef.current = undefined;
     };
   }, [siteKey, reloadKey]);
 
@@ -117,17 +123,23 @@ export function Turnstile({ siteKey, onVerify, resetKey }: TurnstileProps) {
     onVerifyRef.current("");
   }, [resetKey]);
 
-  if (failed) {
-    return (
-      <button
-        type="button"
-        className="typo-body2 typo-medium text-(--color-button-outline) underline"
-        onClick={() => setReloadKey((key) => key + 1)}
-      >
-        인증에 실패했어요. 다시 시도해 주세요
-      </button>
-    );
-  }
-
-  return <div ref={containerRef} />;
+  return (
+    <>
+      {/* 다시 불러올 때 위젯을 그릴 자리가 남아 있도록, 실패해도 숨기기만 한다. */}
+      <div ref={containerRef} hidden={failed} />
+      {failed ? (
+        <div role="alert" className="flex flex-col items-center gap-4 text-center">
+          <div className="flex flex-col gap-1">
+            <p className="typo-body1 typo-bold text-primary-950">확인 창을 불러오지 못했어요</p>
+            <p className="text-pretty typo-body2 text-gray-700">
+              인터넷 연결을 확인하거나 광고 차단 기능을 끄고 다시 시도해 주세요.
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => setReloadKey((key) => key + 1)}>
+            다시 불러오기
+          </Button>
+        </div>
+      ) : null}
+    </>
+  );
 }

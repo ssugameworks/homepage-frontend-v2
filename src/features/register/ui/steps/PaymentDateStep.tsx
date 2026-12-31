@@ -1,6 +1,6 @@
 import { Check, Copy } from "lucide-react";
 import { useRef, useState } from "react";
-import { todayKstDateString } from "@/shared/lib";
+import { fieldError, fieldValidators, todayKstDateString } from "@/shared/lib";
 import { Button, TextField } from "@/shared/ui";
 import {
   PAYMENT_ACCOUNT_COPY_TEXT,
@@ -12,7 +12,7 @@ import type { RegisterForm } from "../../model/types";
 import type { RegisterFormApi } from "../../model/useRegisterForm";
 import { formatPaymentDate, isValidPaymentDate, paymentDateSchema } from "../../model/validation";
 
-function CopyAccountButton() {
+function CopyAccountButton({ onFail }: { onFail: (failed: boolean) => void }) {
   const [copied, setCopied] = useState(false);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -20,11 +20,13 @@ function CopyAccountButton() {
     try {
       await navigator.clipboard.writeText(PAYMENT_ACCOUNT_COPY_TEXT);
       setCopied(true);
+      onFail(false);
       // 복사 상태 해제 전 다시 복사하면, 먼저 걸린 타이머가 이번 복사 상태를 조기에 꺼버리지 않도록 갱신한다.
       if (copiedTimerRef.current !== null) clearTimeout(copiedTimerRef.current);
       copiedTimerRef.current = setTimeout(() => setCopied(false), 1500);
     } catch {
-      // 클립보드 접근이 막힌 환경(권한 거부 등) — 조용히 무시, 사용자가 직접 선택해 복사할 수 있다.
+      // 인앱 브라우저처럼 클립보드가 막힌 환경에서는 직접 복사하도록 알린다.
+      onFail(true);
     }
   };
 
@@ -43,6 +45,8 @@ function CopyAccountButton() {
 }
 
 export function PaymentDateStep({ form }: { form: RegisterFormApi }) {
+  const [copyFailed, setCopyFailed] = useState(false);
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
@@ -60,14 +64,18 @@ export function PaymentDateStep({ form }: { form: RegisterFormApi }) {
             <br />
             {PAYMENT_ACCOUNT_HOLDER_TEXT}
           </p>
-          <CopyAccountButton />
+          <CopyAccountButton onFail={setCopyFailed} />
         </div>
+        {copyFailed ? (
+          <p role="alert" className="typo-body2 text-accent-red">
+            복사하지 못했어요. 계좌번호를 길게 눌러 복사해 주세요
+          </p>
+        ) : null}
       </div>
 
-      <form.Field name="paymentDate" validators={{ onBlur: paymentDateSchema }}>
+      <form.Field name="paymentDate" validators={fieldValidators(paymentDateSchema)}>
         {(field) => {
-          const message = field.state.meta.errors[0]?.message;
-          const hasError = field.state.value !== "" && Boolean(message);
+          const message = fieldError(field, paymentDateSchema);
           return (
             <TextField
               label="납부 날짜"
@@ -78,8 +86,8 @@ export function PaymentDateStep({ form }: { form: RegisterFormApi }) {
               value={field.state.value}
               onChange={(e) => field.handleChange(formatPaymentDate(e.target.value))}
               onBlur={field.handleBlur}
-              hint={hasError ? message : undefined}
-              state={hasError ? "error" : "default"}
+              hint={message}
+              state={message ? "error" : "default"}
               addon={
                 <Button
                   type="button"

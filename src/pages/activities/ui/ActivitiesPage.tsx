@@ -8,9 +8,10 @@ import {
   sortUpcoming,
   useActivities,
 } from "@/entities/activity";
+import { describeError } from "@/shared/api";
 import Logo3D from "@/shared/assets/icons/logo-mark-3d.png";
 import { todayKstDateString } from "@/shared/lib";
-import { Button, StatusMessage } from "@/shared/ui";
+import { StatusMessage } from "@/shared/ui";
 import { ActivityListSkeleton } from "./ActivityListSkeleton";
 import { DevPreviewFab, type DevPreviewMode } from "./DevPreviewFab";
 import { DUMMY_ACTIVITIES } from "./devDummyActivities";
@@ -55,12 +56,13 @@ export default function ActivitiesPage() {
     if (failed) {
       return (
         <StatusMessage
-          title={error instanceof Error ? error.message : "활동 목록을 불러오지 못했어요"}
-          actions={
-            <Button disabled={isFetching} onClick={() => refetch()}>
-              {isFetching ? "불러오는 중…" : "다시 시도"}
-            </Button>
-          }
+          {...describeError(error, "활동 목록을 불러오지 못했어요")}
+          layout="section"
+          action={{
+            label: isFetching ? "불러오는 중…" : "다시 불러오기",
+            disabled: isFetching,
+            onClick: refetch,
+          }}
         />
       );
     }

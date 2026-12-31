@@ -15,10 +15,11 @@ import {
   NotionFormRenderer,
   type NotionFormSchema,
 } from "@/features/apply-form";
+import { ApiError, describeError } from "@/shared/api";
 import { IconArrowBack } from "@/shared/assets";
 import { ROUTES } from "@/shared/config";
 import { todayKstDateString } from "@/shared/lib";
-import { Button, StatusMessage } from "@/shared/ui";
+import { Button, FormNotice, type FormNoticeProps, StatusMessage } from "@/shared/ui";
 
 dayjs.extend(customParseFormat);
 
@@ -26,16 +27,16 @@ const mobileCtaClass =
   "max-md:h-13 max-md:min-h-0 max-md:rounded-2xl max-md:px-6 max-md:py-3 max-md:typo-subheading max-md:typo-bold";
 
 /** 브라우저 로컬 타임존과 무관하게 KST 기준으로 신청기간을 판정한다. */
-function isApplyPeriodOpen(applyPeriod: string, now = dayjs(todayKstDateString())) {
+function getPeriodStatus(applyPeriod: string, now = dayjs(todayKstDateString())) {
   const [startRaw, endRaw] = applyPeriod.split("~").map((part) => part?.trim());
 
   const start = startRaw ? dayjs(startRaw, "YYYY.MM.DD") : null;
-  if (start?.isValid() && now.isBefore(start.startOf("day"))) return false;
+  if (start?.isValid() && now.isBefore(start.startOf("day"))) return "before";
 
   const end = endRaw ? dayjs(endRaw, "YYYY.MM.DD") : null;
-  if (end?.isValid() && now.isAfter(end.endOf("day"))) return false;
+  if (end?.isValid() && now.isAfter(end.endOf("day"))) return "closed";
 
-  return true;
+  return "open";
 }
 
 /** 라우터 state는 조작될 수 있으므로, 카드 렌더링에 필요한 필드가 모두 있을 때만 사용한다. */
@@ -60,10 +61,7 @@ function readPreloadedActivity(state: unknown): ActivityListItem | undefined {
 
 function BackToActivitiesLink() {
   return (
-    <Link
-      to={ROUTES.ACTIVITIES}
-      className="inline-flex items-center gap-2 rounded-2xl border-2 border-solid border-primary-600 px-4 py-2"
-    >
+    <Link to={ROUTES.ACTIVITIES} className="inline-flex h-11 items-center gap-1.5 px-3">
       <span className="relative flex size-4.5 shrink-0 rotate-90 items-center justify-center overflow-clip">
         <IconArrowBack aria-hidden className="absolute inset-0 block size-full max-w-none" />
       </span>
@@ -76,15 +74,20 @@ function ActivityIntro({
   title,
   activity,
   fieldsReady,
+  failure,
+  onRetry,
   onStart,
 }: {
   title: string;
   activity: NotionActivityInfo;
   /** 다음 단계(실제 신청 폼)에 필요한 필드 스키마 로딩이 끝났으면 true. */
   fieldsReady: boolean;
+  /** 신청 폼을 불러오지 못했을 때의 안내. */
+  failure: FormNoticeProps | null;
+  onRetry: () => void;
   onStart: () => void;
 }) {
-  const applyOpen = isApplyPeriodOpen(activity.applyPeriod);
+  const status = getPeriodStatus(activity.applyPeriod);
 
   return (
     <div className="flex flex-1 flex-col items-center px-5 py-16 md:px-6 md:py-22">
@@ -96,19 +99,40 @@ function ActivityIntro({
         <ActivityInfoCard
           activity={activity}
           actions={
-            <Button
-              type="button"
-              size="xl"
-              fullWidth
-              className={mobileCtaClass}
-              disabled={!applyOpen || !fieldsReady}
-              onClick={() => {
-                if (!isApplyPeriodOpen(activity.applyPeriod)) return;
-                onStart();
-              }}
-            >
-              {applyOpen ? (fieldsReady ? "다음" : "불러오는 중…") : "신청 마감"}
-            </Button>
+            failure && status === "open" ? (
+              <>
+                <FormNotice {...failure} />
+                <Button
+                  type="button"
+                  size="xl"
+                  fullWidth
+                  className={mobileCtaClass}
+                  onClick={onRetry}
+                >
+                  다시 불러오기
+                </Button>
+              </>
+            ) : (
+              <Button
+                type="button"
+                size="xl"
+                fullWidth
+                className={mobileCtaClass}
+                disabled={status !== "open" || !fieldsReady}
+                onClick={() => {
+                  if (getPeriodStatus(activity.applyPeriod) !== "open") return;
+                  onStart();
+                }}
+              >
+                {status === "before"
+                  ? "아직 신청 전이에요"
+                  : status === "closed"
+                    ? "신청이 끝났어요"
+                    : fieldsReady
+                      ? "신청하기"
+                      : "불러오는 중…"}
+              </Button>
+            )
           }
         />
 
@@ -190,7 +214,7 @@ export default function ApplyPage() {
   const preloadedActivity = readPreloadedActivity(location.state);
 
   const [schema, setSchema] = useState<NotionFormSchema | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [started, setStarted] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
 
@@ -208,7 +232,7 @@ export default function ApplyPage() {
         if (!cancelled) setSchema(result);
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : "폼을 불러오지 못했어요");
+        if (!cancelled) setError(err);
       });
 
     return () => {
@@ -216,24 +240,38 @@ export default function ApplyPage() {
     };
   }, [slug, retryKey]);
 
-  if (error) {
+  const title = schema?.title ?? preloadedActivity?.title;
+  const activityInfo =
+    schema?.activity ?? (preloadedActivity && toActivitySummary(preloadedActivity));
+
+  const retry = () => setRetryKey((n) => n + 1);
+
+  if (error instanceof ApiError && error.status === 404) {
     return (
       <StatusMessage
+        layout="card"
         headingLevel="h1"
-        title={error}
-        actions={
-          <>
-            <Button onClick={() => setRetryKey((n) => n + 1)}>다시 시도</Button>
-            <BackToActivitiesLink />
-          </>
-        }
+        title="이 활동을 찾을 수 없어요"
+        description="활동이 내려갔거나 주소가 바뀌었을 수 있어요."
+        action={{ label: "다른 활동 보기", to: ROUTES.ACTIVITIES }}
       />
     );
   }
 
-  const title = schema?.title ?? preloadedActivity?.title;
-  const activityInfo =
-    schema?.activity ?? (preloadedActivity && toActivitySummary(preloadedActivity));
+  const failure = error ? describeError(error, "신청 폼을 불러오지 못했어요") : null;
+
+  // 활동 정보를 이미 알고 있으면 화면을 바꾸지 않고, 아래 소개 카드 안에서 알린다.
+  if (failure && !(title && activityInfo)) {
+    return (
+      <StatusMessage
+        layout="card"
+        headingLevel="h1"
+        {...failure}
+        action={{ label: "다시 불러오기", onClick: retry }}
+        secondaryAction={{ label: "활동 목록으로", to: ROUTES.ACTIVITIES }}
+      />
+    );
+  }
 
   if (started) {
     // 폼 필드는 preloadedActivity에 없으므로, 진짜 신청 폼으로 넘어갈 때는 schema가 필요하다.
@@ -253,6 +291,8 @@ export default function ApplyPage() {
       title={title}
       activity={activityInfo}
       fieldsReady={schema !== null}
+      failure={failure}
+      onRetry={retry}
       onStart={() => setStarted(true)}
     />
   );

@@ -5,6 +5,8 @@ export { Checkbox } from "./Checkbox";
 export { ErrorBoundary } from "./ErrorBoundary";
 export type { FieldHintProps, FieldHintState } from "./FieldHint";
 export { FieldHint } from "./FieldHint";
+export type { FormNoticeProps } from "./FormNotice";
+export { FormNotice } from "./FormNotice";
 export type { GlassLayerProps } from "./GlassLayer";
 export { GlassLayer, LIVE_BACKDROP_PROPS } from "./GlassLayer";
 export type { PrivacyPolicyItem } from "./PrivacyConsentField";

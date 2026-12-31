@@ -21,5 +21,6 @@ export function createCaptchaStep<TFormApi extends AnyFormApi>(
       </div>
     ),
     canProceed: (values) => Boolean((values as { turnstileToken?: string }).turnstileToken),
+    incompleteMessage: "위에서 사람인지 확인을 마치면 제출할 수 있어요",
   };
 }

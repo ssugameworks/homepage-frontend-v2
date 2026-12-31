@@ -6,13 +6,9 @@ import { Checkbox, FieldHint, Radio, TextArea, TextField } from "@/shared/ui";
 import type { FieldKind, FieldSpec } from "./types";
 
 type FieldKindDef = {
-  render: (field: AnyFieldApi, spec: FieldSpec) => ReactNode;
+  /** message는 보여 줄 오류. 없으면 질문의 힌트를 보여 준다. */
+  render: (field: AnyFieldApi, spec: FieldSpec, message?: string) => ReactNode;
   schema: (spec: FieldSpec) => z.ZodType;
-  /**
-   * 텍스트 입력형(short_text 등)은 타이핑 중 실시간으로 에러가 뜨면 거슬리므로 blur 시점에 검증한다.
-   * 선택형(단일/다중 선택)은 클릭 한 번으로 값이 바로 확정되므로 change 시점에 검증해도 문제없다.
-   */
-  validateOn: "change" | "blur";
 };
 
 /** 필수 질문의 라벨에 빨간 별표를 덧붙인다. */
@@ -25,9 +21,7 @@ function fieldLabel(spec: FieldSpec): ReactNode {
   );
 }
 
-function shortTextRenderer(field: AnyFieldApi, spec: FieldSpec) {
-  const message = field.state.meta.errors[0] as string | undefined;
-  const hasError = field.state.meta.isDirty && Boolean(message);
+function shortTextRenderer(field: AnyFieldApi, spec: FieldSpec, message?: string) {
   return (
     <TextField
       label={fieldLabel(spec)}
@@ -36,8 +30,8 @@ function shortTextRenderer(field: AnyFieldApi, spec: FieldSpec) {
       value={field.state.value ?? ""}
       onChange={(e) => field.handleChange(e.target.value)}
       onBlur={field.handleBlur}
-      hint={hasError ? message : spec.hint}
-      state={hasError ? "error" : "default"}
+      hint={message ?? spec.hint}
+      state={message ? "error" : "default"}
       autoFocus
     />
   );
@@ -45,13 +39,11 @@ function shortTextRenderer(field: AnyFieldApi, spec: FieldSpec) {
 
 function shortTextSchema(spec: FieldSpec) {
   const base = z.string();
-  return spec.required ? base.trim().min(1, "필수 질문이에요") : base;
+  return spec.required ? base.trim().min(1, "답변을 입력해 주세요") : base;
 }
 
-function longTextRenderer(field: AnyFieldApi, spec: FieldSpec) {
+function longTextRenderer(field: AnyFieldApi, spec: FieldSpec, message?: string) {
   const value: string = field.state.value ?? "";
-  const message = field.state.meta.errors[0] as string | undefined;
-  const hasError = field.state.meta.isDirty && Boolean(message);
   return (
     <TextArea
       label={fieldLabel(spec)}
@@ -60,8 +52,8 @@ function longTextRenderer(field: AnyFieldApi, spec: FieldSpec) {
       value={value}
       onChange={(e) => field.handleChange(e.target.value)}
       onBlur={field.handleBlur}
-      hint={hasError ? message : spec.hint}
-      state={hasError ? "error" : "default"}
+      hint={message ?? spec.hint}
+      state={message ? "error" : "default"}
       maxLength={spec.maxLength}
       autoFocus
     />
@@ -75,7 +67,7 @@ function longTextSchema(spec: FieldSpec) {
     .superRefine((value, context) => {
       if (value.length === 0) {
         if (spec.required) {
-          context.addIssue({ code: "custom", message: "필수 질문이에요" });
+          context.addIssue({ code: "custom", message: "답변을 입력해 주세요" });
         }
         return;
       }
@@ -94,11 +86,9 @@ function longTextSchema(spec: FieldSpec) {
     });
 }
 
-function singleChoiceRenderer(field: AnyFieldApi, spec: FieldSpec) {
+function singleChoiceRenderer(field: AnyFieldApi, spec: FieldSpec, message?: string) {
   const labelId = `${spec.id}-label`;
-  const message = field.state.meta.errors[0] as string | undefined;
-  const hasError = field.state.meta.isDirty && Boolean(message);
-  const hintText = hasError ? message : spec.hint;
+  const hintText = message ?? spec.hint;
   const hintId = hintText ? `${spec.id}-hint` : undefined;
   return (
     <div className="flex flex-col gap-6">
@@ -106,12 +96,13 @@ function singleChoiceRenderer(field: AnyFieldApi, spec: FieldSpec) {
         <p id={labelId} className="typo-heading3 typo-bold text-primary-950">
           {fieldLabel(spec)}
         </p>
-        <FieldHint id={hintId} state={hasError ? "error" : "default"}>
+        <FieldHint id={hintId} state={message ? "error" : "default"}>
           {hintText}
         </FieldHint>
       </div>
       <div
         role="radiogroup"
+        aria-invalid={message ? true : undefined}
         aria-labelledby={labelId}
         aria-describedby={hintId}
         className="flex flex-col gap-6.75"
@@ -139,21 +130,19 @@ function choiceSchema(spec: FieldSpec) {
     .nullable()
     .superRefine((value, context) => {
       if (!value) {
-        if (spec.required) context.addIssue({ code: "custom", message: "옵션을 선택해주세요" });
+        if (spec.required) context.addIssue({ code: "custom", message: "하나를 골라 주세요" });
         return;
       }
       if (options.length > 0 && !options.includes(value)) {
-        context.addIssue({ code: "custom", message: "올바른 옵션을 선택해주세요" });
+        context.addIssue({ code: "custom", message: "목록에 있는 답을 골라 주세요" });
       }
     });
 }
 
-function multiChoiceRenderer(field: AnyFieldApi, spec: FieldSpec) {
+function multiChoiceRenderer(field: AnyFieldApi, spec: FieldSpec, message?: string) {
   const labelId = `${spec.id}-label`;
   const values: string[] = field.state.value ?? [];
-  const message = field.state.meta.errors[0] as string | undefined;
-  const hasError = field.state.meta.isDirty && Boolean(message);
-  const hintText = hasError ? message : spec.hint;
+  const hintText = message ?? spec.hint;
   const hintId = hintText ? `${spec.id}-hint` : undefined;
   return (
     <div className="flex flex-col gap-6">
@@ -161,11 +150,12 @@ function multiChoiceRenderer(field: AnyFieldApi, spec: FieldSpec) {
         <p id={labelId} className="typo-heading3 typo-bold text-primary-950">
           {fieldLabel(spec)}
         </p>
-        <FieldHint id={hintId} state={hasError ? "error" : "default"}>
+        <FieldHint id={hintId} state={message ? "error" : "default"}>
           {hintText}
         </FieldHint>
       </div>
       <fieldset
+        aria-invalid={message ? true : undefined}
         aria-labelledby={labelId}
         aria-describedby={hintId}
         className="m-0 flex flex-col gap-6.75 border-0 p-0"
@@ -195,7 +185,7 @@ function multiChoiceRenderer(field: AnyFieldApi, spec: FieldSpec) {
 
 function multiChoiceSchema(spec: FieldSpec) {
   const base = z.array(z.string());
-  return spec.required ? base.min(1, "최소 1개 이상 선택해주세요") : base;
+  return spec.required ? base.min(1, "하나 이상 골라 주세요") : base;
 }
 
 function urlFieldSchema(spec: FieldSpec) {
@@ -213,13 +203,13 @@ function emailFieldSchema(spec: FieldSpec) {
 // Record<FieldKind, ...>로 못박아 두어, FIELD_KIND_VALUES(model/types.ts)에 종류를 추가/삭제하고
 // 여기 구현을 맞춰주지 않으면 타입 에러로 바로 드러난다 (기존 Record<string, ...>는 이걸 못 잡았다).
 export const FIELD_KINDS = {
-  short_text: { render: shortTextRenderer, schema: shortTextSchema, validateOn: "blur" },
-  long_text: { render: longTextRenderer, schema: longTextSchema, validateOn: "blur" },
-  single_choice: { render: singleChoiceRenderer, schema: choiceSchema, validateOn: "change" },
-  multi_choice: { render: multiChoiceRenderer, schema: multiChoiceSchema, validateOn: "change" },
-  url: { render: shortTextRenderer, schema: urlFieldSchema, validateOn: "blur" },
-  phone: { render: shortTextRenderer, schema: phoneFieldSchema, validateOn: "blur" },
-  email: { render: shortTextRenderer, schema: emailFieldSchema, validateOn: "blur" },
+  short_text: { render: shortTextRenderer, schema: shortTextSchema },
+  long_text: { render: longTextRenderer, schema: longTextSchema },
+  single_choice: { render: singleChoiceRenderer, schema: choiceSchema },
+  multi_choice: { render: multiChoiceRenderer, schema: multiChoiceSchema },
+  url: { render: shortTextRenderer, schema: urlFieldSchema },
+  phone: { render: shortTextRenderer, schema: phoneFieldSchema },
+  email: { render: shortTextRenderer, schema: emailFieldSchema },
 } satisfies Record<FieldKind, FieldKindDef>;
 
 export function canProceedField(kind: FieldKind, spec: FieldSpec, value: unknown) {

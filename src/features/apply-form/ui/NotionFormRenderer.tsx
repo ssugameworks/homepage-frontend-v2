@@ -3,7 +3,7 @@ import { useForm } from "@tanstack/react-form";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ROUTES } from "@/shared/config";
-import { formatStudentId, studentIdSchema } from "@/shared/lib";
+import { fieldError, fieldValidators, formatStudentId, studentIdSchema } from "@/shared/lib";
 import { PrivacyConsentField, TextField } from "@/shared/ui";
 import {
   CompleteStep,
@@ -136,8 +136,7 @@ function ApplyConsentField({
 
 function StudentIdField({ fieldApi, form }: { fieldApi: AnyFieldApi; form: AnyFormApi }) {
   const value = (fieldApi.state.value as string | null) ?? "";
-  const message = fieldApi.state.meta.errors[0] as string | undefined;
-  const formatError = value !== "" && Boolean(message);
+  const message = fieldError(fieldApi, studentIdSchema);
 
   const { status, retry } = useMembershipCheck(value, (verifiedId) =>
     form.setFieldValue("verifiedStudentId", verifiedId ?? "")
@@ -149,9 +148,9 @@ function StudentIdField({ fieldApi, form }: { fieldApi: AnyFieldApi; form: AnyFo
       : status === "verified"
         ? "확인됐어요"
         : status === "not-found"
-          ? "가입 신청 내역을 찾을 수 없어요. 먼저 가입 신청을 완료해주세요."
+          ? "이 학번으로 가입한 기록이 없어요. 가입한 뒤에 신청할 수 있어요."
           : status === "error"
-            ? "확인 중 문제가 발생했어요. 다시 시도해주세요."
+            ? "가입 여부를 확인하지 못했어요."
             : undefined;
 
   return (
@@ -168,8 +167,8 @@ function StudentIdField({ fieldApi, form }: { fieldApi: AnyFieldApi; form: AnyFo
           value={value}
           onChange={(e) => fieldApi.handleChange(formatStudentId(e.target.value))}
           onBlur={fieldApi.handleBlur}
-          hint={formatError ? message : membershipHint}
-          state={formatError || status === "not-found" || status === "error" ? "error" : "default"}
+          hint={message ?? membershipHint}
+          state={message || status === "not-found" || status === "error" ? "error" : "default"}
           autoFocus
         />
 
@@ -241,17 +240,13 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
       </f.Field>
     ),
     canProceed: (values) => values.consentGiven === true && values.overseasTransferConsent === true,
+    incompleteMessage: "두 항목에 모두 동의해야 신청할 수 있어요",
   };
 
   const studentIdStep: StepDefinition<typeof form> = {
     id: "student-id",
     render: (f) => (
-      <f.Field
-        name="studentId"
-        validators={{
-          onBlur: ({ value }) => studentIdSchema.safeParse(value).error?.issues[0]?.message,
-        }}
-      >
+      <f.Field name="studentId" validators={fieldValidators(studentIdSchema)}>
         {(fieldApi) => <StudentIdField fieldApi={fieldApi} form={f} />}
       </f.Field>
     ),
@@ -262,19 +257,14 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
   };
 
   const notionQuestionSteps: StepDefinition<typeof form>[] = schema.fields.map((field) => {
-    const validateField = ({ value }: { value: unknown }) =>
-      FIELD_KINDS[field.kind].schema(field).safeParse(value).error?.issues[0]?.message;
-    // 텍스트 입력형은 타이핑 중이 아니라 blur 시점에, 선택형은 클릭 즉시(change)에 검증한다.
-    const validators =
-      FIELD_KINDS[field.kind].validateOn === "blur"
-        ? { onBlur: validateField }
-        : { onChange: validateField };
+    const { render, schema: toSchema } = FIELD_KINDS[field.kind];
+    const answerSchema = toSchema(field);
 
     return {
       id: field.id,
       render: (f) => (
-        <f.Field name={field.id} validators={validators}>
-          {(fieldApi) => FIELD_KINDS[field.kind].render(fieldApi, field)}
+        <f.Field name={field.id} validators={fieldValidators(answerSchema)}>
+          {(fieldApi) => render(fieldApi, field, fieldError(fieldApi, answerSchema))}
         </f.Field>
       ),
       canProceed: (values) => canProceedField(field.kind, field, values[field.id]),
@@ -290,6 +280,7 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
     <FormWizard
       form={form}
       steps={steps}
+      submitErrorTitle="활동 신청을 보내지 못했어요"
       storageKey={`notion-form:${schema.slug}`}
       title={
         <h1 className="text-center font-bold text-primary-950">

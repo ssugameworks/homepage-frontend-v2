@@ -1,3 +1,4 @@
+import { fieldError, fieldValidators } from "@/shared/lib";
 import { TextField } from "@/shared/ui";
 import type { RegisterForm } from "../../model/types";
 import type { RegisterFormApi } from "../../model/useRegisterForm";
@@ -26,10 +27,9 @@ export function BasicInfoStep({ form }: BasicInfoStepProps) {
         <span className="hidden md:inline">지원자님의 기본 정보를 알려주세요</span>
       </p>
 
-      <form.Field name="name" validators={{ onBlur: nameSchema }}>
+      <form.Field name="name" validators={fieldValidators(nameSchema)}>
         {(field) => {
-          const message = field.state.meta.errors[0]?.message;
-          const hasError = field.state.value !== "" && Boolean(message);
+          const message = fieldError(field, nameSchema);
           return (
             <TextField
               label="이름"
@@ -39,17 +39,16 @@ export function BasicInfoStep({ form }: BasicInfoStepProps) {
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
-              hint={hasError ? message : undefined}
-              state={hasError ? "error" : "default"}
+              hint={message}
+              state={message ? "error" : "default"}
             />
           );
         }}
       </form.Field>
 
-      <form.Field name="phone" validators={{ onBlur: phoneSchema }}>
+      <form.Field name="phone" validators={fieldValidators(phoneSchema)}>
         {(field) => {
-          const message = field.state.meta.errors[0]?.message;
-          const hasError = field.state.value !== "" && Boolean(message);
+          const message = fieldError(field, phoneSchema);
           return (
             <TextField
               label="연락처"
@@ -62,8 +61,8 @@ export function BasicInfoStep({ form }: BasicInfoStepProps) {
               value={field.state.value}
               onChange={(e) => field.handleChange(formatPhoneInput(e.target.value))}
               onBlur={field.handleBlur}
-              hint={hasError ? message : undefined}
-              state={hasError ? "error" : "default"}
+              hint={message}
+              state={message ? "error" : "default"}
             />
           );
         }}
