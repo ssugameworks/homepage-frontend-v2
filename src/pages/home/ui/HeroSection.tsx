@@ -49,7 +49,7 @@ export function HeroSection() {
         <p
           className={`mt-4 text-pretty font-medium text-body1 text-gray-200 leading-relaxed md:text-subheading lg:mt-6 lg:text-heading3 ${riseClass} [animation-delay:180ms]`}
         >
-          게임웍스는 글로벌미디어학부 학술 소모임이에요
+          게임웍스는 글로벌미디어학부 유일의 종합 학술 소모임이에요
         </p>
 
         <div

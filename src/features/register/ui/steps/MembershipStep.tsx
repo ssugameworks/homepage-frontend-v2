@@ -1,6 +1,5 @@
 import { useId } from "react";
 import type { SiteSettings } from "@/entities/site-setting";
-import { INSTAGRAM_DM } from "@/shared/config";
 import { Radio, RadioGroup } from "@/shared/ui";
 import { StepHeading } from "@/shared/ui/form-wizard";
 import type { RegisterForm } from "../../model/types";
@@ -45,48 +44,27 @@ export function MembershipStep({
       <StepHeading
         id={labelId}
         title={question}
-        description={`이번에는 ${target} 학생만 모집하고 있어요. 휴학생도 가입할 수 있어요.`}
+        description={`이번에는 ${target} 학생만 모집하고 있어요`}
       />
 
       <form.Field name="isEligible">
         {(field) => (
-          <>
-            <RadioGroup aria-labelledby={labelId}>
-              <Radio
-                name="isEligible"
-                value="yes"
-                label={`네, ${target} 학생이에요`}
-                checked={field.state.value === true}
-                onChange={() => field.handleChange(true)}
-              />
-              <Radio
-                name="isEligible"
-                value="no"
-                label={no}
-                checked={field.state.value === false}
-                onChange={() => field.handleChange(false)}
-              />
-            </RadioGroup>
-            {field.state.value === false ? (
-              <div role="status" className="rounded-2xl bg-gray-100 p-5">
-                <p className="font-bold text-primary-950 text-subheading">
-                  아쉽지만 이번에는 가입할 수 없어요
-                </p>
-                <p className="mt-1 text-pretty text-body1 text-gray-700">
-                  다음 모집이 궁금하면 Instagram DM으로 물어보세요.
-                </p>
-                <a
-                  href={INSTAGRAM_DM.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 inline-flex min-h-11 items-center font-medium text-body1 text-primary-600 underline-offset-4 hover:underline"
-                >
-                  DM 보내기
-                  <span className="sr-only">, 새 탭에서 열려요</span>
-                </a>
-              </div>
-            ) : null}
-          </>
+          <RadioGroup aria-labelledby={labelId}>
+            <Radio
+              name="isEligible"
+              value="yes"
+              label={`네, ${target} 학생이에요`}
+              checked={field.state.value === true}
+              onChange={() => field.handleChange(true)}
+            />
+            <Radio
+              name="isEligible"
+              value="no"
+              label={no}
+              checked={field.state.value === false}
+              onChange={() => field.handleChange(false)}
+            />
+          </RadioGroup>
         )}
       </form.Field>
     </div>

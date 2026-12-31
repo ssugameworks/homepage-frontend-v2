@@ -22,11 +22,9 @@ const chevron = tv({
 
 /** 노션 "사이트 설정"의 가입 대상을 따른다. */
 const MEMBERSHIP_ANSWER: Record<SiteSettings["membership"], string> = {
-  all: "숭실대학교 학생이라면 전공과 학년에 상관없이 누구나 가입할 수 있어요. 휴학 중이어도 괜찮아요.",
-  college:
-    "숭실대학교 IT대학 학생이라면 전공과 학년에 상관없이 가입할 수 있어요. 휴학 중이어도 괜찮아요.",
-  department:
-    "IT대학 글로벌미디어학부 학생이라면 학년에 상관없이 가입할 수 있어요. 휴학 중이어도 괜찮아요.",
+  all: "숭실대학교 학생이라면 전공과 학년에 상관없이 누구나 가입할 수 있어요.",
+  college: "숭실대학교 IT대학 학생이라면 전공과 학년에 상관없이 가입할 수 있어요.",
+  department: "IT대학 글로벌미디어학부 학생이라면 학년에 상관없이 가입할 수 있어요.",
 };
 
 // TODO: FAQ 내용 확정 필요 (Figma memo — 실제 내용으로 채워야 함)
@@ -37,6 +35,10 @@ const FAQ_ITEMS: { question: string; answer: string | ((settings?: SiteSettings)
       settings
         ? MEMBERSHIP_ANSWER[settings.membership]
         : "학기마다 다를 수 있어요. 가입할 때 안내해 드려요.",
+  },
+  {
+    question: "휴학생도 가입할 수 있나요?",
+    answer: "네, 휴학 중에도 가입할 수 있어요.",
   },
   {
     question: "활동은 얼마나 자주 하나요?",
