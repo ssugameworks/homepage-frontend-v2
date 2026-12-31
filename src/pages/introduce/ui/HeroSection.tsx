@@ -1,47 +1,33 @@
-import { ChevronDown } from "lucide-react";
 import introduceHeroBackground from "@/shared/assets/backgrounds/introduce-hero.png";
-import { smoothScrollTo } from "@/shared/lib";
 
-/**
- * Figma spec (web/introduce · 웹1, 1440×1093)
- * - 배경: 풀블리드 이미지 + 하단 black 그라디언트 오버레이
- * - 타이틀: hero2 700(60, mobile 36) tracking -3%, color/logo(#ececec), 중앙 정렬
- */
+/** 어떤 곳인지 한 번에 알려 주는 첫 화면. 다음 구간이 살짝 보이도록 화면을 다 채우지 않는다. */
 export function HeroSection() {
   return (
     <section
-      className="relative isolate flex h-svh min-h-125 items-center justify-center overflow-hidden bg-[#01040f] text-center md:min-h-150"
+      className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-[#01040f]"
       aria-label="게임웍스 소개"
       data-header-tone="dark"
     >
+      {/* 이미지 아래쪽에 남은 워터마크가 잘려 나가도록 구간보다 길게 깐다. */}
       <img
         src={introduceHeroBackground}
         alt=""
         aria-hidden="true"
         data-glisse-backdrop=""
-        className="-z-20 absolute inset-0 size-full max-w-none animate-hero-drift object-cover will-change-transform motion-reduce:animate-none"
+        className="-z-20 absolute inset-x-0 top-0 h-[118%] w-full max-w-none animate-hero-drift object-cover object-top will-change-transform motion-reduce:animate-none"
       />
       <div
         aria-hidden="true"
-        className="-z-10 absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/80"
+        className="-z-10 absolute inset-0 bg-linear-to-b from-transparent via-black/20 to-black/85"
       />
 
-      <div className="flex flex-col items-center gap-8 px-6">
-        <h1 className="whitespace-pre-line font-bold text-3xl text-logo leading-tight tracking-dense md:text-5xl lg:text-[60px]">
-          {"소모임, 그 이상의\n역사를 만들고 있습니다"}
+      <div className="mx-auto flex w-full max-w-268 flex-col gap-5 px-6 pt-28 pb-14 lg:gap-7 lg:pb-20">
+        <h1 className="whitespace-pre-line font-bold text-4xl text-white leading-tight tracking-dense md:text-6xl lg:text-7xl">
+          {"소모임, 그 이상의\n역사를 만들고 있어요"}
         </h1>
-
-        <button
-          type="button"
-          onClick={() => smoothScrollTo(window.innerHeight)}
-          aria-label="아래로 스크롤"
-          className="flex cursor-pointer items-center justify-center border-0 bg-transparent p-2"
-        >
-          <ChevronDown
-            aria-hidden
-            className="block size-9 animate-bounce text-gray-200 motion-reduce:animate-none"
-          />
-        </button>
+        <p className="text-balance font-medium text-gray-200 text-subheading leading-relaxed lg:text-heading3">
+          게임웍스는 글로벌미디어학부 대표 학술 소모임이에요.
+        </p>
       </div>
     </section>
   );
