@@ -9,7 +9,7 @@ import {
   useActivities,
 } from "@/entities/activity";
 import { describeError } from "@/shared/api";
-import Logo3D from "@/shared/assets/icons/logo-mark-3d.png";
+import Logo3D from "@/shared/assets/icons/logo-mark-3d.webp";
 import { todayKstDateString } from "@/shared/lib";
 import { StatusMessage } from "@/shared/ui";
 import { ActivityListSkeleton } from "./ActivityListSkeleton";
