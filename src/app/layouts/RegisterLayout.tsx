@@ -2,9 +2,11 @@ import { Link, Outlet } from "react-router-dom";
 import { IconLogoMark } from "@/shared/assets";
 import { ROUTES } from "@/shared/config";
 import { ErrorBoundary } from "@/shared/ui";
+import { usePageTitle } from "./usePageTitle";
 
 /** 가입·신청에 집중하도록 메뉴 없이 로고만 남긴다. 로고 자리는 다른 페이지의 헤더와 같다. */
 export default function RegisterLayout() {
+  usePageTitle();
   return (
     <div className="flex min-h-svh flex-col bg-surface-white">
       <header className="mx-auto flex h-16 w-full max-w-268 items-center px-6 lg:h-20">

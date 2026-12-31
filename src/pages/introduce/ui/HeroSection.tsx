@@ -1,4 +1,4 @@
-import introduceHeroBackground from "@/shared/assets/backgrounds/introduce-hero.png";
+import introduceHeroBackground from "@/shared/assets/backgrounds/introduce-hero.webp";
 import { LIVE_BACKDROP_PROPS } from "@/shared/ui";
 
 /** 어떤 곳인지 한 번에 알려 주는 첫 화면. 다음 구간이 살짝 보이도록 화면을 다 채우지 않는다. */

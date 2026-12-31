@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { OVERSEAS_RECIPIENTS } from "@/shared/config";
 import { PrivacyPolicyDialog, type PrivacyPolicyItem } from "@/shared/ui";
 import type { NotionFormSchema } from "../model/types";
 
@@ -47,30 +48,27 @@ export function ApplyConsentNotice({ schema }: { schema: NotionFormSchema | null
     ["개인정보 관리 책임", "게임웍스 회장"],
     ["수집 항목", collectedItems],
     ["수집 및 이용 목적", `${schema?.title} 참가 신청 접수, 회원 여부 확인 및 결과 안내`],
-    [
-      "개인정보 보유 및 이용기간",
-      "수집·이용 동의일로부터 개인정보의 수집·이용목적을 달성할 때까지",
-    ],
+    ["개인정보 보유 및 이용기간", "활동이 끝난 뒤 6개월까지"],
     [
       "동의 거부 권리 및 불이익",
       "동의를 거부할 권리가 있으며, 거부 시 해당 활동 신청이 제한됩니다",
     ],
   ] as const;
 
-  // 게임웍스는 회원/신청 정보 관리를 위해 Notion(운영사: Notion Labs, Inc., 미국)을 쓰고 있어,
-  // 가정이 아니라 실제로 지금 이 정보가 국외로 이전된다. 그래서 수집·이용과 분리해서 안내한다.
+  // 근거와 고지 항목은 개인정보처리방침 5항에도 똑같이 공개한다.
+  // 신청 정보는 Cloudflare를 거쳐 Notion에 저장된다. 둘 다 미국 회사라 실제로 국외로 이전된다.
   const overseasTransferItems = [
-    ["이전되는 항목", collectedItems],
-    ["이전받는 자", "Notion Labs, Inc."],
+    ["이전되는 항목", `${collectedItems}, 접속 IP`],
+    ["이전받는 자", OVERSEAS_RECIPIENTS],
     ["이전되는 국가", "미국"],
     ["이전 일시 및 방법", "활동 신청 시 네트워크를 통해 실시간 전송"],
     [
       "이용목적 및 보유기간",
-      "활동 신청 관리 목적으로, 수집·이용 동의일로부터 개인정보의 수집·이용목적을 달성할 때까지 보유",
+      "Notion은 활동 신청 관리를 위해 활동이 끝난 뒤 6개월까지 보관하고, Cloudflare는 사이트 운영과 자동 제출 방지에만 이용합니다",
     ],
     [
       "동의 거부 권리 및 불이익",
-      "동의를 거부할 권리가 있으나, Notion을 통한 신청 정보 관리가 서비스 운영에 필수적이라 거부 시 활동 신청이 제한됩니다",
+      "동의를 거부할 권리가 있으나, 신청 정보를 보관하는 데 꼭 필요해서 거부 시 활동 신청이 제한됩니다. 이미 동의했다면 문의 페이지의 이메일로 철회할 수 있습니다",
     ],
   ] as const;
 
