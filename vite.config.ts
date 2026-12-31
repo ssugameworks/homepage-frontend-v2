@@ -21,7 +21,7 @@ export default defineConfig({
      */
     proxy: {
       "^/api/(activities|settings|forms/[^/]+|preview/[^/]+|register/check)(\\?.*)?$": {
-        target: "https://gameworks-v2.pages.dev",
+        target: "https://gameworks.pages.dev",
         changeOrigin: true,
         bypass: (req) => (req.method === "GET" ? undefined : false),
         // 배포된 사이트가 준 저장 시간만큼 브라우저가 옛날 내용을 더 보여 주지 않게 한다.
