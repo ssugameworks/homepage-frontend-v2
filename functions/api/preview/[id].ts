@@ -55,7 +55,7 @@ export async function onRequestGet(context: Context) {
 
   const ip = getClientIp(request, env) ?? "unknown";
   try {
-    await enforceRateLimit(env.SUBMIT_LOCKS, `preview:${ip}`, RATE_LIMIT);
+    await enforceRateLimit(`preview:${ip}`, RATE_LIMIT);
   } catch (error) {
     if (error instanceof RateLimitedError) {
       return Response.json({ error: error.message }, { status: 429, headers: NO_STORE });

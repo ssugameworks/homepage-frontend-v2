@@ -33,6 +33,15 @@ describe("withSubmitLock", () => {
     });
   });
 
+  it("KV 한도를 넘겨 락을 잡지 못해도 제출은 한 번 받는다", async () => {
+    const fail = () => Promise.reject(new Error("KV limit exceeded"));
+    for (const kv of [createKv({ put: fail }), createKv({ get: fail })]) {
+      let calls = 0;
+      await expect(withSubmitLock(kv, "a", async () => ++calls)).resolves.toBe(1);
+      expect(calls).toBe(1);
+    }
+  });
+
   it("해제에 실패해도 제출 결과를 돌려준다", async () => {
     const kv = createKv({ delete: () => Promise.reject(new Error("KV down")) });
     await expect(withSubmitLock(kv, "a", async () => "ok")).resolves.toBe("ok");

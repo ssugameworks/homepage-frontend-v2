@@ -18,6 +18,8 @@ const LOCK_TTL_SECONDS = 60;
  * Cloudflare KV는 compare-and-swap을 지원하지 않아 완전한 원자적 락은 아니다.
  * get→put 사이의 경합 창을 Notion 조회+쓰기 왕복(수백 ms~1s) 대신 KV 왕복(수십 ms) 수준으로
  * 크게 좁혀, 동시 제출로 인한 Notion 중복 페이지 생성 가능성을 실질적으로 낮춘다.
+ *
+ * KV를 쓰지 못하면(하루 한도를 넘겼을 때 등) 락 없이 진행한다. 드물게 두 줄이 생기는 편이 제출을 못 받는 것보다 낫다.
  */
 export async function withSubmitLock<T>(
   kv: KVNamespace | undefined | null,
@@ -32,10 +34,15 @@ export async function withSubmitLock<T>(
   }
 
   const lockKey = `submit-lock:${key}`;
-  const existing = await kv.get(lockKey);
-  if (existing) throw new SubmitLockedError();
+  try {
+    if (await kv.get(lockKey)) throw new SubmitLockedError();
+    await kv.put(lockKey, "1", { expirationTtl: LOCK_TTL_SECONDS });
+  } catch (err) {
+    if (err instanceof SubmitLockedError) throw err;
+    console.error("[Lock] KV is unavailable. Proceeding without distributed lock.", err);
+    return await fn();
+  }
 
-  await kv.put(lockKey, "1", { expirationTtl: LOCK_TTL_SECONDS });
   try {
     return await fn();
   } finally {

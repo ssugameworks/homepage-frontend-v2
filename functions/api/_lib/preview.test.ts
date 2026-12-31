@@ -40,15 +40,7 @@ function setup({
     if (input.includes("/data_sources/rows/")) return json({ results: rows });
     return json({ results: sameSlug });
   }) as typeof fetch);
-  const store = new Map<string, string>();
-  return {
-    NOTION_ACTIVITY_DATA_SOURCE_ID: ACTIVITY_DB,
-    SUBMIT_LOCKS: {
-      get: async (key: string) => store.get(key) ?? null,
-      put: async (key: string, value: string) => void store.set(key, value),
-      delete: async (key: string) => void store.delete(key),
-    },
-  } as unknown as Env;
+  return { NOTION_ACTIVITY_DATA_SOURCE_ID: ACTIVITY_DB } as unknown as Env;
 }
 
 const preview = (env: Env, id = SHORT_ID) =>
