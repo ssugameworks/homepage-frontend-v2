@@ -223,12 +223,12 @@ export function FormWizard<TFormApi extends AnyFormApi>({
 
       <div className="mt-auto pt-10 lg:mt-0">
         {notice ? <FormNotice {...notice} /> : null}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center">
           {stepIndex === "complete" ? null : (
             <Button
               size="lg"
               variant="ghost"
-              className="-ml-8"
+              className="-mr-2 -ml-8"
               disabled={submitting}
               onClick={goPrev}
             >
