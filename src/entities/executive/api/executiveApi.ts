@@ -1,5 +1,5 @@
-import hongJunwooBack from "@/shared/assets/images/executives/hong-junwoo-back.png";
-import hongJunwooFront from "@/shared/assets/images/executives/hong-junwoo-front.png";
+import hongJunwooBack from "@/shared/assets/images/executives/hong-junwoo-back.webp";
+import hongJunwooFront from "@/shared/assets/images/executives/hong-junwoo-front.webp";
 import type { Executive, Roster } from "../model/types";
 
 /** 현재 임원진 명단. 임기가 바뀌면 이 값을 PAST_ROSTERS로 옮기고 year와 명단을 함께 교체한다. */

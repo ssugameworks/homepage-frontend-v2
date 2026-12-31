@@ -1,4 +1,4 @@
-import quoteBackground from "@/shared/assets/backgrounds/introduce-hero.png";
+import quoteBackground from "@/shared/assets/backgrounds/introduce-hero.webp";
 import { GlassLayer, LIVE_BACKDROP_PROPS } from "@/shared/ui";
 
 /** 창립자의 말. 누가 한 말인지는 작게, 말 자체를 크게 보여 준다. */

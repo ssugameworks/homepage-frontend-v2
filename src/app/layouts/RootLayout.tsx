@@ -2,8 +2,10 @@ import { Outlet } from "react-router-dom";
 import { ErrorBoundary, LIVE_BACKDROP_PROPS } from "@/shared/ui";
 import { Footer } from "@/widgets/footer";
 import { Header } from "@/widgets/header";
+import { usePageTitle } from "./usePageTitle";
 
 export default function RootLayout() {
+  usePageTitle();
   return (
     <div className="flex min-h-screen flex-col bg-surface-white">
       <Header />

@@ -8,8 +8,8 @@ import {
   usePastRosters,
 } from "@/entities/executive";
 import playArrowIcon from "@/shared/assets/icons/play-arrow.svg";
-import productTeamBack from "@/shared/assets/images/executives/product-team-back.png";
-import productTeamFront from "@/shared/assets/images/executives/product-team-front.png";
+import productTeamBack from "@/shared/assets/images/executives/product-team-back.webp";
+import productTeamFront from "@/shared/assets/images/executives/product-team-front.webp";
 import { useCarousel } from "@/shared/lib";
 import { SectionHeading } from "@/shared/ui";
 

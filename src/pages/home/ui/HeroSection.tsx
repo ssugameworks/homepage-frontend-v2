@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getApplyStatus, useActivities } from "@/entities/activity";
 import { IconArrowRight } from "@/shared/assets";
-import heroBackground from "@/shared/assets/backgrounds/hero.png";
+import heroBackground from "@/shared/assets/backgrounds/hero.webp";
 import { ROUTES } from "@/shared/config";
 import { smoothScrollTo, todayKstDateString } from "@/shared/lib";
 import { GlassLayer, LIVE_BACKDROP_PROPS } from "@/shared/ui";

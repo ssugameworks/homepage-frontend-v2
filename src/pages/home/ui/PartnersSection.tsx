@@ -2,7 +2,7 @@ import crycheeseburgerLogo from "@/shared/assets/partners/crycheeseburger.png";
 import designsolsolLogo from "@/shared/assets/partners/designsolsol.png";
 import flowLogo from "@/shared/assets/partners/flow.png";
 import itSupportLogo from "@/shared/assets/partners/it-support.svg";
-import monsterLogo from "@/shared/assets/partners/monster.png";
+import monsterLogo from "@/shared/assets/partners/monster.webp";
 import soongsilLogo from "@/shared/assets/partners/soongsil.svg";
 import spartanLogo from "@/shared/assets/partners/spartan.svg";
 import { sectionColumnClass } from "./section";
