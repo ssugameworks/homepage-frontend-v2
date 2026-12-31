@@ -5,6 +5,7 @@ import {
   findActivityProblems,
   inspectFieldRows,
 } from "../_lib/activityProblems";
+import { getClientIp } from "../_lib/clientIp";
 import {
   type Env,
   findActivityById,
@@ -52,7 +53,7 @@ async function findDuplicateSlug(env: Env, activity: NotionPage): Promise<Activi
 export async function onRequestGet(context: Context) {
   const { env, params, request } = context;
 
-  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+  const ip = getClientIp(request, env) ?? "unknown";
   try {
     await enforceRateLimit(env.SUBMIT_LOCKS, `preview:${ip}`, RATE_LIMIT);
   } catch (error) {

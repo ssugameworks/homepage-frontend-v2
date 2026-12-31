@@ -1,3 +1,4 @@
+import { getClientIp } from "../_lib/clientIp";
 import { SubmitLockedError, withSubmitLock } from "../_lib/lock";
 import { createPage, type Env, queryDataSource, updatePage } from "../_lib/notion";
 import { verifyTurnstile } from "../_lib/turnstile";
@@ -79,7 +80,7 @@ export async function onRequestPost(context: Context) {
   const verified = await verifyTurnstile(
     env.TURNSTILE_SECRET_KEY,
     body.turnstileToken,
-    request.headers.get("CF-Connecting-IP")
+    getClientIp(request, env)
   );
   if (!verified) {
     return Response.json(

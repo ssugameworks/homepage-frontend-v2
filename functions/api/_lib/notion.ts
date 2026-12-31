@@ -12,6 +12,8 @@ export type Env = {
   NOTION_REGISTER_DATA_SOURCE_ID: string;
   NOTION_SETTINGS_DATA_SOURCE_ID: string;
   TURNSTILE_SECRET_KEY: string;
+  /** gameworks.pages.dev가 요청을 전달할 때 함께 보내는 비밀값 */
+  PROXY_SECRET?: string;
   SUBMIT_LOCKS: KVNamespace;
 };
 

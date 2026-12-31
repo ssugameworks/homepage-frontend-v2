@@ -1,6 +1,6 @@
 import { ROUTES } from "./routes";
 
-export const SITE_URL = "https://gameworks-v2.pages.dev";
+export const SITE_URL = "https://gameworks.pages.dev";
 export const SITE_NAME = "게임웍스";
 
 export type PageMeta = {

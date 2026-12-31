@@ -1,3 +1,4 @@
+import { getClientIp } from "../_lib/clientIp";
 import { type Env, queryDataSource } from "../_lib/notion";
 import { enforceRateLimit, RateLimitedError } from "../_lib/rateLimit";
 
@@ -16,7 +17,7 @@ export async function onRequestGet(context: Context) {
   }
 
   // 학번은 개인 식별 정보라, IP당 요청 수를 제한해 전수조사(enumeration)를 어렵게 한다.
-  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+  const ip = getClientIp(request, env) ?? "unknown";
   try {
     await enforceRateLimit(env.SUBMIT_LOCKS, `register-check:${ip}`, RATE_LIMIT);
   } catch (err) {
