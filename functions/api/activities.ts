@@ -1,31 +1,12 @@
-import {
-  dateOnly,
-  dateRange,
-  type Env,
-  filesUrl,
-  queryDataSource,
-  richText,
-  title,
-} from "./_lib/notion";
+import { toActivityListItem } from "./_lib/activityListItem";
+import { type Env, queryDataSource } from "./_lib/notion";
 
-const CACHE_TTL_SECONDS = 120;
+/** 노션에서 고친 내용이 금방 보이도록 짧게 두고, 브라우저에는 저장하지 않는다. */
+const CACHE_CONTROL = "public, max-age=0, s-maxage=30";
 
 type Context = {
   env: Env;
   waitUntil: (promise: Promise<unknown>) => void;
-};
-
-export type ActivityListItem = {
-  id: string;
-  slug: string;
-  title: string;
-  applyStartDate: string;
-  applyEndDate: string;
-  activityStartDate: string;
-  activityEndDate: string;
-  location: string;
-  description: string;
-  imageUrl: string;
 };
 
 export async function onRequestGet(context: Context) {
@@ -42,30 +23,9 @@ export async function onRequestGet(context: Context) {
     sorts: [{ property: "신청기간", direction: "descending" }],
   });
 
-  const activities: ActivityListItem[] = results.map((page) => {
-    const applyPeriod = dateRange("신청기간", page);
-    const activityPeriod = dateRange("활동기간", page);
-    const applyStartDate = dateOnly(applyPeriod.start);
-    const activityStartDate = dateOnly(activityPeriod.start);
+  const activities = results.map(toActivityListItem);
 
-    return {
-      id: page.id,
-      slug: richText("slug", page),
-      title: title("활동명", page),
-      applyStartDate,
-      applyEndDate: applyPeriod.end ? dateOnly(applyPeriod.end) : applyStartDate,
-      activityStartDate,
-      activityEndDate: activityPeriod.end ? dateOnly(activityPeriod.end) : activityStartDate,
-      location: richText("장소", page),
-      description: richText("설명", page),
-      imageUrl: filesUrl("포스터", page),
-    };
-  });
-
-  const response = Response.json(
-    { activities },
-    { headers: { "Cache-Control": `public, max-age=${CACHE_TTL_SECONDS}` } }
-  );
+  const response = Response.json({ activities }, { headers: { "Cache-Control": CACHE_CONTROL } });
   context.waitUntil(cache.put(cacheKey, response.clone()));
   return response;
 }

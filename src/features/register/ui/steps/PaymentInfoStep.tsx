@@ -1,5 +1,6 @@
 import { useId } from "react";
-import { Radio } from "@/shared/ui";
+import { Radio, RadioGroup } from "@/shared/ui";
+import { StepHeading } from "@/shared/ui/form-wizard";
 import { MILITARY_LEAVE, PAYMENT_COMPLETED } from "../../model/constants";
 import type { RegisterForm } from "../../model/types";
 import type { RegisterFormApi } from "../../model/useRegisterForm";
@@ -8,17 +9,16 @@ export function PaymentInfoStep({ form }: { form: RegisterFormApi }) {
   const labelId = useId();
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <p id={labelId} className="typo-heading3 typo-bold text-primary-950">
-          군휴학생이신가요?
-        </p>
-        <p className="typo-body2 text-gray-500">군휴학생은 회비가 면제돼요 (0원)</p>
-      </div>
+    <div className="flex flex-col gap-8">
+      <StepHeading
+        id={labelId}
+        title="군휴학생이신가요?"
+        description="군휴학생은 회비를 내지 않아요"
+      />
 
       <form.Field name="paymentStatus">
         {(field) => (
-          <div role="radiogroup" aria-labelledby={labelId} className="flex flex-col gap-6.75">
+          <RadioGroup aria-labelledby={labelId}>
             <Radio
               name="paymentStatus"
               value={PAYMENT_COMPLETED}
@@ -33,7 +33,7 @@ export function PaymentInfoStep({ form }: { form: RegisterFormApi }) {
               checked={field.state.value === MILITARY_LEAVE}
               onChange={() => field.handleChange(MILITARY_LEAVE)}
             />
-          </div>
+          </RadioGroup>
         )}
       </form.Field>
     </div>

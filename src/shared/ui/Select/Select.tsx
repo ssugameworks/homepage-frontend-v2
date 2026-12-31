@@ -62,7 +62,7 @@ export function Select({
   value,
   onChange,
   options,
-  placeholder = "선택해주세요",
+  placeholder = "선택해 주세요",
   className,
 }: SelectProps) {
   const [open, setOpen] = useState(false);

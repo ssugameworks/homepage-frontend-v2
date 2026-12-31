@@ -37,7 +37,7 @@ const SECTIONS: PolicySection[] = [
   {
     title: "5. 개인정보의 국외 이전",
     body: [
-      "동아리는 신청 정보를 저장·관리하기 위해 아래와 같이 개인정보를 국외로 이전하며, 신청 시 별도의 동의를 받습니다.",
+      "동아리는 신청 정보를 저장·관리하기 위해 아래와 같이 개인정보를 국외로 이전하며, 신청 시 동의를 받습니다.",
       "· 이전되는 항목: 가입 신청 시 이름, 학번, 전화번호 / 활동 신청 시 학번과 활동별 답변 내용",
       "· 이전받는 자: Notion Labs, Inc.",
       "· 이전되는 국가: 미국",
@@ -86,8 +86,6 @@ const SECTIONS: PolicySection[] = [
 
 export default function PrivacyPolicyPage() {
   return (
-    // RootLayout 자체 배경이 어두운 primary-950라, 이 페이지만 밝은 배경으로 감싸지 않으면
-    // 아래 어두운 배경용 텍스트 색(text-text-primary 등)이 거의 안 보인다.
     <div className="min-h-screen bg-surface-white">
       <div className="mx-auto flex w-full max-w-220 flex-col gap-10 px-5 py-16 lg:px-0 lg:py-20">
         <div className="flex flex-col gap-2">

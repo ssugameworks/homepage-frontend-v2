@@ -6,13 +6,15 @@ import {
 import {
   dateRange,
   type Env,
+  filesUrl,
   findActivityBySlug,
   formatDateRange,
   richText,
   title,
 } from "../_lib/notion";
 
-const CACHE_TTL_SECONDS = 120;
+/** 노션에서 고친 내용이 금방 보이도록 짧게 두고, 브라우저에는 저장하지 않는다. */
+const CACHE_CONTROL = "public, max-age=0, s-maxage=30";
 
 type Context = {
   params: { slug: string };
@@ -53,13 +55,14 @@ export async function onRequestGet(context: Context) {
       activityPeriod: formatDateRange(dateRange("활동기간", activity)),
       location: richText("장소", activity),
       description: richText("설명", activity),
+      imageUrl: filesUrl("포스터", activity),
     },
     // 질문 DB가 없는 간단한 활동은 빈 배열을 반환한다.
     fields,
   };
 
   const response = Response.json(schema, {
-    headers: { "Cache-Control": `public, max-age=${CACHE_TTL_SECONDS}` },
+    headers: { "Cache-Control": CACHE_CONTROL },
   });
   context.waitUntil(cache.put(cacheKey, response.clone()));
   return response;

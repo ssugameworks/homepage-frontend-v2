@@ -1,4 +1,5 @@
 import type { AnyFormApi } from "@tanstack/react-form";
+import { StepHeading } from "./StepHeading";
 import { Turnstile } from "./Turnstile";
 import type { StepDefinition } from "./types";
 
@@ -9,9 +10,9 @@ export function createCaptchaStep<TFormApi extends AnyFormApi>(
   return {
     id: "captcha",
     render: (f, ctx) => (
-      <div className="flex flex-col gap-6">
-        <p className="typo-heading3 typo-bold text-primary-950">사람인지 확인해 주세요</p>
-        <div className="flex flex-col items-center gap-4 py-4">
+      <div className="flex flex-col gap-8">
+        <StepHeading title="사람인지 확인할게요" description="확인되면 바로 제출할 수 있어요" />
+        <div>
           <Turnstile
             siteKey={siteKey}
             resetKey={ctx.retryCount}
@@ -21,5 +22,6 @@ export function createCaptchaStep<TFormApi extends AnyFormApi>(
       </div>
     ),
     canProceed: (values) => Boolean((values as { turnstileToken?: string }).turnstileToken),
+    incompleteMessage: "위에서 사람인지 확인을 마치면 제출할 수 있어요",
   };
 }

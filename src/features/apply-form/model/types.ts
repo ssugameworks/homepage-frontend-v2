@@ -28,7 +28,7 @@ const fieldSpecSchema = z.object({
 
 export type FieldSpec = z.infer<typeof fieldSpecSchema>;
 
-const notionFieldSpecSchema = fieldSpecSchema.extend({
+export const notionFieldSpecSchema = fieldSpecSchema.extend({
   kind: z.enum(FIELD_KIND_VALUES),
 });
 
@@ -39,6 +39,8 @@ const notionActivityInfoSchema = z.object({
   activityPeriod: z.string(),
   location: z.string(),
   description: z.string(),
+  /** 포스터. 없으면 빈 문자열이다. */
+  imageUrl: z.string().optional(),
 });
 
 export type NotionActivityInfo = z.infer<typeof notionActivityInfoSchema>;

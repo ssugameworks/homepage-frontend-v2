@@ -1,74 +1,112 @@
-import { Check, Copy } from "lucide-react";
 import { useRef, useState } from "react";
-import { todayKstDateString } from "@/shared/lib";
+import { type SiteSettings, useSiteSettings } from "@/entities/site-setting";
+import { fieldError, fieldValidators, todayKstDateString } from "@/shared/lib";
 import { Button, TextField } from "@/shared/ui";
-import {
-  PAYMENT_ACCOUNT_COPY_TEXT,
-  PAYMENT_ACCOUNT_HOLDER_TEXT,
-  PAYMENT_ACCOUNT_TEXT,
-  PAYMENT_AMOUNT_TEXT,
-} from "../../model/constants";
+import { StepHeading } from "@/shared/ui/form-wizard";
 import type { RegisterForm } from "../../model/types";
 import type { RegisterFormApi } from "../../model/useRegisterForm";
 import { formatPaymentDate, isValidPaymentDate, paymentDateSchema } from "../../model/validation";
 
-function CopyAccountButton() {
+type Payment = NonNullable<SiteSettings["payment"]>;
+
+function CopyAccountButton({
+  payment,
+  onFail,
+}: {
+  payment: Payment;
+  onFail: (failed: boolean) => void;
+}) {
   const [copied, setCopied] = useState(false);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(PAYMENT_ACCOUNT_COPY_TEXT);
+      await navigator.clipboard.writeText(
+        `${payment.bank} ${payment.accountNumber} ${payment.accountHolder}`
+      );
       setCopied(true);
+      onFail(false);
       // 복사 상태 해제 전 다시 복사하면, 먼저 걸린 타이머가 이번 복사 상태를 조기에 꺼버리지 않도록 갱신한다.
       if (copiedTimerRef.current !== null) clearTimeout(copiedTimerRef.current);
       copiedTimerRef.current = setTimeout(() => setCopied(false), 1500);
     } catch {
-      // 클립보드 접근이 막힌 환경(권한 거부 등) — 조용히 무시, 사용자가 직접 선택해 복사할 수 있다.
+      // 인앱 브라우저처럼 클립보드가 막힌 환경에서는 직접 복사하도록 알린다.
+      onFail(true);
     }
   };
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="xs"
-      aria-label={copied ? "계좌 복사됨" : "계좌 복사"}
-      className="h-auto w-auto min-w-0 shrink-0 self-center rounded-lg border-gray-300 bg-transparent p-2 text-gray-500 hover:enabled:border-transparent hover:enabled:bg-gray-600 hover:enabled:text-white hover:enabled:after:opacity-0"
-      onClick={handleCopy}
-    >
-      {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+    <Button variant="outline" size="sm" onClick={handleCopy}>
+      {copied ? "복사했어요" : "계좌 복사"}
     </Button>
+  );
+}
+
+/** 보낼 금액과 계좌. 불러오지 못하면 옛 계좌 대신 다시 불러오게 한다. */
+function PaymentAccount() {
+  const { data: settings, isFetching, refetch } = useSiteSettings();
+  const [copyFailed, setCopyFailed] = useState(false);
+  const payment = settings?.payment;
+
+  if (!payment && isFetching) {
+    return (
+      <div
+        role="status"
+        aria-label="계좌를 불러오고 있어요"
+        className="h-34 animate-pulse rounded-2xl bg-gray-100 motion-reduce:animate-none"
+      />
+    );
+  }
+  if (!payment) {
+    return (
+      <div role="alert" className="flex flex-col items-start gap-4 rounded-2xl bg-gray-100 p-5">
+        <div>
+          <p className="font-bold text-primary-950 text-subheading">계좌를 불러오지 못했어요</p>
+          <p className="mt-1 text-body1 text-gray-700">
+            다시 불러와도 안 보이면 운영진에게 알려 주세요.
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => refetch()}>
+          다시 불러오기
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl bg-gray-100 p-5">
+      <div className="flex items-center justify-between gap-4">
+        <p className="font-bold text-2xl text-primary-950 tracking-dense">
+          {payment.amount.toLocaleString("ko-KR")}원
+        </p>
+        <CopyAccountButton payment={payment} onFail={setCopyFailed} />
+      </div>
+      <p className="mt-3 text-body1 text-primary-950">
+        {payment.bank} {payment.accountNumber}
+      </p>
+      <p className="text-body2 text-gray-700">예금주: {payment.accountHolder}</p>
+      {copyFailed ? (
+        <p role="alert" className="mt-3 text-accent-red text-body2">
+          복사하지 못했어요. 계좌번호를 길게 눌러 복사해 주세요
+        </p>
+      ) : null}
+    </div>
   );
 }
 
 export function PaymentDateStep({ form }: { form: RegisterFormApi }) {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <p className="typo-heading3 typo-bold text-primary-950">회비를 납부해주세요</p>
-        <p className="typo-body2 text-gray-500">아래 계좌로 입금 후, 납부한 날짜를 입력해주세요</p>
-      </div>
+    <div className="flex flex-col gap-8">
+      <StepHeading title="회비를 보내고 날짜를 알려 주세요" />
 
-      <div className="flex flex-col gap-1.5 rounded-2xl border-2 border-solid border-gray-200 p-4.25">
-        <p className="typo-body1 typo-bold text-primary-950">{PAYMENT_AMOUNT_TEXT}</p>
-        <div className="flex items-center justify-between gap-2">
-          <p className="typo-body2 text-gray-700">
-            {PAYMENT_ACCOUNT_TEXT}
-            <br />
-            {PAYMENT_ACCOUNT_HOLDER_TEXT}
-          </p>
-          <CopyAccountButton />
-        </div>
-      </div>
+      <PaymentAccount />
 
-      <form.Field name="paymentDate" validators={{ onBlur: paymentDateSchema }}>
+      <form.Field name="paymentDate" validators={fieldValidators(paymentDateSchema)}>
         {(field) => {
-          const message = field.state.meta.errors[0]?.message;
-          const hasError = field.state.value !== "" && Boolean(message);
+          const message = fieldError(field, paymentDateSchema);
           return (
             <TextField
-              label="납부 날짜"
+              label="보낸 날짜"
               name="paymentDate"
               inputMode="numeric"
               maxLength={10}
@@ -76,14 +114,13 @@ export function PaymentDateStep({ form }: { form: RegisterFormApi }) {
               value={field.state.value}
               onChange={(e) => field.handleChange(formatPaymentDate(e.target.value))}
               onBlur={field.handleBlur}
-              hint={hasError ? message : undefined}
-              state={hasError ? "error" : "default"}
+              hint={message}
+              state={message ? "error" : "default"}
               addon={
                 <Button
                   type="button"
                   variant="outline"
-                  size="md"
-                  className="h-12.75 w-auto min-w-0 shrink-0 rounded-2xl px-4"
+                  size="lg"
                   onClick={() => field.handleChange(todayKstDateString().replaceAll("-", "/"))}
                 >
                   오늘

@@ -78,10 +78,10 @@ export default function MembersPage() {
 
   return (
     <div className="bg-surface-white pb-24">
-      <div className="mx-auto w-full max-w-97.5 px-5 pt-24 pb-16 lg:max-w-330.5 lg:px-37.5">
-        <div className="flex items-end justify-between lg:flex-col lg:items-center lg:gap-2 lg:text-center">
+      <div className="mx-auto w-full max-w-97.5 px-5 pt-24 pb-16 md:max-w-none md:px-10 lg:max-w-330.5 lg:px-37.5">
+        <div className="flex items-end justify-between md:flex-col md:items-center md:gap-2 md:text-center">
           <div>
-            <p className="font-medium text-body1 text-gray-400 leading-normal lg:text-heading3">
+            <p className="font-medium text-body1 text-text-tertiary leading-normal lg:text-heading3">
               Team GameWorks {currentRoster?.year}
             </p>
             <h1 className="font-bold text-2xl text-gray-950 leading-tight tracking-dense lg:text-6xl">
@@ -90,7 +90,7 @@ export default function MembersPage() {
           </div>
 
           <ScrollArrows
-            className="lg:hidden"
+            className="md:hidden"
             prevLabel="이전 카드"
             nextLabel="다음 카드"
             onPrev={() => goToCard("prev")}
@@ -104,7 +104,7 @@ export default function MembersPage() {
       ) : (
         <>
           {/* 모바일: 스와이프가 아닌 화살표로만 전환되는 단일 카드 뷰 — 양옆에 다른 카드가 보이지 않는다 */}
-          <div className="mx-auto w-full max-w-97.5 overflow-hidden px-5 lg:hidden">
+          <div className="mx-auto w-full max-w-97.5 overflow-hidden px-5 md:hidden">
             {(() => {
               const currentExecutive = executives[cardIndex];
               const slideClassName =
@@ -125,15 +125,15 @@ export default function MembersPage() {
             })()}
           </div>
 
-          {/* 데스크탑: 정적 그리드 (Figma web/executives, card-big 420px 기준) */}
-          <div className="mx-auto hidden w-full max-w-330.5 grid-cols-3 gap-8 lg:grid lg:px-37.5">
+          {/* 태블릿 2열, 데스크탑 3열 그리드 (Figma web/executives, card-big 420px 기준) */}
+          <div className="mx-auto hidden w-full max-w-330.5 grid-cols-2 gap-6 px-10 md:grid lg:grid-cols-3 lg:gap-8 lg:px-37.5">
             {executives.map((executive) => (
               <ExecutiveCard key={executive.id} executive={executive} className="w-full" />
             ))}
             <TeamCard {...PRODUCT_TEAM} className="w-full" />
           </div>
 
-          <div className="mx-auto mt-24 w-full max-w-97.5 px-5 lg:max-w-330.5 lg:px-37.5">
+          <div className="mx-auto mt-24 w-full max-w-97.5 px-5 md:max-w-none md:px-10 lg:max-w-330.5 lg:px-37.5">
             <div className="mb-8 flex items-end justify-between">
               <SectionHeading eyebrow="Past GameWorks Executives" title="역대 게임웍스 임원진" />
 
@@ -149,14 +149,14 @@ export default function MembersPage() {
 
             <div
               ref={rosterScrollRef}
-              className="-mx-5 flex snap-x snap-mandatory items-stretch gap-2 overflow-x-auto scroll-smooth px-5 pb-2 scroll-pl-5 scroll-pr-5 scrollbar-none [&::-webkit-scrollbar]:hidden lg:-mx-37.5 lg:gap-6 lg:px-37.5 lg:scroll-pl-37.5 lg:scroll-pr-37.5"
+              className="-mx-5 flex snap-x snap-mandatory items-stretch gap-2 overflow-x-auto scroll-smooth px-5 pb-2 scroll-pl-5 scroll-pr-5 scrollbar-none [&::-webkit-scrollbar]:hidden md:-mx-10 md:gap-6 md:px-10 md:scroll-pl-10 md:scroll-pr-10 lg:-mx-37.5 lg:px-37.5 lg:scroll-pl-37.5 lg:scroll-pr-37.5"
             >
               {pastRosters.map((roster) => (
                 <ExecutiveRosterCard
                   key={roster.year}
                   year={roster.year}
                   executives={roster.executives}
-                  className="w-full shrink-0 snap-start lg:w-88.5"
+                  className="w-full shrink-0 snap-start md:w-88.5"
                 />
               ))}
             </div>

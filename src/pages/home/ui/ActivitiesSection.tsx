@@ -1,142 +1,68 @@
-import { IconPlus } from "@/shared/assets";
-import iconBuddy from "@/shared/assets/icons/activity/buddy.png";
-import iconCoffeechat from "@/shared/assets/icons/activity/coffeechat.png";
-import iconFlow from "@/shared/assets/icons/activity/flow.png";
-import iconIdeathon from "@/shared/assets/icons/activity/ideathon.png";
-import iconMentoring from "@/shared/assets/icons/activity/mentoring.png";
-import iconMt from "@/shared/assets/icons/activity/mt.png";
-import { SectionHeading } from "@/shared/ui";
+import { Plus } from "lucide-react";
+import { Link } from "react-router-dom";
+import { IconArrowRight } from "@/shared/assets";
+import { ROUTES } from "@/shared/config";
 import {
-  ACTIVITY_META,
   ACTIVITY_OVERLAYS,
-  type ActivityId,
   ActivityOverlay,
+  type ActivityOverlayData,
   useActivityOverlayParam,
 } from "./activity-overlay";
-import { glassButtonClass } from "./glassButton";
+import { sectionColumnClass, sectionTitleClass } from "./section";
 
-type Activity = {
-  id: ActivityId;
-  icon: string;
-  headline: string;
-  description: string;
-  buttonLabel: string;
-};
-
-// TODO: 라이팅 확정 필요 (Figma memo — 디자인 통일성을 위해 설명 2줄 유지)
-const ACTIVITIES: Activity[] = [
-  {
-    id: "coffeechat",
-    icon: iconCoffeechat,
-    headline: "현업 이야기를 들어요",
-    description:
-      "현업에서 일하는 선배의 경험을 직접 들어요\n취업과 진로에 대한 고민도 편하게 나눌 수 있어요",
-    buttonLabel: "프로그램 보기",
-  },
-  {
-    id: "buddy",
-    icon: iconBuddy,
-    headline: "미션으로 가까워져요",
-    description:
-      "선배·후배가 한 팀이 되어 미션을 함께해요\n처음 만난 사람과도 자연스럽게 가까워져요",
-    buttonLabel: "활동 사진 보기",
-  },
-  {
-    id: "mentoring",
-    icon: iconMentoring,
-    headline: "경험을 공유하고 배워요",
-    description: "학교 생활, 전공, 소모임까지 —\n먼저 경험한 멘토에게 편하게 질문할 수 있어요",
-    buttonLabel: "프로그램 보기",
-  },
-  {
-    id: "ideathon",
-    icon: iconIdeathon,
-    headline: "아이디어를 구체화해요",
-    description: "팀과 함께 서비스 아이디어를 기획하고,\n멘토와 심사위원에게 직접 피드백을 받아요",
-    buttonLabel: "수상작 보기",
-  },
-  {
-    id: "flow",
-    icon: iconFlow,
-    headline: "서비스로 만들어요",
-    description: "아이디어를 실제 서비스로 발전시키고,\n투자 피칭까지 경험해요",
-    buttonLabel: "수상작 보기",
-  },
-  {
-    id: "mt",
-    icon: iconMt,
-    headline: "추억을 함께 만들어요",
-    description:
-      "1박 2일 동안 함께 시간을 보내며,\n학기 중엔 나누지 못했던 이야기까지 편하게 나눠요",
-    buttonLabel: "활동 사진 보기",
-  },
-];
-
-/** 주요 활동 카드 목록. 상세 자료가 등록된 활동은 버튼으로 상세 모달(overlay/main)을 연다. */
+/** 주요 활동. 이름과 한 줄로 훑고, 궁금한 활동을 누르면 설명이 열린다. */
 export function ActivitiesSection() {
   const { openId, open, close } = useActivityOverlayParam();
   const openOverlay = openId ? ACTIVITY_OVERLAYS[openId] : undefined;
 
   return (
-    <section
-      className="flex min-h-175 items-center bg-surface-white py-16 lg:min-h-225"
-      aria-label="주요 활동"
-    >
-      <div className="mx-auto flex w-full max-w-360 flex-col gap-6 px-6 lg:gap-8 lg:px-37.5">
-        <SectionHeading eyebrow="Activities" title="한 해동안 함께할 주요 활동이에요." />
+    <section className="bg-surface-white py-20 lg:py-28" aria-label="주요 활동">
+      <div className={sectionColumnClass}>
+        <h2 className={sectionTitleClass}>한 해 동안 이런 활동을 함께해요</h2>
 
-        <ul className="-mx-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-2 scrollbar-none [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-2 md:snap-none md:justify-items-center md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3 lg:gap-8">
-          {ACTIVITIES.map((activity) => (
-            <ActivityCard
-              key={activity.id}
-              activity={activity}
-              onOpen={ACTIVITY_OVERLAYS[activity.id] ? () => open(activity.id) : undefined}
-            />
+        <ul className="mt-10 grid md:grid-cols-2 md:gap-x-8 lg:mt-14 lg:grid-cols-3">
+          {Object.values(ACTIVITY_OVERLAYS).map((activity) => (
+            <ActivityItem key={activity.id} activity={activity} onOpen={() => open(activity.id)} />
           ))}
         </ul>
+
+        <Link
+          to={ROUTES.ACTIVITIES}
+          className="mt-4 inline-flex min-h-11 items-center gap-2 font-medium text-primary-600 text-subheading underline-offset-4 hover:underline"
+        >
+          신청할 수 있는 활동 보기
+          <IconArrowRight aria-hidden className="-rotate-90" />
+        </Link>
       </div>
 
-      {openOverlay ? <ActivityOverlay overlay={openOverlay} onClose={close} /> : null}
+      <ActivityOverlay overlay={openOverlay} onClose={close} />
     </section>
   );
 }
 
-function ActivityCard({ activity, onOpen }: { activity: Activity; onOpen?: () => void }) {
+type ActivityItemProps = { activity: ActivityOverlayData; onOpen: () => void };
+
+function ActivityItem({ activity, onOpen }: ActivityItemProps) {
   return (
-    <li className="size-75 shrink-0 snap-center rounded-2xl bg-white p-6 shadow-[0_2px_5px_rgba(0,0,0,0.2)] md:h-auto md:w-full md:max-w-85 lg:rounded-3xl lg:p-8">
-      <div className="flex h-full flex-col items-start justify-between">
-        <div className="flex flex-col items-start gap-4 lg:gap-6">
-          <span className="flex items-center gap-2 rounded-2xl bg-gray-100 px-2 py-1">
-            <img src={activity.icon} alt="" className="size-3.75" />
-            <span className="font-medium text-base text-gray-600 leading-normal">
-              {ACTIVITY_META[activity.id].label}
-            </span>
-          </span>
-
-          <div className="flex flex-col gap-2">
-            <h3 className="font-bold text-xl text-primary-950 leading-normal lg:typo-heading2">
-              {activity.headline}
-            </h3>
-            <p className="whitespace-pre-line font-light text-base text-primary-950 leading-normal tracking-dense">
-              {activity.description}
-            </p>
-          </div>
-        </div>
-
-        {onOpen ? (
+    <li className="group relative flex items-start justify-between gap-4 border-gray-200 border-t py-6 lg:pt-7 lg:pb-12">
+      <div>
+        <h3 className="font-bold text-2xl text-primary-950 leading-snug tracking-dense transition-colors group-hover:text-primary-600">
+          {/* 칸 어디를 눌러도 열린다. */}
           <button
             type="button"
-            onClick={onOpen}
             aria-haspopup="dialog"
-            className={`${glassButtonClass({ variant: "primary" })} gap-2 whitespace-nowrap px-4 py-2 font-bold text-base text-gray-100 leading-normal`}
+            onClick={onOpen}
+            className="cursor-pointer text-left after:absolute after:inset-0"
           >
-            {activity.buttonLabel}
-            <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-gray-100">
-              <IconPlus className="size-2.5 text-primary-400" />
-            </span>
+            {activity.title}
           </button>
-        ) : null}
+        </h3>
+        <p className="mt-2 text-body1 text-gray-700">{activity.headline}</p>
       </div>
+      <Plus
+        aria-hidden
+        className="mt-1.5 size-6 shrink-0 text-gray-700 transition-colors group-hover:text-primary-600"
+      />
     </li>
   );
 }

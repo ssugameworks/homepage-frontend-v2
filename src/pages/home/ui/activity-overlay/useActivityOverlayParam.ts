@@ -15,7 +15,8 @@ const PARAM = "activity";
 export function useActivityOverlayParam() {
   const [searchParams, setSearchParams] = useSearchParams();
   const raw = searchParams.get(PARAM);
-  const openId: ActivityId | null = raw && raw in ACTIVITY_OVERLAYS ? (raw as ActivityId) : null;
+  const openId: ActivityId | null =
+    raw && Object.hasOwn(ACTIVITY_OVERLAYS, raw) ? (raw as ActivityId) : null;
 
   const open = (id: ActivityId) => {
     setSearchParams(
@@ -24,7 +25,7 @@ export function useActivityOverlayParam() {
         next.set(PARAM, id);
         return next;
       },
-      { replace: false }
+      { replace: false, preventScrollReset: true }
     );
   };
 
@@ -35,7 +36,7 @@ export function useActivityOverlayParam() {
         next.delete(PARAM);
         return next;
       },
-      { replace: true }
+      { replace: true, preventScrollReset: true }
     );
   };
 

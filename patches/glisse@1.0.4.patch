@@ -1,0 +1,264 @@
+diff --git a/dist/index.js b/dist/index.js
+index 530c5eac645cb0acced41f320296a4237c39cc55..46ce03d1e508f2efe234bc3ef0b8558a88f83a85 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -529,7 +529,7 @@ function lensField(shape, options, density) {
+ 		const i = (row * columns + column) * 4;
+ 		data[i] = pull.x * pull.amount;
+ 		data[i + 1] = pull.y * pull.amount;
+-		data[i + 2] = Math.max(0, bends(pull));
++		data[i + 2] = 1;
+ 		data[i + 3] = clamp$6(-pull.edge, 0, 1);
+ 	}
+ 	return {
+@@ -2399,7 +2399,7 @@ function build() {
+ 		depth: false,
+ 		stencil: false
+ 	});
+-	const pen = paper.getContext?.("2d");
++	const pen = paper.getContext?.("2d", { willReadFrequently: true });
+ 	if (!gl || !pen) return null;
+ 	const step = (fragment, ...names) => {
+ 		const program = gl.createProgram();
+@@ -2745,15 +2745,19 @@ function scene(source) {
+ 		measured: -1,
+ 		from: new DOMRect(),
+ 		boxes: [],
+-		key: "",
+-		whole: null,
+ 		stop() {}
+ 	};
+ 	const mark = () => {
+ 		made.stale = true;
+ 	};
+ 	const observer = new MutationObserver((records) => {
+-		if (records.some((record) => !(record.target instanceof Element) || !record.target.closest(".lg-drawn"))) mark();
++		const seen = records.filter((record) => !(record.target instanceof Element) || !record.target.closest(".lg-drawn"));
++		if (!seen.length) return;
++		if (seen.every((record) => record.attributeName === "style")) made.settling ||= setTimeout(() => {
++			made.settling = 0;
++			mark();
++		}, 100);
++		else mark();
+ 	});
+ 	observer.observe(source, {
+ 		subtree: true,
+@@ -2771,6 +2775,7 @@ function scene(source) {
+ 	const scheme = matchMedia("(prefers-color-scheme: dark)");
+ 	scheme.addEventListener?.("change", mark);
+ 	made.stop = () => {
++		clearTimeout(made.settling);
+ 		theme.disconnect();
+ 		scheme.removeEventListener?.("change", mark);
+ 		observer.disconnect();
+@@ -2778,9 +2783,6 @@ function scene(source) {
+ 		window.removeEventListener("resize", mark);
+ 		source.removeEventListener("load", mark, true);
+ 		document.fonts?.removeEventListener?.("loadingdone", mark);
+-		const { whole } = made;
+-		if (whole && whole.of === shared) whole.of.gl.deleteTexture(whole.texture);
+-		made.whole = null;
+ 	};
+ 	scenes.set(source, made);
+ 	return made;
+@@ -2792,32 +2794,50 @@ function survey(made, pen) {
+ 	const changed = () => {
+ 		made.version++;
+ 	};
+-	const visit = (element, alpha) => {
++	const visit = (element, alpha, clips) => {
+ 		const style = getComputedStyle(element);
+ 		if (style.display === "none" || element.classList.contains("lg-drawn")) return;
++		if (style.backfaceVisibility === "hidden" && element.getAttribute("aria-hidden") === "true") return;
++		const first = pieces.length;
+ 		alpha *= parseFloat(style.opacity) || 0;
+ 		if (alpha <= 0) return;
+ 		const shown = style.visibility !== "hidden";
+ 		if (shown) boxes$1(element, style, alpha, changed, pieces);
++		for (let i = first; i < pieces.length; i++) pieces[i].clips = clips;
+ 		if (element instanceof SVGSVGElement) return;
+-		for (const child of element.childNodes) if (child instanceof Element) visit(child, alpha);
+-		else if (shown && child instanceof Text) text(child, element, style, alpha, pen, pieces);
++		const within = /hidden|clip|auto|scroll/.test(`${style.overflowX} ${style.overflowY}`) ? [...clips, element] : clips;
++		for (const child of element.childNodes) if (child instanceof Element) visit(child, alpha, within);
++		else if (shown && child instanceof Text) {
++			const before = pieces.length;
++			text(child, element, style, alpha, pen, pieces);
++			for (let i = before; i < pieces.length; i++) pieces[i].clips = within;
++		}
+ 	};
+-	visit(made.source, 1);
++	visit(made.source, 1, []);
+ }
+ function measure(made, frame, pen) {
+ 	if (made.measured === frame) return;
+ 	made.measured = frame;
+ 	if (made.stale) survey(made, pen);
+ 	const from = made.from = made.source.getBoundingClientRect();
+-	let key = `${made.version}`;
++	const rects = /* @__PURE__ */ new Map();
+ 	made.boxes = made.pieces.map((piece) => {
+-		const box = piece.element.getBoundingClientRect();
+-		key += `|${(box.x - from.x).toFixed(2)},${(box.y - from.y).toFixed(2)},${box.width.toFixed(2)},${box.height.toFixed(2)}`;
+-		if (piece.live) key += `,${piece.live()}`;
++		let box = rects.get(piece.element);
++		if (!box) rects.set(piece.element, box = piece.element.getBoundingClientRect());
+ 		return box;
+ 	});
+-	made.key = key;
++}
++const apart = (box, near) => box.right < near.left || box.left > near.right || box.bottom < near.top || box.top > near.bottom;
++/** What lies under a lens, as text: it changes only when that part of the page does. */
++function keyOf(made, near) {
++	let key = `${made.version}`;
++	made.pieces.forEach((piece, i) => {
++		const box = made.boxes[i];
++		if (apart(box, near)) return;
++		key += `|${i},${box.x.toFixed(2)},${box.y.toFixed(2)},${box.width.toFixed(2)},${box.height.toFixed(2)}`;
++		if (piece.live) key += `,${piece.live()}`;
++	});
++	return key;
+ }
+ function readable(media) {
+ 	const probe = document.createElement("canvas");
+@@ -2848,9 +2868,18 @@ function paintInto(on, made, target, left, top, density, across, down, near) {
+ 		pen.clip();
+ 		made.pieces.forEach((piece, i) => {
+ 			const box = made.boxes[i];
+-			if (near && (box.right < near.left || box.left > near.right || box.bottom < near.top || box.top > near.bottom)) return;
++			if (near && apart(box, near)) return;
+ 			pen.globalAlpha = piece.alpha;
++			if (!piece.clips?.length) return piece.paint(pen, box);
++			pen.save();
++			for (const clip of piece.clips) {
++				const edge = clip.getBoundingClientRect();
++				pen.beginPath();
++				pen.rect(edge.x, edge.y, edge.width, edge.height);
++				pen.clip();
++			}
+ 			piece.paint(pen, box);
++			pen.restore();
+ 		});
+ 		pen.restore();
+ 	};
+@@ -2875,32 +2904,6 @@ function paintInto(on, made, target, left, top, density, across, down, near) {
+ 		}
+ 	}
+ }
+-const WHOLE = 1 << 23;
+-function paintWhole(on, made, density) {
+-	const { width, height } = made.from;
+-	if (!width || !height || made.pieces.some((piece) => piece.live)) return null;
+-	const finest = Math.min(density, on.largest / Math.max(width, height), Math.sqrt(WHOLE / (width * height)));
+-	if (finest < Math.min(density, 2)) return null;
+-	const key = `${made.key}|${finest}`;
+-	let whole = made.whole;
+-	if (whole?.of === on && whole.key === key) return whole;
+-	if (whole?.of !== on) whole = made.whole = {
+-		texture: texture(on.gl),
+-		of: on,
+-		key: "",
+-		density: 0,
+-		across: 0,
+-		down: 0
+-	};
+-	whole.key = "";
+-	whole.density = finest;
+-	whole.across = Math.ceil(width * finest);
+-	whole.down = Math.ceil(height * finest);
+-	if (!paintInto(on, made, whole.texture, made.from.x, made.from.y, finest, whole.across, whole.down, null)) return null;
+-	on.paper.width = on.paper.height = 0;
+-	whole.key = key;
+-	return whole;
+-}
+ const lenses = /* @__PURE__ */ new Set();
+ let ticking = 0;
+ let frames = 0;
+@@ -3017,9 +3020,12 @@ function createDrawnLens(glass, content, options) {
+ 		const tint = finished.backgroundColor;
+ 		const { gain, saturation } = finishOf(finished);
+ 		const from = made.from;
++		const near = new DOMRect(at.x - margin, at.y - margin, at.width + 2 * margin, at.height + 2 * margin);
+ 		const key = [
+-			(at.x - from.x).toFixed(2),
+-			(at.y - from.y).toFixed(2),
++			at.x.toFixed(2),
++			at.y.toFixed(2),
++			Math.max(from.y, near.top).toFixed(2),
++			Math.min(from.bottom, near.bottom).toFixed(2),
+ 			at.width.toFixed(2),
+ 			at.height.toFixed(2),
+ 			density,
+@@ -3030,30 +3036,18 @@ function createDrawnLens(glass, content, options) {
+ 			gain,
+ 			saturation,
+ 			fieldKey,
+-			made.key
++			keyOf(made, near)
+ 		].join("|");
+ 		if (key === last) return;
+ 		last = key;
+ 		const { gl, pen } = on;
+-		let under;
+-		let span;
+-		let origin;
+-		let finer = 1;
+-		const whole = paintWhole(on, made, density);
+-		if (whole) {
+-			under = whole.texture;
+-			span = [whole.across, whole.down];
+-			origin = [(at.x - from.x) * whole.density, (at.y - from.y) * whole.density];
+-			finer = whole.density / density;
+-		} else {
+-			const across = Math.ceil((at.width + 2 * margin) * density);
+-			const down = Math.ceil((at.height + 2 * margin) * density);
+-			const near = new DOMRect(at.x - margin, at.y - margin, at.width + 2 * margin, at.height + 2 * margin);
+-			if (!paintInto(on, made, on.under, near.x, near.y, density, across, down, near)) return;
+-			under = on.under;
+-			span = [across, down];
+-			origin = [margin * density, margin * density];
+-		}
++		const across = Math.ceil((at.width + 2 * margin) * density);
++		const down = Math.ceil((at.height + 2 * margin) * density);
++		if (!paintInto(on, made, on.under, near.x, near.y, density, across, down, near)) return;
++		const under = on.under;
++		const span = [across, down];
++		const origin = [margin * density, margin * density];
++		const finer = 1;
+ 		const width = Math.round(at.width * density);
+ 		const height = Math.round(at.height * density);
+ 		if (on.canvas.width < width || on.canvas.height < height) {
+@@ -3170,6 +3164,15 @@ const GLASS = {
+ 	bezel: true,
+ 	paintsLight: true
+ };
++/** GLASS, with the band that bends as wide as the element's --lg-glass-depth says: 1 reaches the middle. */
++function deepened(element) {
++	const share = parseFloat(getComputedStyle(element).getPropertyValue("--lg-glass-depth"));
++	return Number.isFinite(share) ? {
++		...GLASS,
++		depth: Math.max(0, Math.min(1, share)) / 2,
++		maxDepth: void 0
++	} : GLASS;
++}
+ const clamp$4 = (value, min, max) => Math.min(max, Math.max(min, value));
+ const RIM_WIDTH = 1.22;
+ const EDGE_WIDTH = .5;
+@@ -3803,7 +3806,7 @@ function bend(element, source) {
+ 			}
+ 		};
+ 	};
+-	const plain = () => drawsLens() ? createDrawnLens(element, source, GLASS) : filter();
++	const plain = () => drawsLens() ? createDrawnLens(element, source, deepened(element)) : filter();
+ 	const lens = whole ? createOpticLens(element, source, GLASS, { instead: plain }) : plain();
+ 	let started = false;
+ 	if (whole && element.offsetWidth) {
+@@ -3885,7 +3888,7 @@ function useRefraction(ref, selection = false, bendsBackdrop = true) {
+ 		const over = (source) => source ? bend(element, source) : refitting(element, () => {
+ 			paintRim(element);
+ 			if (bendsBackdrop && !flat(element) && refractsBackdrop() && whole.offsetWidth * whole.offsetHeight <= VAST) {
+-				fitBackdropLens(element, GLASS, whole);
++				fitBackdropLens(element, deepened(element), whole);
+ 				across = whole.offsetWidth;
+ 				down = whole.offsetHeight;
+ 			} else {

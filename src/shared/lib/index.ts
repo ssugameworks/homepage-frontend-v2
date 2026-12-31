@@ -2,6 +2,8 @@ export { todayKstDateString } from "./date";
 export { useCarousel, useInView } from "./hooks";
 export { smoothScrollTo } from "./scroll";
 export {
+  fieldError,
+  fieldValidators,
   formatPaymentDate,
   formatStudentId,
   isValidPaymentDate,

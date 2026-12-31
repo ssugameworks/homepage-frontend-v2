@@ -1,26 +1,39 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { tv } from "tailwind-variants";
 import { smoothScrollTo } from "@/shared/lib";
+import { GlassLayer } from "@/shared/ui";
 
 type Mode = "down" | "up";
 
+/** 가입 안내 구간 위에 멈출 때 남기는 간격 */
 const DOCK_MARGIN = 40;
+/** 떠 있을 때 화면 아래와의 간격. 버튼의 bottom-13.25와 같은 값이다. */
+const FLOATING_BOTTOM = 53;
 
 const indicator = tv({
   slots: {
     button: [
       // mobile은 히어로 안에 별도로 고정 없이 보여주므로(HeroSection 참고) 여기선 태블릿(md) 이상만 담당한다.
-      "fixed right-10 bottom-13.25 z-40 hidden size-15 cursor-pointer items-center justify-center rounded-full border-0 p-0 shadow-[0_4px_16px_rgba(0,0,0,0.18)] transition-colors duration-300 md:flex",
+      // 열린 모바일 메뉴가 버튼을 덮도록 헤더(z-40)보다 한 층 아래에 둔다.
+      "fixed right-10 bottom-13.25 z-30 hidden size-15 cursor-pointer isolate items-center justify-center rounded-full border-0 bg-transparent p-0 transition-[color,box-shadow] duration-300 md:flex",
     ],
     icon: "block transition-transform duration-300 motion-reduce:animate-none md:size-6.75",
   },
   variants: {
     mode: {
-      // 최상단(down 모드) — 어두운 히어로 위라 반투명 배경 + 흰 아이콘, 애니메이션으로 스크롤을 유도한다.
-      down: { button: "bg-white/15 backdrop-blur-sm", icon: "text-white animate-bounce" },
-      // 스크롤한 뒤(up 모드) — 밝은 배경 위를 지나가므로 채워진 흰 배경 + 진한 아이콘으로 대비를 확보한다.
-      up: { button: "bg-white", icon: "text-primary-950 rotate-180" },
+      // 최상단(down 모드) — 애니메이션으로 스크롤을 유도한다.
+      down: { icon: "animate-bounce" },
+      up: { icon: "rotate-180" },
+    },
+    /** 버튼 뒤에 어두운 구간이 있으면 true. 유리는 그대로 두고 아이콘과 그림자만 맞춘다. */
+    isDark: {
+      true: { button: "text-white shadow-[0_4px_16px_rgba(0,0,0,0.18)]" },
+      false: {
+        button:
+          "text-primary-950 shadow-[0_0_0_1px_rgba(0,11,26,0.06),0_6px_20px_rgba(0,11,26,0.12)]",
+      },
     },
   },
   defaultVariants: {
@@ -33,11 +46,12 @@ const indicator = tv({
  * - [⬇ down-filled] 히어로에서 노출
  * - [⬆ top-filled] position: fixed, down-filled와 동일한 위치, 항상 노출
  *
- * 문서 하단(푸터) 근처에서는 fixed 위치를 유지하면 푸터 위에 겹쳐 보이므로,
- * 그 구간에서는 absolute로 전환해 푸터 바로 위에 도킹시킨다.
+ * 마지막 가입 안내 구간부터는 그 구간의 버튼만 보이도록,
+ * absolute로 전환해 구간 바로 위에 멈춰 세운다.
  */
 export function ScrollIndicator() {
   const [mode, setMode] = useState<Mode>("down");
+  const [isDark, setIsDark] = useState(true);
   const [dockTop, setDockTop] = useState<number | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -55,11 +69,22 @@ export function ScrollIndicator() {
         setMode(heroBottom > buttonTop ? "down" : "up");
       }
 
-      const footer = document.querySelector("footer");
-      if (footer && button) {
-        const footerTop = footer.getBoundingClientRect().top + y;
-        const wouldOverlapFooter = y + window.innerHeight >= footerTop + button.offsetHeight;
-        setDockTop(wouldOverlapFooter ? footerTop - button.offsetHeight - DOCK_MARGIN : null);
+      if (button) {
+        const { top, height } = button.getBoundingClientRect();
+        const middle = top + height / 2;
+        setIsDark(
+          [...document.querySelectorAll('[data-header-tone="dark"]')].some((section) => {
+            const rect = section.getBoundingClientRect();
+            return rect.top <= middle && rect.bottom > middle;
+          })
+        );
+      }
+
+      const lastCall = document.querySelector<HTMLElement>('[aria-label="가입 안내"]');
+      if (lastCall && button) {
+        const limit = lastCall.getBoundingClientRect().top + y - button.offsetHeight - DOCK_MARGIN;
+        const floatingTop = y + window.innerHeight - FLOATING_BOTTOM - button.offsetHeight;
+        setDockTop(floatingTop > limit ? limit : null);
       }
     };
 
@@ -76,9 +101,10 @@ export function ScrollIndicator() {
     smoothScrollTo(mode === "down" ? window.innerHeight : 0);
   };
 
-  const { button, icon } = indicator({ mode });
+  const { button, icon } = indicator({ mode, isDark });
 
-  return (
+  // 본문 밖에 그려야 Safari에서도 유리가 뒤의 본문을 굴절시킨다. LIVE_BACKDROP_PROPS 참고
+  return createPortal(
     <button
       ref={buttonRef}
       type="button"
@@ -87,7 +113,9 @@ export function ScrollIndicator() {
       style={dockTop !== null ? { position: "absolute", top: dockTop, bottom: "auto" } : undefined}
       className={button()}
     >
+      <GlassLayer tone={isDark ? "clear" : "lightClear"} />
       <ChevronDown className={icon()} />
-    </button>
+    </button>,
+    document.body
   );
 }

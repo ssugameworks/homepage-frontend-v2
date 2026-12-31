@@ -2,8 +2,9 @@ import { type AnyFormApi, useStore } from "@tanstack/react-form";
 import { debounce } from "es-toolkit";
 import { AnimatePresence, motion } from "framer-motion";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Button } from "@/shared/ui";
-import { FormCard } from "./FormCard";
+import { describeError } from "@/shared/api";
+import { Button, FormNotice, type FormNoticeProps } from "@/shared/ui";
+import { formColumnClass } from "./formColumn";
 import {
   mergeSavedValues,
   type PersistedProgress,
@@ -17,16 +18,6 @@ import type { StepDefinition } from "./types";
 /** 매 키 입력마다 sessionStorage에 쓰지 않도록, 입력이 잠깐 멈췄을 때만 저장한다. */
 const PERSIST_DEBOUNCE_MS = 400;
 
-// 데스크톱 버튼 스타일(Button의 size 프리셋: h-14/rounded-2xl/px-8/py-3.5)을 모바일까지 그대로 쓴다.
-// 텍스트 스타일만 typo-subheading/typo-bold로 통일해서 강제한다.
-const ctaTextClass = "typo-subheading! typo-bold!";
-
-const ctaButtonClass = ctaTextClass;
-
-// "이전/다음" 버튼 쌍은 Button size="lg"의 기본 폭(w-50, 200px 고정)을 쓰면 좁은 화면에서
-// 두 버튼이 나란히 못 들어가고 넘친다. 폭만은 화면 크기에 맞게 유동적으로 둔다.
-const pairButtonClass = `w-auto flex-1 ${ctaTextClass}`;
-
 const stepVariants = {
   enter: (direction: 1 | -1) => ({ opacity: 0, x: direction * 16 }),
   center: { opacity: 1, x: 0 },
@@ -36,10 +27,14 @@ const stepVariants = {
 type FormWizardProps<TFormApi extends AnyFormApi> = {
   form: TFormApi;
   steps: StepDefinition<TFormApi>[];
-  title: ReactNode;
+  /** 무엇을 신청하는 폼인지. 질문이 주인공이므로 위에 작게 보여 준다. */
+  title: string;
   completeSlot: ReactNode;
   submitLabel?: string;
-  completeLabel?: string;
+  /** 완료 화면의 버튼. onFinish로 어디에 가는지 알 수 있게 쓴다. */
+  completeLabel: string;
+  /** 제출에 실패했을 때 보여 줄 제목. 서버가 이유를 알려 주면 그 문구를 대신 쓴다. */
+  submitErrorTitle: string;
   /** sessionStorage에 진행 상황(스텝+입력값)을 저장할 때 쓰는 키. 폼마다 고유해야 함. */
   storageKey: string;
   /** Called once, right before moving into the complete step. Throw to stay on the last step and show the error. */
@@ -56,7 +51,8 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   title,
   completeSlot,
   submitLabel = "제출하기",
-  completeLabel = "다음",
+  completeLabel,
+  submitErrorTitle,
   storageKey,
   onComplete,
   onFinish,
@@ -69,7 +65,10 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   });
   const [direction, setDirection] = useState<1 | -1>(1);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<FormNoticeProps | null>(null);
+  // 답하지 않은 채 "다음"을 누른 스텝. 답을 채우거나 스텝을 옮기면 안내도 사라진다.
+  const [attemptedStepId, setAttemptedStepId] = useState<string | null>(null);
+  const columnRef = useRef<HTMLDivElement>(null);
   const [retryCount, setRetryCount] = useState(0);
   const values = useStore(form.store, (state) => state.values);
 
@@ -111,6 +110,8 @@ export function FormWizard<TFormApi extends AnyFormApi>({
 
   const goPrev = () => {
     if (stepIndex === "complete") return;
+    setSubmitError(null);
+    setAttemptedStepId(null);
     if (isFirstStep) {
       persistProgress.cancel();
       sessionStorage.removeItem(storageKey);
@@ -121,13 +122,31 @@ export function FormWizard<TFormApi extends AnyFormApi>({
     setStepIndex(stepIndex - 1);
   };
 
+  /** 막힌 이유를 보여 주고, 고쳐야 할 첫 칸으로 옮겨 준다. */
+  const showIncomplete = async (stepId: string) => {
+    setAttemptedStepId(stepId);
+    await form.validateAllFields("submit");
+    requestAnimationFrame(() => {
+      const invalid = columnRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      const target = invalid?.matches("input, textarea")
+        ? invalid
+        : invalid?.querySelector("input");
+      target?.focus();
+    });
+  };
+
   const goNext = async () => {
     if (stepIndex === "complete") {
       onFinish();
       return;
     }
-    if (!currentStep?.canProceed(values)) return;
+    if (submitting || !currentStep) return;
+    if (!currentStep.canProceed(values)) {
+      await showIncomplete(currentStep.id);
+      return;
+    }
 
+    setAttemptedStepId(null);
     setDirection(1);
 
     if (isLastStep) {
@@ -139,7 +158,11 @@ export function FormWizard<TFormApi extends AnyFormApi>({
         sessionStorage.removeItem(storageKey);
         setStepIndex("complete");
       } catch (err) {
-        setSubmitError(err instanceof Error ? err.message : "제출에 실패했어요");
+        const { title: reason, description } = describeError(err, submitErrorTitle);
+        setSubmitError({
+          title: reason,
+          description: description && `${description} 입력한 내용은 그대로 있어요.`,
+        });
         setRetryCount((n) => n + 1);
       } finally {
         setSubmitting(false);
@@ -150,79 +173,72 @@ export function FormWizard<TFormApi extends AnyFormApi>({
     setStepIndex(stepIndex + 1);
   };
 
-  const nextEnabled =
-    stepIndex === "complete" || (Boolean(currentStep?.canProceed(values)) && !submitting);
-  const nextLabel = isLastStep ? (submitting ? "제출 중…" : submitLabel) : "다음";
-
-  const footer =
-    stepIndex === "complete" ? (
-      <Button size="xl" fullWidth className={ctaButtonClass} onClick={goNext}>
-        {completeLabel}
-      </Button>
-    ) : isFirstStep ? (
-      <Button
-        size="xl"
-        fullWidth
-        className={ctaButtonClass}
-        disabled={!nextEnabled}
-        onClick={goNext}
-      >
-        {nextLabel}
-      </Button>
-    ) : (
-      <div className="flex items-center justify-between gap-4">
-        <Button
-          size="lg"
-          variant="outline"
-          className={`${pairButtonClass} font-bold`}
-          onClick={goPrev}
-        >
-          이전
-        </Button>
-        <Button
-          size="lg"
-          className={`${pairButtonClass} font-bold`}
-          disabled={!nextEnabled}
-          onClick={goNext}
-        >
-          {nextLabel}
-        </Button>
-      </div>
-    );
+  const incomplete =
+    currentStep?.incompleteMessage &&
+    attemptedStepId === currentStep.id &&
+    !currentStep.canProceed(values)
+      ? { title: currentStep.incompleteMessage }
+      : null;
+  const notice = incomplete ?? submitError;
+  const nextLabel = isLastStep
+    ? submitting
+      ? "제출 중…"
+      : submitError
+        ? "다시 제출하기"
+        : submitLabel
+    : "다음";
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-6 py-22 short:py-8">
-      <div className="flex w-full max-w-130 flex-col items-center gap-4">
-        {title}
-
-        <FormCard
-          footer={footer}
-          className={stepIndex === "complete" ? "h-112 min-h-0" : undefined}
-        >
+    <div className={formColumnClass} ref={columnRef}>
+      <div className={stepIndex === "complete" ? "sr-only" : undefined}>
+        <div className="flex items-baseline justify-between gap-4 text-body2 text-gray-700">
+          <h1 className="min-w-0 truncate font-medium">{title}</h1>
           {showProgress ? (
-            <StepIndicator step={progressStep} total={progressTotal} className="mb-6" />
-          ) : null}
-
-          <AnimatePresence mode="wait" initial={false} custom={direction}>
-            <motion.div
-              key={stepIndex}
-              custom={direction}
-              variants={stepVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.2, ease: "easeOut" }}
-            >
-              {stepIndex === "complete" ? completeSlot : currentStep?.render(form, { retryCount })}
-            </motion.div>
-          </AnimatePresence>
-
-          {submitError ? (
-            <p className="mt-4 typo-body2 text-accent-red" role="alert">
-              {submitError}
+            <p aria-hidden className="shrink-0 tabular-nums">
+              {progressStep}/{progressTotal}
             </p>
           ) : null}
-        </FormCard>
+        </div>
+        {showProgress ? (
+          <StepIndicator step={progressStep} total={progressTotal} className="mt-3" />
+        ) : null}
+      </div>
+
+      {/* 스텝마다 내용 길이가 달라도 버튼이 크게 움직이지 않도록 높이를 확보해 둔다. */}
+      <div className="pt-10 lg:min-h-72 lg:pt-14">
+        <AnimatePresence mode="wait" initial={false} custom={direction}>
+          <motion.div
+            key={stepIndex}
+            custom={direction}
+            variants={stepVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          >
+            {stepIndex === "complete" ? completeSlot : currentStep?.render(form, { retryCount })}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <div className="mt-auto pt-10 lg:mt-0">
+        {notice ? <FormNotice {...notice} /> : null}
+        <div className="flex items-center">
+          {stepIndex === "complete" ? null : (
+            <Button
+              size="lg"
+              variant="ghost"
+              className="-mr-2 -ml-8"
+              disabled={submitting}
+              onClick={goPrev}
+            >
+              이전
+            </Button>
+          )}
+          <Button size="lg" className="flex-1" disabled={submitting} onClick={goNext}>
+            {stepIndex === "complete" ? completeLabel : nextLabel}
+          </Button>
+        </div>
       </div>
     </div>
   );

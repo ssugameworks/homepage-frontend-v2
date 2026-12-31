@@ -5,6 +5,8 @@ export const ROUTES = {
   MEMBERS: "/members",
   REGISTER: "/register",
   APPLY_FORM: "/apply/:slug",
+  /** 운영진용. 메뉴에는 넣지 않고 노션에서 링크로 들어온다. */
+  ACTIVITY_PREVIEW: "/preview/:id",
   CONTACT: "/contact",
   PRIVACY: "/privacy",
 } as const;

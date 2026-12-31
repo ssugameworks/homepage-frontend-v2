@@ -21,8 +21,11 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--color-background);
+    background-color: var(--color-surface-white);
     color: var(--color-foreground);
+    /* 한국어는 단어 단위로 줄을 바꾸고, 긴 주소처럼 끊을 곳이 없을 때만 중간에서 끊는다. */
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 
   img,

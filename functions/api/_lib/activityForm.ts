@@ -71,17 +71,26 @@ export function toActivityFieldSpec(row: NotionPage): ActivityFieldSpec {
   };
 }
 
-export async function getActivityFieldSpecs(
+/** 활동 페이지 안의 질문 DB를 순서대로 읽는다. 질문 DB가 없으면 빈 배열이다. */
+export async function getActivityFieldRows(
   env: Env,
   activityPageId: string
-): Promise<ActivityFieldSpec[]> {
+): Promise<NotionPage[]> {
   const dataSourceId = await findChildDataSourceId(env, activityPageId);
   if (!dataSourceId) return [];
 
   const { results } = await queryDataSource(env, dataSourceId, {
     sorts: [{ property: "순서", direction: "ascending" }],
   });
-  return results.map(toActivityFieldSpec);
+  return results;
+}
+
+export async function getActivityFieldSpecs(
+  env: Env,
+  activityPageId: string
+): Promise<ActivityFieldSpec[]> {
+  const rows = await getActivityFieldRows(env, activityPageId);
+  return rows.map(toActivityFieldSpec);
 }
 
 function isBlank(value: unknown) {
