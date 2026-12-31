@@ -40,15 +40,19 @@ export function PastTimeline({ activities }: { activities: ActivityListItem[] })
                 >
                   <span aria-hidden className={marker({ latest })} />
                   <div className="min-w-0">
-                    <p className="text-body2 text-gray-700 lg:text-body1">
-                      {formatActivityDays(activity)}
-                    </p>
-                    <h4 className="mt-1 break-keep font-bold text-primary-950 text-subheading leading-snug lg:text-heading3">
+                    {activity.activityStartDate ? (
+                      <p className="mb-1 text-body2 text-gray-700 lg:text-body1">
+                        {formatActivityDays(activity)}
+                      </p>
+                    ) : null}
+                    <h4 className="break-keep font-bold text-primary-950 text-subheading leading-snug lg:text-heading3">
                       {activity.title}
                     </h4>
-                    <p className="mt-1 text-body2 text-gray-700 lg:text-body1">
-                      {activity.location}
-                    </p>
+                    {activity.location ? (
+                      <p className="mt-1 text-body2 text-gray-700 lg:text-body1">
+                        {activity.location}
+                      </p>
+                    ) : null}
                   </div>
                   {activity.imageUrl ? (
                     <ActivityPoster

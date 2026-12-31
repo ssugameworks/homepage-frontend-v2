@@ -2,7 +2,7 @@ import { IconLogoMark } from "@/shared/assets";
 
 type ActivityPosterProps = {
   imageUrl: string;
-  /** 너비와 모서리. 비율은 인스타그램 게시물과 같은 4:5로 고정한다. */
+  /** 너비와 모서리. 비율은 인스타그램 게시물과 같은 4:5이고, self-stretch를 주면 옆 내용만큼 늘어난다. */
   className?: string;
 };
 

@@ -8,7 +8,7 @@ export function ActivityListSkeleton() {
       aria-label="활동을 불러오는 중이에요"
       className="flex gap-4 py-6 md:gap-6 lg:gap-8 lg:py-8"
     >
-      <div className={`aspect-4/5 w-24 shrink-0 md:w-30 lg:w-40 ${bar}`} />
+      <div className={`aspect-4/5 w-28 shrink-0 md:w-30 lg:w-40 ${bar}`} />
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-3">
         <div className={`h-4 w-40 max-w-full ${bar}`} />
         <div className={`h-7 w-72 max-w-full ${bar}`} />

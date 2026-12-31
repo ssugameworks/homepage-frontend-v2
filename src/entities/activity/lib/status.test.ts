@@ -35,6 +35,16 @@ describe("활동 상태", () => {
     );
   });
 
+  it("날짜를 하나도 정하지 않은 활동은 지난 활동이 아니다", () => {
+    const undated = {
+      applyStartDate: "",
+      applyEndDate: "",
+      activityStartDate: "",
+      activityEndDate: "",
+    };
+    expect(isPastActivity(activity("a", undated), TODAY)).toBe(false);
+  });
+
   it("신청할 수 있는 활동을 마감순으로 먼저 놓는다", () => {
     const sorted = sortUpcoming(
       [

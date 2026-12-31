@@ -9,8 +9,12 @@ export function getApplyStatus(activity: ActivityListItem, today: string): Apply
   return activity.applyStartDate > today ? "before" : "open";
 }
 
-/** 신청도 활동도 끝났으면 true. 신청만 끝나고 활동이 남았으면 아직 지난 활동이 아니다. */
+/**
+ * 신청도 활동도 끝났으면 true. 신청만 끝나고 활동이 남았으면 아직 지난 활동이 아니다.
+ * 날짜를 하나도 정하지 않은 활동은 예정된 활동으로 본다.
+ */
 export function isPastActivity(activity: ActivityListItem, today: string): boolean {
+  if (!activity.applyEndDate && !activity.activityEndDate) return false;
   return activity.applyEndDate < today && activity.activityEndDate < today;
 }
 

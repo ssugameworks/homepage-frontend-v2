@@ -115,13 +115,14 @@ export default function ActivitiesPage() {
 
   const renderTitle = () => {
     if (filter === "past") return "지난 활동";
-    if (activities && openCount === 0) return "지금 신청할 수 있는 활동이 없어요";
+    if (activities && openCount === 0) return "모집 중인 활동이 없어요";
     return (
       <>
-        지금 신청할 수 있는 활동
+        모집 중인 활동
         {activities ? (
           <span className="ml-2 text-primary-600">
-            <NumberFlow value={openCount} suffix="개" />
+            {/* 숫자가 구르는 동안 쓰는 위아래 여백이 제목 줄을 높이지 않게 상쇄한다. */}
+            <NumberFlow value={openCount} suffix="개" className="-my-[0.25em]" />
           </span>
         ) : null}
       </>
