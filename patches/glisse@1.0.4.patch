@@ -1,0 +1,95 @@
+diff --git a/dist/index.js b/dist/index.js
+index 530c5eac645cb0acced41f320296a4237c39cc55..1876406dbebac66335b6d0a5a8ca05f044f78b76 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -529,7 +529,7 @@ function lensField(shape, options, density) {
+ 		const i = (row * columns + column) * 4;
+ 		data[i] = pull.x * pull.amount;
+ 		data[i + 1] = pull.y * pull.amount;
+-		data[i + 2] = Math.max(0, bends(pull));
++		data[i + 2] = 1;
+ 		data[i + 3] = clamp$6(-pull.edge, 0, 1);
+ 	}
+ 	return {
+@@ -2792,18 +2792,26 @@ function survey(made, pen) {
+ 	const changed = () => {
+ 		made.version++;
+ 	};
+-	const visit = (element, alpha) => {
++	const visit = (element, alpha, clips) => {
+ 		const style = getComputedStyle(element);
+ 		if (style.display === "none" || element.classList.contains("lg-drawn")) return;
++		if (style.backfaceVisibility === "hidden" && element.getAttribute("aria-hidden") === "true") return;
++		const first = pieces.length;
+ 		alpha *= parseFloat(style.opacity) || 0;
+ 		if (alpha <= 0) return;
+ 		const shown = style.visibility !== "hidden";
+ 		if (shown) boxes$1(element, style, alpha, changed, pieces);
++		for (let i = first; i < pieces.length; i++) pieces[i].clips = clips;
+ 		if (element instanceof SVGSVGElement) return;
+-		for (const child of element.childNodes) if (child instanceof Element) visit(child, alpha);
+-		else if (shown && child instanceof Text) text(child, element, style, alpha, pen, pieces);
++		const within = /hidden|clip|auto|scroll/.test(`${style.overflowX} ${style.overflowY}`) ? [...clips, element] : clips;
++		for (const child of element.childNodes) if (child instanceof Element) visit(child, alpha, within);
++		else if (shown && child instanceof Text) {
++			const before = pieces.length;
++			text(child, element, style, alpha, pen, pieces);
++			for (let i = before; i < pieces.length; i++) pieces[i].clips = within;
++		}
+ 	};
+-	visit(made.source, 1);
++	visit(made.source, 1, []);
+ }
+ function measure(made, frame, pen) {
+ 	if (made.measured === frame) return;
+@@ -2850,7 +2858,16 @@ function paintInto(on, made, target, left, top, density, across, down, near) {
+ 			const box = made.boxes[i];
+ 			if (near && (box.right < near.left || box.left > near.right || box.bottom < near.top || box.top > near.bottom)) return;
+ 			pen.globalAlpha = piece.alpha;
++			if (!piece.clips?.length) return piece.paint(pen, box);
++			pen.save();
++			for (const clip of piece.clips) {
++				const edge = clip.getBoundingClientRect();
++				pen.beginPath();
++				pen.rect(edge.x, edge.y, edge.width, edge.height);
++				pen.clip();
++			}
+ 			piece.paint(pen, box);
++			pen.restore();
+ 		});
+ 		pen.restore();
+ 	};
+@@ -3170,6 +3187,15 @@ const GLASS = {
+ 	bezel: true,
+ 	paintsLight: true
+ };
++/** GLASS, with the band that bends as wide as the element's --lg-glass-depth says: 1 reaches the middle. */
++function deepened(element) {
++	const share = parseFloat(getComputedStyle(element).getPropertyValue("--lg-glass-depth"));
++	return Number.isFinite(share) ? {
++		...GLASS,
++		depth: Math.max(0, Math.min(1, share)) / 2,
++		maxDepth: void 0
++	} : GLASS;
++}
+ const clamp$4 = (value, min, max) => Math.min(max, Math.max(min, value));
+ const RIM_WIDTH = 1.22;
+ const EDGE_WIDTH = .5;
+@@ -3803,7 +3829,7 @@ function bend(element, source) {
+ 			}
+ 		};
+ 	};
+-	const plain = () => drawsLens() ? createDrawnLens(element, source, GLASS) : filter();
++	const plain = () => drawsLens() ? createDrawnLens(element, source, deepened(element)) : filter();
+ 	const lens = whole ? createOpticLens(element, source, GLASS, { instead: plain }) : plain();
+ 	let started = false;
+ 	if (whole && element.offsetWidth) {
+@@ -3885,7 +3911,7 @@ function useRefraction(ref, selection = false, bendsBackdrop = true) {
+ 		const over = (source) => source ? bend(element, source) : refitting(element, () => {
+ 			paintRim(element);
+ 			if (bendsBackdrop && !flat(element) && refractsBackdrop() && whole.offsetWidth * whole.offsetHeight <= VAST) {
+-				fitBackdropLens(element, GLASS, whole);
++				fitBackdropLens(element, deepened(element), whole);
+ 				across = whole.offsetWidth;
+ 				down = whole.offsetHeight;
+ 			} else {

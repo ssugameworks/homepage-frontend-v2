@@ -9,7 +9,7 @@ const TONE = {
   /** 어둡게 눌러 준다. 밝은 무늬 위에서도 흰 글자가 읽혀야 할 때 쓴다. */
   dark: "rgb(3 10 28 / 0.42)",
   /** 밝게 덮는다. 밝은 페이지 위에서 짙은 글자가 읽혀야 할 때 쓴다. */
-  light: "rgb(255 255 255 / 0.7)",
+  light: "rgb(255 255 255 / 0.68)",
   /** 색을 거의 입히지 않고 비춘다. 밝은 페이지 위의 짙은 아이콘에 쓴다. */
   lightClear: "rgb(255 255 255 / 0.35)",
 } as const;
@@ -21,15 +21,12 @@ const LENS = {
     "--lg-glass-depth": 0.75,
     "--lg-glass-dispersion": 1.4,
   },
-  /**
-   * 가운데까지 완만하게 휜다. 글자가 놓인 얇은 막대에 쓴다.
-   * strong을 쓰면 위아래에 배경이 뒤집혀 비쳐, 가운데가 따로 떨어진 사각형처럼 보인다.
-   */
+  /** 가운데까지 이어서 휜다. 흐림 없이 비쳐야 유리로 보이므로 blur를 올리지 않는다. 글자가 놓인 얇은 막대에 쓴다. */
   smooth: {
-    "--lg-glass-bend": 1.2,
-    "--lg-glass-depth": 1,
-    "--lg-glass-dispersion": 0.5,
-    "--lg-blur": "3px",
+    "--lg-glass-bend": 1.8,
+    "--lg-glass-depth": 0.9,
+    "--lg-glass-dispersion": 1.2,
+    "--lg-blur": "0.4px",
   },
 } satisfies Record<string, Record<`--${string}`, string | number>>;
 
