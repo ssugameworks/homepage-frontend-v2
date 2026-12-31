@@ -13,6 +13,7 @@ ui/
 ├── Select/
 ├── TextField/
 ├── TextArea/
+├── FadeImage/
 ├── FieldHint/
 └── form-wizard/   # 폼 마법사 뼈대 (FormWizard, StepHeading, StepIndicator, Turnstile 등)
 ```

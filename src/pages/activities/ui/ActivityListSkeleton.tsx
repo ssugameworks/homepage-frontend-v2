@@ -1,4 +1,4 @@
-const bar = "animate-pulse rounded-md bg-gray-200 motion-reduce:animate-none";
+const bar = "skeleton rounded-md";
 
 /** ActivityCard와 같은 자리를 차지하는 로딩 화면. 활동이 몇 개일지 모르므로 하나만 보여 준다. */
 export function ActivityListSkeleton() {

@@ -14,7 +14,7 @@ import {
 import { ApiError, describeError } from "@/shared/api";
 import { ROUTES } from "@/shared/config";
 import { todayKstDateString } from "@/shared/lib";
-import { Button, FormNotice, type FormNoticeProps, StatusMessage } from "@/shared/ui";
+import { Button, FadeImage, FormNotice, type FormNoticeProps, StatusMessage } from "@/shared/ui";
 import { formColumnClass } from "@/shared/ui/form-wizard";
 import { formatTimeLeft, getDeadline } from "../lib/deadline";
 import { DeadlineBubble } from "./DeadlineBubble";
@@ -111,11 +111,12 @@ function ActivityIntro({
       <div className={posterSrc ? splitGridClass : "flex flex-1 flex-col lg:mt-6 lg:flex-none"}>
         {/* 글자까지 읽을 수 있도록 자르지 않고 원래 비율로 보여 준다. 모바일에서는 활동 정보 아래에 온다. */}
         {posterSrc ? (
-          <img
+          <FadeImage
             src={posterSrc}
             alt={`${title} 포스터`}
             onError={() => setFailedSrc(posterSrc)}
-            className="order-1 mt-6 h-auto w-full rounded-2xl bg-gray-100 lg:sticky lg:top-24 lg:order-none lg:mt-0"
+            loadingClassName="aspect-3/4"
+            className="order-1 mt-6 w-full rounded-2xl lg:sticky lg:top-24 lg:order-none lg:mt-0"
           />
         ) : null}
 
@@ -188,16 +189,16 @@ function ActivityIntroSkeleton() {
   return (
     <div className={splitColumnClass} role="status" aria-label="활동 정보를 불러오고 있어요">
       <BackToActivitiesLink />
-      <div className={`${splitGridClass} animate-pulse motion-reduce:animate-none`}>
-        <div className="hidden aspect-2/3 rounded-2xl bg-gray-200 lg:block" />
+      <div className={splitGridClass}>
+        <div className="hidden aspect-3/4 rounded-2xl skeleton lg:block" />
         <div>
-          <div className="mt-4 h-10 w-3/5 rounded-lg bg-gray-200 lg:mt-0 lg:h-15" />
-          <div className="mt-4 h-7 w-full rounded-md bg-gray-200" />
+          <div className="mt-4 h-10 w-3/5 rounded-lg skeleton lg:mt-0 lg:h-15" />
+          <div className="mt-4 h-7 w-full rounded-md skeleton" />
           <div className="mt-6 divide-y divide-gray-200">
             {["w-52", "w-36", "w-28"].map((width) => (
               <div key={width} className="flex h-14 items-center gap-4">
-                <div className="h-4 w-14 rounded bg-gray-200" />
-                <div className={`ml-6 h-4 rounded bg-gray-200 ${width}`} />
+                <div className="h-4 w-14 rounded skeleton" />
+                <div className={`ml-6 h-4 rounded skeleton ${width}`} />
               </div>
             ))}
           </div>

@@ -9,7 +9,7 @@ function ContactEmail() {
       <div
         role="status"
         aria-label="이메일을 불러오고 있어요"
-        className="h-8 w-72 max-w-full animate-pulse rounded-md bg-gray-200 motion-reduce:animate-none"
+        className="skeleton h-8 w-72 max-w-full rounded-md"
       />
     );
   }

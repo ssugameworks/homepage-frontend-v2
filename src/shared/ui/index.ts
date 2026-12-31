@@ -3,6 +3,7 @@ export { Button } from "./Button";
 export type { CheckboxProps } from "./Checkbox";
 export { Checkbox } from "./Checkbox";
 export { ErrorBoundary } from "./ErrorBoundary";
+export { FadeImage } from "./FadeImage";
 export type { FieldHintProps, FieldHintState } from "./FieldHint";
 export { FieldHint } from "./FieldHint";
 export type { FormNoticeProps } from "./FormNotice";

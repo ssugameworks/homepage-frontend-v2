@@ -113,6 +113,29 @@
   }
 }
 
+/* 불러오는 동안 자리를 채우는 회색 상자. 밝은 빛이 왼쪽에서 오른쪽으로 지나간다. */
+@utility skeleton {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 30%,
+      color-mix(in srgb, white 65%, transparent) 50%,
+      transparent 70%
+    )
+    150% 0 / 200% 100% no-repeat var(--color-gray-200);
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes skeleton-sweep {
+  to {
+    background-position-x: -50%;
+  }
+}
+
 /* 심장처럼 두 번 뛰고 잠깐 쉰다. */
 @keyframes heartbeat {
   0%,

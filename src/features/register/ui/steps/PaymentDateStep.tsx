@@ -71,7 +71,7 @@ function PaymentAccount() {
       <div
         role="status"
         aria-label="계좌를 불러오고 있어요"
-        className="h-34 animate-pulse rounded-2xl bg-gray-100 motion-reduce:animate-none"
+        className="skeleton h-34 rounded-2xl"
       />
     );
   }
