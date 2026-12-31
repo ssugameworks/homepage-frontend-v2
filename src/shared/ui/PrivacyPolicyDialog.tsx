@@ -52,7 +52,7 @@ function ConsentDetail({ policyItems, agreed, onConfirm }: ConsentDetailProps) {
           {policyItems.map(([label, value]) => (
             <div key={label}>
               <dt className="text-gray-700 text-sm">{label}</dt>
-              <dd className="mt-1 text-pretty break-keep text-base text-primary-950 leading-relaxed">
+              <dd className="mt-1 whitespace-pre-line text-pretty break-keep text-base text-primary-950 leading-relaxed">
                 {value}
               </dd>
             </div>

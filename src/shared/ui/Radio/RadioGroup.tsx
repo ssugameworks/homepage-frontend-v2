@@ -5,11 +5,5 @@ import type { HTMLAttributes } from "react";
  * 선으로만 나눈 한 목록으로 묶는다.
  */
 export function RadioGroup(props: Omit<HTMLAttributes<HTMLDivElement>, "role" | "className">) {
-  return (
-    <div
-      role="radiogroup"
-      className="divide-y divide-gray-200 border-gray-200 border-y"
-      {...props}
-    />
-  );
+  return <div role="radiogroup" className="divide-y divide-gray-200" {...props} />;
 }
