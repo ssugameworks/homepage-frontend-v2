@@ -1,11 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchPastRosters } from "../api/executiveApi";
-import type { Executive } from "./types";
-
-export type PastRoster = { year: number; executives: Executive[] };
+import type { Roster } from "./types";
 
 type UsePastRostersResult = {
-  pastRosters: PastRoster[];
+  pastRosters: Roster[];
   isLoading: boolean;
 };
 

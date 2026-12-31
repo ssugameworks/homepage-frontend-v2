@@ -1,11 +1,10 @@
-import dayjs from "dayjs";
 import { useState } from "react";
 import { tv } from "tailwind-variants";
 import {
   ExecutiveCard,
   ExecutiveRosterCard,
   TeamCard,
-  useExecutives,
+  useCurrentRoster,
   usePastRosters,
 } from "@/entities/executive";
 import playArrowIcon from "@/shared/assets/icons/play-arrow.svg";
@@ -55,11 +54,11 @@ function ScrollArrows({ onPrev, onNext, prevLabel, nextLabel, className }: Scrol
 }
 
 export default function MembersPage() {
-  const { executives, isLoading: executivesLoading } = useExecutives();
+  const { currentRoster, isLoading: currentRosterLoading } = useCurrentRoster();
   const { pastRosters: pastYears, isLoading: pastRostersLoading } = usePastRosters();
-  const currentYear = dayjs().year();
-  const isLoading = executivesLoading || pastRostersLoading;
-  const pastRosters = [{ year: currentYear, executives }, ...pastYears];
+  const executives = currentRoster?.executives ?? [];
+  const isLoading = currentRosterLoading || pastRostersLoading;
+  const pastRosters = currentRoster ? [currentRoster, ...pastYears] : pastYears;
   const {
     scrollerRef: rosterScrollRef,
     goPrev: rosterPrev,
@@ -83,7 +82,7 @@ export default function MembersPage() {
         <div className="flex items-end justify-between lg:flex-col lg:items-center lg:gap-2 lg:text-center">
           <div>
             <p className="font-medium text-body1 text-gray-400 leading-normal lg:text-heading3">
-              Team GameWorks {currentYear}
+              Team GameWorks {currentRoster?.year}
             </p>
             <h1 className="font-bold text-2xl text-gray-950 leading-tight tracking-dense lg:text-6xl">
               게임웍스 임원진

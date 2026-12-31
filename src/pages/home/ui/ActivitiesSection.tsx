@@ -5,6 +5,7 @@ import iconFlow from "@/shared/assets/icons/activity/flow.png";
 import iconIdeathon from "@/shared/assets/icons/activity/ideathon.png";
 import iconMentoring from "@/shared/assets/icons/activity/mentoring.png";
 import iconMt from "@/shared/assets/icons/activity/mt.png";
+import { SectionHeading } from "@/shared/ui";
 import {
   ACTIVITY_META,
   ACTIVITY_OVERLAYS,
@@ -13,7 +14,6 @@ import {
   useActivityOverlayParam,
 } from "./activity-overlay";
 import { glassButtonClass } from "./glassButton";
-import { SectionHeading } from "@/shared/ui";
 
 type Activity = {
   id: ActivityId;
@@ -59,8 +59,7 @@ const ACTIVITIES: Activity[] = [
     id: "flow",
     icon: iconFlow,
     headline: "서비스로 만들어요",
-    description:
-      "1박 2일 동안 함께 시간을 보내며, 학기 중엔 나누지 못했던 이야기까지 편하게 나눠요.",
+    description: "아이디어를 실제 서비스로 발전시키고,\n투자 피칭까지 경험해요",
     buttonLabel: "수상작 보기",
   },
   {
@@ -73,9 +72,10 @@ const ACTIVITIES: Activity[] = [
   },
 ];
 
-/** 주요 활동 카드 목록. 카드를 누르면 활동 상세 모달(overlay/main)이 열린다. */
+/** 주요 활동 카드 목록. 상세 자료가 등록된 활동은 버튼으로 상세 모달(overlay/main)을 연다. */
 export function ActivitiesSection() {
   const { openId, open, close } = useActivityOverlayParam();
+  const openOverlay = openId ? ACTIVITY_OVERLAYS[openId] : undefined;
 
   return (
     <section
@@ -87,17 +87,21 @@ export function ActivitiesSection() {
 
         <ul className="-mx-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-2 scrollbar-none [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-2 md:snap-none md:justify-items-center md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3 lg:gap-8">
           {ACTIVITIES.map((activity) => (
-            <ActivityCard key={activity.id} activity={activity} onOpen={() => open(activity.id)} />
+            <ActivityCard
+              key={activity.id}
+              activity={activity}
+              onOpen={ACTIVITY_OVERLAYS[activity.id] ? () => open(activity.id) : undefined}
+            />
           ))}
         </ul>
       </div>
 
-      {openId ? <ActivityOverlay overlay={ACTIVITY_OVERLAYS[openId]} onClose={close} /> : null}
+      {openOverlay ? <ActivityOverlay overlay={openOverlay} onClose={close} /> : null}
     </section>
   );
 }
 
-function ActivityCard({ activity, onOpen }: { activity: Activity; onOpen: () => void }) {
+function ActivityCard({ activity, onOpen }: { activity: Activity; onOpen?: () => void }) {
   return (
     <li className="size-75 shrink-0 snap-center rounded-2xl bg-white p-6 shadow-[0_2px_5px_rgba(0,0,0,0.2)] md:h-auto md:w-full md:max-w-85 lg:rounded-3xl lg:p-8">
       <div className="flex h-full flex-col items-start justify-between">
@@ -119,17 +123,19 @@ function ActivityCard({ activity, onOpen }: { activity: Activity; onOpen: () => 
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpen}
-          aria-haspopup="dialog"
-          className={`${glassButtonClass({ variant: "primary" })} gap-2 whitespace-nowrap px-4 py-2 font-bold text-base text-gray-100 leading-normal`}
-        >
-          {activity.buttonLabel}
-          <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-gray-100">
-            <IconPlus className="size-2.5 text-primary-400" />
-          </span>
-        </button>
+        {onOpen ? (
+          <button
+            type="button"
+            onClick={onOpen}
+            aria-haspopup="dialog"
+            className={`${glassButtonClass({ variant: "primary" })} gap-2 whitespace-nowrap px-4 py-2 font-bold text-base text-gray-100 leading-normal`}
+          >
+            {activity.buttonLabel}
+            <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-gray-100">
+              <IconPlus className="size-2.5 text-primary-400" />
+            </span>
+          </button>
+        ) : null}
       </div>
     </li>
   );

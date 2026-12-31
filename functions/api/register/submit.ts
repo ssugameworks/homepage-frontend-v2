@@ -8,6 +8,7 @@ type SubmitBody = {
   name?: string;
   phone?: string;
   privacyConsent?: boolean;
+  overseasTransferConsent?: boolean;
   paymentStatus?: string;
   paymentDate?: string;
   turnstileToken?: string;
@@ -23,6 +24,7 @@ function validateBody(body: SubmitBody): string | null {
   if (!isValidPhone(body.phone ?? "")) return "올바른 연락처를 입력해주세요";
 
   if (body.privacyConsent !== true) return "개인정보 수집 및 이용에 동의해주세요";
+  if (body.overseasTransferConsent !== true) return "개인정보 국외 이전에 동의해주세요";
 
   if (!body.paymentStatus || !PAYMENT_STATUS_OPTIONS.includes(body.paymentStatus)) {
     return "입금 여부를 선택해주세요";
@@ -100,7 +102,8 @@ export async function onRequestPost(context: Context) {
       const properties = {
         이름: { rich_text: [{ text: { content: body.name } }] },
         전화번호: { phone_number: body.phone ?? null },
-        개인정보동의: { checkbox: body.privacyConsent === true },
+        // validateBody를 통과했으므로 수집·이용과 국외 이전에 모두 동의한 상태다.
+        개인정보동의: { checkbox: true },
         입금여부: body.paymentStatus ? { select: { name: body.paymentStatus } } : { select: null },
         납부날짜: paymentDate ? { date: { start: paymentDate } } : { date: null },
         검토상태: { select: { name: "신규" } },
