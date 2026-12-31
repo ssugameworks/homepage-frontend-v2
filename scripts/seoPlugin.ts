@@ -13,7 +13,7 @@ const PLACEHOLDER = "<!--page-meta-->";
 /** 구글 서치 콘솔과 네이버 서치어드바이저의 소유 확인 값. 지우면 등록이 풀린다. */
 const SITE_VERIFICATION = {
   "google-site-verification": "JQdAAkYbC5aBMOccQveY5xsgfQ6U2ObwNxab_tumgcA",
-  "naver-site-verification": "26ebcdaf667174a8d4312cc7f32f3d2af7b592b6",
+  "naver-site-verification": "1124dce99301b440eae36da9fccfbbc3b6e33d15",
 };
 
 function escapeHtml(text: string) {
