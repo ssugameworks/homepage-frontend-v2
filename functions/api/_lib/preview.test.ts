@@ -65,7 +65,7 @@ describe("활동 미리보기", () => {
     expect((await preview(setup(), "hello"))?.status).toBe(404);
   });
 
-  it("잘못 적은 질문을 알리고 나머지 질문은 보여 준다", async () => {
+  it("잘못 적은 질문을 알리고 신청서에 나올 질문만 보여 준다", async () => {
     const rows = [
       { id: "a", properties: { 라벨: heading("날짜"), 타입: { select: { name: "date" } } } },
       {
@@ -78,12 +78,74 @@ describe("활동 미리보기", () => {
       fields: { label: string }[];
       problems: { level: string; message: string }[];
     };
-    expect(body.fields.map((field) => field.label)).toEqual(["분반", "동기"]);
+    expect(body.fields.map((field) => field.label)).toEqual(["동기"]);
     const errors = body.problems.filter((item) => item.level === "error");
     expect(errors.map((item) => item.message)).toEqual([
       expect.stringContaining('1번 질문 "날짜"의 타입'),
       expect.stringContaining('2번 질문 "분반"의 옵션'),
     ]);
+  });
+
+  it("옵션, 글자수, 순서를 잘못 적은 질문을 알린다", async () => {
+    const row = (순서: number | null, label: string, type: string, rest = {}) => ({
+      id: label,
+      properties: {
+        라벨: heading(label),
+        타입: { select: { name: type } },
+        순서: { number: 순서 },
+        ...rest,
+      },
+    });
+    const rows = [
+      row(1, "분야", "하나 선택", { 옵션: text("기획/디자인") }),
+      row(2, "요일", "여러 개 선택", { 옵션: text("월, 화"), 최대글자수: { number: 500 } }),
+      row(2, "이유", "긴 글", { 최대글자수: { number: 3000 } }),
+      row(null, "한마디", "짧은 글", { 옵션: text("가, 나") }),
+    ];
+    const body = (await (await preview(setup({ rows }))).json()) as {
+      problems: { level: string; message: string }[];
+    };
+    const messages = (level: string) =>
+      body.problems.filter((item) => item.level === level).map((item) => item.message);
+    expect(messages("error")).toEqual([expect.stringContaining("2000자까지만")]);
+    expect(messages("warning").filter((message) => message.includes("질문"))).toEqual([
+      expect.stringContaining('1번 질문 "분야"의 옵션이 하나뿐'),
+      expect.stringContaining('2번 질문 "요일"에 적은 글자수'),
+      expect.stringContaining('4번 질문 "한마디"에 적은 옵션'),
+      "4번 질문의 순서가 비어 있어요",
+      expect.stringContaining("순서가 2인 질문이 여러 개"),
+    ]);
+  });
+
+  it("빈 줄과 같은 라벨을 알린다", async () => {
+    const field = (id: string) => ({
+      id,
+      properties: {
+        라벨: heading("이유"),
+        타입: { select: { name: "긴 글" } },
+        순서: { number: 1 },
+      },
+    });
+    const rows = [field("a"), { ...field("b") }, { id: "c", properties: {} }];
+    const body = JSON.stringify(await (await preview(setup({ rows }))).json());
+    expect(body).toContain("3번 질문이 비어 있어요");
+    expect(body).toContain("질문이 여러 개예요. 결과에서");
+    expect(body).not.toContain("3번 질문의 순서");
+  });
+
+  it("뜻대로 열리지 않을 날짜를 알린다", async () => {
+    const problemsOf = async (properties: NotionPage["properties"]) =>
+      JSON.stringify(await (await preview(setup({ activity: page(properties) }))).json());
+    const midnight = { start: "2999-01-01T00:00:00+09:00", end: "2999-01-10T00:00:00+09:00" };
+    expect(await problemsOf({ 신청기간: { date: midnight } })).toContain("마지막 날 0시");
+    const past = { 신청기간: { date: { start: "2020-01-01", end: "2020-01-10" } } };
+    expect(await problemsOf(past)).toContain("이미 지나서");
+    expect(await problemsOf({ ...past, 상태: { select: { name: "마감" } } })).not.toContain(
+      "이미 지나서"
+    );
+    const early = { 활동기간: { date: { start: "2999-01-05", end: null } } };
+    expect(await problemsOf(early)).toContain("마감보다 먼저 끝나요");
+    expect(await problemsOf({})).not.toMatch(/0시|이미 지나서|먼저 끝나요/);
   });
 
   it("slug가 겹치면 알린다", async () => {
@@ -101,6 +163,8 @@ describe("findActivityBySlug", () => {
     const open = page({ 상태: { select: { name: "공개" } } });
     expect((await findActivityBySlug(setup({ activity: open }), SHORT_ID))?.id).toBe(PAGE_ID);
     expect(await findActivityBySlug(setup(), SHORT_ID)).toBeNull();
+    const blank = page({ 상태: { select: null } });
+    expect(await findActivityBySlug(setup({ activity: blank }), SHORT_ID)).toBeNull();
   });
 });
 

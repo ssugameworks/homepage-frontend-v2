@@ -9,11 +9,11 @@ import { getClientIp } from "../_lib/clientIp";
 import {
   type Env,
   findActivityById,
+  isPublished,
   NotionApiError,
   type NotionPage,
   queryDataSource,
   richText,
-  select,
 } from "../_lib/notion";
 import { enforceRateLimit, RateLimitedError } from "../_lib/rateLimit";
 
@@ -75,7 +75,7 @@ export async function onRequestGet(context: Context) {
 
   return Response.json(
     {
-      isDraft: select("상태", activity) === "초안",
+      isDraft: !isPublished(activity),
       activity: toActivityListItem(activity),
       fields: form.fields,
       problems: [...findActivityProblems(activity), ...duplicateSlug, ...form.problems],

@@ -84,6 +84,26 @@ export function toActivityFieldSpec(row: NotionPage): ActivityFieldSpec {
   };
 }
 
+/**
+ * 신청서에 쓸 수 있는 질문만 돌려준다. 모집 중에 질문을 고치는 동안에도 나머지 질문으로 신청을
+ * 받을 수 있게, 라벨이나 타입이나 옵션을 덜 적은 질문은 뺀다. 빠진 질문은 미리보기에서 알린다.
+ */
+export function readActivityField(row: NotionPage): ActivityFieldSpec | null {
+  let field: ActivityFieldSpec;
+  try {
+    field = toActivityFieldSpec(row);
+  } catch (error) {
+    if (error instanceof ActivityFormConfigError) return null;
+    throw error;
+  }
+  if (!field.label.trim()) return null;
+  return isChoiceField(field) && !field.options?.length ? null : field;
+}
+
+export function isChoiceField({ kind }: ActivityFieldSpec): boolean {
+  return kind === "single_choice" || kind === "multi_choice";
+}
+
 /** 활동 페이지 안의 질문 DB를 순서대로 읽는다. 질문 DB가 없으면 빈 배열이다. */
 export async function getActivityFieldRows(
   env: Env,
@@ -103,7 +123,7 @@ export async function getActivityFieldSpecs(
   activityPageId: string
 ): Promise<ActivityFieldSpec[]> {
   const rows = await getActivityFieldRows(env, activityPageId);
-  return rows.map(toActivityFieldSpec);
+  return rows.flatMap((row) => readActivityField(row) ?? []);
 }
 
 function isBlank(value: unknown) {
@@ -115,7 +135,7 @@ function isBlank(value: unknown) {
 }
 
 /** Notion rich_text 블록 하나의 최대 길이. 관리자가 최대글자수를 설정하지 않아도 이 값을 상한으로 강제한다. */
-const NOTION_RICH_TEXT_LIMIT = 2000;
+export const NOTION_RICH_TEXT_LIMIT = 2000;
 
 function isValidFieldValue(field: ActivityFieldSpec, value: unknown) {
   if (!field.required && isBlank(value)) return true;
@@ -134,11 +154,11 @@ function isValidFieldValue(field: ActivityFieldSpec, value: unknown) {
   if (field.kind === "url") return isHttpUrl(normalizedValue);
   if (field.kind === "phone") return isValidPhone(normalizedValue);
   if (field.kind === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedValue);
+  if (normalizedValue.length > NOTION_RICH_TEXT_LIMIT) return false;
+  // 글자수 제한은 긴 글에만 쓴다. 다른 질문은 신청 화면에서 제한을 알려 주지 않는다.
+  if (field.kind !== "long_text") return true;
   if (field.minLength != null && normalizedValue.length < field.minLength) return false;
-  const maxLength = Math.min(field.maxLength ?? NOTION_RICH_TEXT_LIMIT, NOTION_RICH_TEXT_LIMIT);
-  if (normalizedValue.length > maxLength) return false;
-
-  return true;
+  return field.maxLength == null || normalizedValue.length <= field.maxLength;
 }
 
 export function validateActivityAnswers(

@@ -30,7 +30,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function ProblemList({ problems }: { problems: ActivityPreview["problems"] }) {
   const groups = [
     { title: "꼭 고쳐야 해요", items: problems.filter((item) => item.level === "error") },
-    { title: "비어 있어요", items: problems.filter((item) => item.level === "warning") },
+    { title: "확인해 주세요", items: problems.filter((item) => item.level === "warning") },
   ].filter((group) => group.items.length > 0);
 
   return (
@@ -56,9 +56,10 @@ function ProblemList({ problems }: { problems: ActivityPreview["problems"] }) {
 }
 
 function describeField(field: NotionFieldSpec) {
+  const isLongText = field.kind === "long_text";
   const length = [
-    field.minLength ? `${field.minLength}자 이상` : "",
-    field.maxLength ? `${field.maxLength}자 이하` : "",
+    isLongText && field.minLength ? `${field.minLength}자 이상` : "",
+    isLongText && field.maxLength ? `${field.maxLength}자 이하` : "",
   ]
     .filter(Boolean)
     .join(" ");

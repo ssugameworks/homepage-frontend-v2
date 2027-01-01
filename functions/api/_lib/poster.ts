@@ -1,4 +1,4 @@
-import { filesUrl, type NotionPage, select } from "./notion";
+import { filesUrl, isPublished, type NotionPage } from "./notion";
 
 /** 브라우저가 이미지로만 다루는 형식. SVG처럼 스크립트를 담을 수 있는 파일은 우리 주소로 내보내지 않는다. */
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
@@ -18,7 +18,7 @@ export function posterVersion(page: NotionPage): string | null {
  */
 export function posterUrl(page: NotionPage): string {
   const version = posterVersion(page);
-  if (!version || select("상태", page) === "초안") return filesUrl("포스터", page);
+  if (!version || !isPublished(page)) return filesUrl("포스터", page);
   return `/api/posters/${page.id}?v=${encodeURIComponent(version)}`;
 }
 

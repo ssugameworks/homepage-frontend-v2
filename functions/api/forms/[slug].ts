@@ -1,8 +1,4 @@
-import {
-  type ActivityFieldSpec,
-  ActivityFormConfigError,
-  getActivityFieldSpecs,
-} from "../_lib/activityForm";
+import { getActivityFieldSpecs } from "../_lib/activityForm";
 import {
   applyPeriod,
   dateOnly,
@@ -39,15 +35,7 @@ export async function onRequestGet(context: Context) {
     return Response.json({ error: "폼을 찾을 수 없어요" }, { status: 404 });
   }
 
-  let fields: ActivityFieldSpec[];
-  try {
-    fields = await getActivityFieldSpecs(env, activity.id);
-  } catch (error) {
-    if (error instanceof ActivityFormConfigError) {
-      return Response.json({ error: error.message }, { status: 500 });
-    }
-    throw error;
-  }
+  const fields = await getActivityFieldSpecs(env, activity.id);
 
   const activityPeriod = dateRange("활동기간", activity);
   const schema = {

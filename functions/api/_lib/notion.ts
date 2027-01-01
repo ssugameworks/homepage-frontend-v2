@@ -340,20 +340,30 @@ export async function findActivityById(env: Env, id: string): Promise<NotionPage
   return page.in_trash ? null : withBaseNames(page);
 }
 
+/** 사이트에 보일 활동. 노션에서 줄을 막 추가하면 상태가 비어 있으므로 빈칸도 초안으로 본다. */
+export const PUBLISHED_FILTER = {
+  and: [
+    { property: "상태", select: { is_not_empty: true } },
+    { property: "상태", select: { does_not_equal: "초안" } },
+  ],
+};
+
+export function isPublished(page: NotionPage): boolean {
+  const status = select("상태", page);
+  return status !== null && status !== "초안";
+}
+
 /** 신청이 끝난 활동까지 찾는다. 초안은 돌려주지 않는다. */
 export async function findPublishedActivity(env: Env, slug: string): Promise<NotionPage | null> {
   const { results } = await queryDataSource(env, env.NOTION_ACTIVITY_DATA_SOURCE_ID, {
     filter: {
-      and: [
-        { property: "slug", rich_text: { equals: slug } },
-        { property: "상태", select: { does_not_equal: "초안" } },
-      ],
+      and: [{ property: "slug", rich_text: { equals: slug } }, PUBLISHED_FILTER],
     },
   });
   if (results[0]) return results[0];
 
   const page = await findActivityById(env, slug);
-  return page && select("상태", page) !== "초안" ? page : null;
+  return page && isPublished(page) ? page : null;
 }
 
 export async function findActivityBySlug(env: Env, slug: string): Promise<NotionPage | null> {

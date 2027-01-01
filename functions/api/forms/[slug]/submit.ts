@@ -1,9 +1,4 @@
-import {
-  type ActivityFieldSpec,
-  ActivityFormConfigError,
-  getActivityFieldSpecs,
-  validateActivityAnswers,
-} from "../../_lib/activityForm";
+import { getActivityFieldSpecs, validateActivityAnswers } from "../../_lib/activityForm";
 import { getClientIp } from "../../_lib/clientIp";
 import { SubmitLockedError, withSubmitLock } from "../../_lib/lock";
 import {
@@ -138,15 +133,7 @@ export async function onRequestPost(context: Context) {
     return Response.json({ error: "가입한 기록이 없어요" }, { status: 403 });
   }
 
-  let fields: ActivityFieldSpec[];
-  try {
-    fields = await getActivityFieldSpecs(env, activity.id);
-  } catch (error) {
-    if (error instanceof ActivityFormConfigError) {
-      return Response.json({ error: error.message }, { status: 500 });
-    }
-    throw error;
-  }
+  const fields = await getActivityFieldSpecs(env, activity.id);
   const validationError = validateActivityAnswers(fields, answers);
   if (validationError) {
     return Response.json({ error: validationError }, { status: 400 });

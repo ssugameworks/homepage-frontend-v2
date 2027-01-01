@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ActivityFieldSpec } from "./activityForm";
 import {
   ActivityFormConfigError,
+  readActivityField,
   toActivityFieldSpec,
   validateActivityAnswers,
 } from "./activityForm";
@@ -34,9 +35,37 @@ describe("toActivityFieldSpec", () => {
   });
 });
 
+describe("readActivityField", () => {
+  it("덜 적은 질문은 신청서에서 뺀다", () => {
+    const read = (label: string, type: string | null, options = "") =>
+      readActivityField({
+        id: "a",
+        properties: {
+          라벨: { title: [{ plain_text: label }] },
+          타입: { select: type ? { name: type } : null },
+          옵션: { rich_text: [{ plain_text: options }] },
+        },
+      });
+
+    expect(read("", null)).toBeNull();
+    expect(read("이유", null)).toBeNull();
+    expect(read("분야", "하나 선택")).toBeNull();
+    expect(read("분야", "하나 선택", "기획, 디자인")?.options).toEqual(["기획", "디자인"]);
+  });
+});
+
 describe("validateActivityAnswers", () => {
   it("질문이 없는 활동은 빈 답변을 허용한다", () => {
     expect(validateActivityAnswers([], {})).toBeNull();
+  });
+
+  it("글자수 제한은 긴 글에만 쓴다", () => {
+    const field = { id: "a", label: "질문", required: true, minLength: 3, maxLength: 5 };
+    expect(validateActivityAnswers([{ ...field, kind: "short_text" }], { a: "네" })).toBeNull();
+    expect(validateActivityAnswers([{ ...field, kind: "long_text" }], { a: "네" })).not.toBeNull();
+    expect(
+      validateActivityAnswers([{ ...field, kind: "long_text" }], { a: "여섯글자예요" })
+    ).not.toBeNull();
   });
 
   it("선택 질문은 답변하지 않아도 된다", () => {

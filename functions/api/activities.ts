@@ -1,5 +1,5 @@
 import { toActivityListItem } from "./_lib/activityListItem";
-import { type Env, queryDataSource } from "./_lib/notion";
+import { type Env, PUBLISHED_FILTER, queryDataSource } from "./_lib/notion";
 import { warmPosters } from "./_lib/poster";
 
 /** 노션에서 고친 내용이 금방 보이도록 짧게 두고, 브라우저에는 저장하지 않는다. */
@@ -23,7 +23,7 @@ export async function onRequestGet(context: Context) {
   if (cached) return cached;
 
   const { results } = await queryDataSource(env, env.NOTION_ACTIVITY_DATA_SOURCE_ID, {
-    filter: { property: "상태", select: { does_not_equal: "초안" } },
+    filter: PUBLISHED_FILTER,
     sorts: [{ property: "신청기간", direction: "descending" }],
   });
 
