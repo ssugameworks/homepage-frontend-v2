@@ -54,12 +54,10 @@ export function PastTimeline({ activities }: { activities: ActivityListItem[] })
                       </p>
                     ) : null}
                   </div>
-                  {activity.imageUrl ? (
-                    <ActivityPoster
-                      imageUrl={activity.imageUrl}
-                      className="w-16 rounded-md lg:w-20"
-                    />
-                  ) : null}
+                  <ActivityPoster
+                    imageUrl={activity.imageUrl}
+                    className="w-16 rounded-md lg:w-20"
+                  />
                 </li>
               ))}
             </ol>
