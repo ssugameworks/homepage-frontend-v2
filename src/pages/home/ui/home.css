@@ -97,6 +97,32 @@
       linear-gradient(180deg, rgba(255, 255, 255, 0) 22.596%, #ffffff 65.173%);
   }
 
+  /* ---------- 가입 안내 배경 ---------- */
+
+  /* 임원진 카드처럼 옅은 빛이 천천히 흐른다. 흰 글자가 읽히는 밝기까지만 쓴다. */
+  .home-cta::before,
+  .home-cta::after {
+    position: absolute;
+    z-index: -20;
+    inset: -50%;
+    content: "";
+    pointer-events: none;
+  }
+
+  .home-cta::before {
+    background:
+      radial-gradient(closest-side, rgb(70 160 255 / 0.55), transparent) 20% 35% / 55% 75% no-repeat,
+      radial-gradient(closest-side, rgb(0 20 90 / 0.5), transparent) 80% 75% / 50% 70% no-repeat;
+    animation: home-cta-drift 17s ease-in-out infinite alternate;
+  }
+
+  .home-cta::after {
+    background:
+      radial-gradient(closest-side, rgb(125 95 255 / 0.5), transparent) 75% 30% / 50% 70% no-repeat,
+      radial-gradient(closest-side, rgb(40 185 225 / 0.3), transparent) 35% 75% / 50% 65% no-repeat;
+    animation: home-cta-drift 23s ease-in-out infinite alternate-reverse;
+  }
+
   /* ---------- 가입 안내 배경의 이스터에그 (useOddMark가 켤 때만 움직인다) ---------- */
   /* 제목 뒤를 지날 때도 흰 글자가 읽히는 밝기까지만 켠다. */
   .home-cta-bulb-on {
@@ -151,6 +177,20 @@
 @media (prefers-reduced-motion: reduce) {
   .home-intro-highlight {
     transition: none;
+  }
+
+  .home-cta::before,
+  .home-cta::after {
+    animation: none;
+  }
+}
+
+@keyframes home-cta-drift {
+  from {
+    transform: translate3d(-12%, -8%, 0) rotate(-6deg);
+  }
+  to {
+    transform: translate3d(12%, 8%, 0) rotate(5deg) scale(1.1);
   }
 }
 

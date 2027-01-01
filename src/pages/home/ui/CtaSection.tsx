@@ -7,7 +7,7 @@ import { sectionColumnClass } from "./section";
 export function CtaSection() {
   return (
     <section
-      className="relative isolate overflow-hidden bg-linear-to-r from-primary-800 to-primary-700"
+      className="home-cta relative isolate overflow-hidden bg-linear-to-r from-primary-800 to-primary-700"
       aria-label="가입 안내"
       data-header-tone="dark"
     >
