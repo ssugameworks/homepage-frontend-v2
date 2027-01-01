@@ -131,7 +131,7 @@ function describeBranch(values: string[]) {
   return `${answer}${particle} 고르면`;
 }
 
-/** 답에 따라 갈라지는 질문을 깃 그래프처럼 보여 준다. 학번에서 시작해 제출에서 끝난다. */
+/** 질문을 한 줄에 꿰어 보여 주고, 답에 따라 달라지면 깃 그래프처럼 가른다. 학번에서 시작해 제출에서 끝난다. */
 export function QuestionFlow({
   fields,
   renderField,

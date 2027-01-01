@@ -59,19 +59,7 @@ function QuestionList({ fields }: { fields: NotionFieldSpec[] }) {
   if (fields.length === 0) {
     return <p className="mt-4 text-body1 text-gray-700">추가 질문 없이 학번만 받아요</p>;
   }
-  // 갈라지는 질문이 없으면 흐름이 한 줄뿐이라 목록으로 충분하다.
-  if (fields.some((field) => field.showIf)) {
-    return <QuestionFlow fields={fields} renderField={(field) => <Question field={field} />} />;
-  }
-  return (
-    <ol className="mt-4 divide-y divide-gray-200 border-gray-200 border-y">
-      {fields.map((field) => (
-        <li key={field.id} className="py-5">
-          <Question field={field} />
-        </li>
-      ))}
-    </ol>
-  );
+  return <QuestionFlow fields={fields} renderField={(field) => <Question field={field} />} />;
 }
 
 /** 운영진이 노션에 적은 활동을 공개하기 전에 확인하는 화면. 신청은 받지 않는다. */
