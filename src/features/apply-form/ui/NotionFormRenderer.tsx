@@ -1,11 +1,11 @@
-import type { AnyFieldApi, AnyFormApi } from "@tanstack/react-form";
+import type { AnyFieldApi } from "@tanstack/react-form";
 import { useForm } from "@tanstack/react-form";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ApiError } from "@/shared/api";
 import { ROUTES } from "@/shared/config";
 import { fieldError, fieldValidators, formatStudentId, studentIdSchema } from "@/shared/lib";
-import { Button, DmLink, TextField } from "@/shared/ui";
+import { DmLink, TextField } from "@/shared/ui";
 import { FormWizard, type StepDefinition } from "@/shared/ui/form-wizard";
 import { checkMembership, submitFormAnswers } from "../api/applyFormApi";
 import { getAskedFields } from "../model/conditions";
@@ -16,88 +16,53 @@ import { DraftSavedBubble } from "./DraftSavedBubble";
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string;
 
 type FieldValue = string | string[] | boolean | null;
-type NotionFormValues = Record<string, FieldValue> & {
-  studentId: string;
-  /** 가입 신청 DB 조회에 성공한 학번. studentId와 일치할 때만 다음 단계로 넘어갈 수 있다. */
-  verifiedStudentId: string;
-  checkingStudentId: boolean;
+type NotionFormValues = Record<string, FieldValue> & { studentId: string };
+
+type MembershipFailure = "not-found" | "limited" | "error";
+
+const MEMBERSHIP_MESSAGES: Record<MembershipFailure, string> = {
+  "not-found": "가입한 기록이 없어요. 학번이 맞는지 확인해 주세요.",
+  limited: "지금 확인하는 사람이 많아요. 1분 뒤에 다시 눌러 주세요.",
+  error: "가입 여부를 확인하지 못했어요. 다시 눌러 주세요.",
 };
 
-type MembershipStatus = "idle" | "checking" | "verified" | "not-found" | "limited" | "error";
+/** "다음"이나 "제출하기"를 누르면 가입한 학번인지 확인한다. 한 번 확인한 학번은 다시 묻지 않는다. */
+function useMembershipCheck() {
+  const [failure, setFailure] = useState<{ studentId: string; reason: MembershipFailure }>();
+  const verifiedRef = useRef<string>(undefined);
 
-/** 학번 형식이 유효해지면 디바운스 후 가입 신청 DB에 존재하는지 확인한다. */
-function useMembershipCheck(
-  studentId: string,
-  {
-    onResult,
-    onChecking,
-  }: {
-    onResult: (verifiedId: string | null) => void;
-    onChecking: (checking: boolean) => void;
-  }
-) {
-  const [status, setStatus] = useState<MembershipStatus>("idle");
-  const [retryKey, setRetryKey] = useState(0);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: onResult와 onChecking(form.setFieldValue)은 매 렌더 재생성되지만 안정적으로 동작해 의존성에서 제외한다.
-  useEffect(() => {
-    if (!studentIdSchema.safeParse(studentId).success) {
-      setStatus("idle");
-      onResult(null);
-      onChecking(false);
-      return;
+  const verify = async (studentId: string) => {
+    if (verifiedRef.current === studentId) return true;
+    setFailure(undefined);
+    try {
+      const { exists } = await checkMembership(studentId);
+      if (exists) verifiedRef.current = studentId;
+      else setFailure({ studentId, reason: "not-found" });
+      return exists;
+    } catch (error) {
+      const limited = error instanceof ApiError && error.status === 429;
+      setFailure({ studentId, reason: limited ? "limited" : "error" });
+      return false;
     }
+  };
 
-    let cancelled = false;
-    setStatus("checking");
-    onChecking(true);
-    const timer = setTimeout(() => {
-      checkMembership(studentId)
-        .then((result) => {
-          if (cancelled) return;
-          setStatus(result.exists ? "verified" : "not-found");
-          onResult(result.exists ? studentId : null);
-          onChecking(false);
-        })
-        .catch((error: unknown) => {
-          if (cancelled) return;
-          setStatus(error instanceof ApiError && error.status === 429 ? "limited" : "error");
-          onResult(null);
-          onChecking(false);
-        });
-    }, 400);
+  /** 학번을 고치면 이전 학번의 결과는 보여 주지 않는다. */
+  const failureOf = (studentId: string) =>
+    failure?.studentId === studentId ? failure.reason : undefined;
 
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [studentId, retryKey]);
-
-  return { status, retry: () => setRetryKey((n) => n + 1) };
+  return { verify, failureOf };
 }
 
-function StudentIdField({ fieldApi, form }: { fieldApi: AnyFieldApi; form: AnyFormApi }) {
+type StudentIdFieldProps = {
+  fieldApi: AnyFieldApi;
+  failureOf: (studentId: string) => MembershipFailure | undefined;
+};
+
+function StudentIdField({ fieldApi, failureOf }: StudentIdFieldProps) {
   const value = (fieldApi.state.value as string | null) ?? "";
   const message = fieldError(fieldApi, studentIdSchema);
-
-  const { status, retry } = useMembershipCheck(value, {
-    onResult: (verifiedId) => form.setFieldValue("verifiedStudentId", verifiedId ?? ""),
-    onChecking: (checking) => form.setFieldValue("checkingStudentId", checking),
-  });
-
-  const membershipHint =
-    status === "checking"
-      ? "가입 여부를 확인하고 있어요…"
-      : status === "verified"
-        ? "확인됐어요"
-        : status === "not-found"
-          ? "가입한 기록이 없어요. 학번이 맞는지 확인해 주세요."
-          : status === "limited"
-            ? "지금 확인하는 사람이 많아요. 1분 뒤에 다시 확인해 주세요."
-            : status === "error"
-              ? "가입 여부를 확인하지 못했어요. 계속 안 되면 문의해 주세요."
-              : undefined;
-  const canRetry = status === "limited" || status === "error";
+  const failure = failureOf(value);
+  const hint = message ?? (failure && MEMBERSHIP_MESSAGES[failure]);
 
   return (
     <div className="flex flex-col items-start gap-5">
@@ -111,18 +76,12 @@ function StudentIdField({ fieldApi, form }: { fieldApi: AnyFieldApi; form: AnyFo
         value={value}
         onChange={(e) => fieldApi.handleChange(formatStudentId(e.target.value))}
         onBlur={fieldApi.handleBlur}
-        hint={message ?? membershipHint}
-        state={
-          message || status === "not-found" || canRetry
-            ? "error"
-            : status === "verified"
-              ? "success"
-              : "default"
-        }
+        hint={hint}
+        state={hint ? "error" : "default"}
         autoFocus
       />
 
-      {status === "not-found" ? (
+      {failure === "not-found" ? (
         <Link
           to={ROUTES.REGISTER}
           className="inline-flex h-10 items-center rounded-full border border-gray-300 border-solid px-4 font-medium text-body2 text-primary-950 transition-colors hover:border-primary-600 hover:text-primary-600"
@@ -130,15 +89,7 @@ function StudentIdField({ fieldApi, form }: { fieldApi: AnyFieldApi; form: AnyFo
           가입하러 가기
         </Link>
       ) : null}
-
-      {canRetry ? (
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={retry}>
-            다시 확인하기
-          </Button>
-          {status === "error" ? <DmLink /> : null}
-        </div>
-      ) : null}
+      {failure === "error" ? <DmLink /> : null}
     </div>
   );
 }
@@ -160,11 +111,9 @@ type NotionFormRendererProps = {
 export function NotionFormRenderer({ schema, onExit, onSubmitted }: NotionFormRendererProps) {
   const navigate = useNavigate();
 
-  const defaultValues: NotionFormValues = {
-    studentId: "",
-    verifiedStudentId: "",
-    checkingStudentId: false,
-  };
+  const { verify, failureOf } = useMembershipCheck();
+
+  const defaultValues: NotionFormValues = { studentId: "" };
   for (const field of schema.fields) {
     defaultValues[field.id] = defaultValueFor(field.kind);
   }
@@ -174,14 +123,11 @@ export function NotionFormRenderer({ schema, onExit, onSubmitted }: NotionFormRe
     id: "student-id",
     render: (f) => (
       <f.Field name="studentId" validators={fieldValidators(studentIdSchema)}>
-        {(fieldApi) => <StudentIdField fieldApi={fieldApi} form={f} />}
+        {(fieldApi) => <StudentIdField fieldApi={fieldApi} failureOf={failureOf} />}
       </f.Field>
     ),
-    canProceed: (values) =>
-      studentIdSchema.safeParse(values.studentId).success &&
-      values.studentId !== "" &&
-      values.studentId === values.verifiedStudentId,
-    isChecking: (values) => values.checkingStudentId,
+    canProceed: (values) => studentIdSchema.safeParse(values.studentId).success,
+    verify: (values) => verify(values.studentId),
   };
 
   // 질문마다 뜨면 번거로우니 처음 만나는 긴 답변에서만 알려 준다.

@@ -9,6 +9,6 @@ export type StepDefinition<TFormApi extends AnyFormApi> = {
   isAsked?: (values: TFormApi["state"]["values"]) => boolean;
   /** 답하지 않고 "다음"을 눌렀을 때 보여 줄 말. 입력칸이 스스로 오류를 보여 주는 스텝에는 필요 없다. */
   incompleteMessage?: string;
-  /** 답을 서버에 확인하는 중인지. 이때 "다음"을 누르면 확인이 끝난 뒤 이어서 넘어간다. */
-  isChecking?: (values: TFormApi["state"]["values"]) => boolean;
+  /** "다음"을 눌렀을 때 서버에 확인할 것. 통과하지 못하면 false를 주고, 이유는 입력칸이 보여 준다. */
+  verify?: (values: TFormApi["state"]["values"]) => Promise<boolean>;
 };

@@ -76,8 +76,10 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   );
   const [direction, setDirection] = useState<1 | -1>(1);
   const [submitting, setSubmitting] = useState(false);
-  /** 답을 확인하는 중에 다음을 눌러서, 확인이 끝나기를 기다리는지. */
-  const [waiting, setWaiting] = useState(false);
+  /** 넘어가기 전에 답을 서버에 확인하는 중인지. */
+  const [verifying, setVerifying] = useState(false);
+  /** 확인하는 동안 "이전"을 눌렀으면 그 결과를 버린다. */
+  const verifyRunRef = useRef(0);
   const captchaRef = useRef<TurnstileHandle>(null);
   const [submitFailure, setSubmitFailure] = useState<"retry" | "closed" | null>(null);
   const columnRef = useRef<HTMLDivElement>(null);
@@ -152,14 +154,12 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   const isLastStep = stepIndex === steps.length - 1;
   // 아직 답하지 않았는데 뒤에 조건부 질문이 있으면, 답에 따라 이어질 수 있어 제출이라고 하지 않는다.
   const mayContinue =
-    currentStep !== undefined &&
-    currentStep !== allSteps.at(-1) &&
-    !currentStep.canProceed(values) &&
-    !currentStep.isChecking?.(values);
+    currentStep !== undefined && currentStep !== allSteps.at(-1) && !currentStep.canProceed(values);
 
   const goPrev = () => {
     setSubmitFailure(null);
-    setWaiting(false);
+    verifyRunRef.current += 1;
+    setVerifying(false);
     dismissNotice();
     if (isFirstStep) {
       discardProgress();
@@ -185,17 +185,25 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   };
 
   const goNext = async () => {
-    if (submitting || !currentStep) return;
+    if (submitting || verifying || !currentStep) return;
     if (!currentStep.canProceed(values)) {
-      if (currentStep.isChecking?.(values)) {
-        setWaiting(true);
-        return;
-      }
       await showIncomplete(currentStep.incompleteMessage);
       return;
     }
 
     dismissNotice();
+    if (currentStep.verify) {
+      verifyRunRef.current += 1;
+      const run = verifyRunRef.current;
+      setVerifying(true);
+      const passed = await currentStep.verify(values);
+      if (leftRef.current || run !== verifyRunRef.current) return;
+      setVerifying(false);
+      if (!passed) {
+        await showIncomplete();
+        return;
+      }
+    }
     setDirection(1);
 
     if (isLastStep) {
@@ -236,15 +244,7 @@ export function FormWizard<TFormApi extends AnyFormApi>({
     setStepIndex(stepIndex + 1);
   };
 
-  // 기다리던 확인이 끝나면 이어서 넘어간다. 통과하지 못했으면 입력칸이 이유를 보여 준다.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 답이 바뀔 때만 다시 살핀다
-  useEffect(() => {
-    if (!waiting || !currentStep || currentStep.isChecking?.(values)) return;
-    setWaiting(false);
-    if (currentStep.canProceed(values)) void goNext();
-  }, [waiting, values]);
-
-  const busy = submitting || waiting;
+  const busy = submitting || verifying;
   const closed = submitFailure === "closed" ? closedAction : undefined;
   const leaveClosed = () => {
     discardProgress();
@@ -264,7 +264,7 @@ export function FormWizard<TFormApi extends AnyFormApi>({
       <StepIndicator step={stepIndex + 1} total={steps.length} className="mt-3" />
 
       {/* 스텝마다 내용 길이가 달라도 버튼이 크게 움직이지 않도록 높이를 확보해 둔다. */}
-      <div className="pt-10 lg:min-h-72 lg:pt-14" inert={submitting}>
+      <div className="pt-10 lg:min-h-72 lg:pt-14" inert={busy}>
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           <motion.div
             key={stepIndex}
