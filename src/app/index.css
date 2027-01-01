@@ -130,6 +130,17 @@
   }
 }
 
+/* 금방 불러올 때 스켈레톤이 번쩍이지 않게, 0.5초가 넘어야 서서히 나타난다. */
+@utility skeleton-late {
+  animation: skeleton-late 0.3s ease-out 0.5s backwards;
+}
+
+@keyframes skeleton-late {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes skeleton-sweep {
   to {
     background-position-x: -50%;
