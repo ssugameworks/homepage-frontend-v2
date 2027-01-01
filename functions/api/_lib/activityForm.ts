@@ -23,6 +23,17 @@ export const ACTIVITY_FIELD_KINDS = [
 
 export type ActivityFieldKind = (typeof ACTIVITY_FIELD_KINDS)[number];
 
+/** 노션의 타입 칸에서 고르는 이름. 예전 활동에 남은 영어 이름도 계속 읽는다. */
+export const ACTIVITY_FIELD_KIND_NAMES: Record<string, ActivityFieldKind> = {
+  "짧은 글": "short_text",
+  "긴 글": "long_text",
+  "하나 선택": "single_choice",
+  "여러 개 선택": "multi_choice",
+  링크: "url",
+  전화번호: "phone",
+  이메일: "email",
+};
+
 export type ActivityFieldSpec = {
   id: string;
   label: string;
@@ -41,14 +52,16 @@ export class ActivityFormConfigError extends Error {
   }
 }
 
-function isActivityFieldKind(value: string): value is ActivityFieldKind {
-  return ACTIVITY_FIELD_KINDS.some((kind) => kind === value);
+function toActivityFieldKind(name: string | null): ActivityFieldKind | undefined {
+  if (!name) return undefined;
+  return ACTIVITY_FIELD_KIND_NAMES[name] ?? ACTIVITY_FIELD_KINDS.find((kind) => kind === name);
 }
 
 export function toActivityFieldSpec(row: NotionPage): ActivityFieldSpec {
-  const rawKind = select("타입", row);
-  if (!rawKind || !isActivityFieldKind(rawKind)) {
-    throw new ActivityFormConfigError(`지원하지 않는 질문 타입입니다: ${rawKind ?? "미설정"}`);
+  const kindName = select("타입", row);
+  const kind = toActivityFieldKind(kindName);
+  if (!kind) {
+    throw new ActivityFormConfigError(`지원하지 않는 질문 타입입니다: ${kindName ?? "미설정"}`);
   }
   const options = richText("옵션", row);
   const minLength = numberProp("최소글자수", row);
@@ -59,7 +72,7 @@ export function toActivityFieldSpec(row: NotionPage): ActivityFieldSpec {
     label: title("라벨", row),
     hint: richText("힌트", row) || undefined,
     required: checkbox("필수여부", row),
-    kind: rawKind,
+    kind,
     options: options
       ? options
           .split(",")

@@ -7,6 +7,20 @@ import {
 } from "./activityForm";
 
 describe("toActivityFieldSpec", () => {
+  it("한글 타입과 예전 영어 타입을 같은 질문으로 읽는다", () => {
+    const kindOf = (name: string) =>
+      toActivityFieldSpec({
+        id: "a",
+        properties: { 라벨: { title: [{ plain_text: "질문" }] }, 타입: { select: { name } } },
+      }).kind;
+
+    expect(["하나 선택", "single_choice", "긴 글"].map(kindOf)).toEqual([
+      "single_choice",
+      "single_choice",
+      "long_text",
+    ]);
+  });
+
   it("지원하지 않는 Notion 질문 타입을 거부한다", () => {
     const row = {
       id: "unsupported",

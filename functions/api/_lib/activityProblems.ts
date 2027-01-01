@@ -1,5 +1,5 @@
 import {
-  ACTIVITY_FIELD_KINDS,
+  ACTIVITY_FIELD_KIND_NAMES,
   type ActivityFieldSpec,
   ActivityFormConfigError,
   toActivityFieldSpec,
@@ -56,7 +56,9 @@ export function inspectFieldRows(rows: NotionPage[]): {
     } catch (cause) {
       if (!(cause instanceof ActivityFormConfigError)) throw cause;
       problems.push(
-        error(`${name}의 타입을 ${ACTIVITY_FIELD_KINDS.join(", ")} 중에서 골라 주세요`)
+        error(
+          `${name}의 타입을 ${Object.keys(ACTIVITY_FIELD_KIND_NAMES).join(", ")} 중에서 골라 주세요`
+        )
       );
       return;
     }
