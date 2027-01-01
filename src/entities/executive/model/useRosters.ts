@@ -1,7 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { fetchRosters } from "../api/executiveApi";
 
-/** 해마다의 임원진 명단. 최근 연도가 먼저 온다. */
+export const rostersQuery = queryOptions({ queryKey: ["rosters"], queryFn: fetchRosters });
+
+/** 현재와 역대 임원진. */
 export function useRosters() {
-  return useQuery({ queryKey: ["rosters"], queryFn: fetchRosters });
+  return useQuery(rostersQuery);
 }

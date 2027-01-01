@@ -20,6 +20,8 @@ import { ROUTES } from "@/shared/config";
 import { nowKstString } from "@/shared/lib";
 import { Button, FadeImage, FormNotice, type FormNoticeProps, StatusMessage } from "@/shared/ui";
 import { formColumnClass } from "@/shared/ui/form-wizard";
+import { showToast } from "@/shared/ui/Toast";
+import { hasApplied, markApplied } from "../lib/applied";
 import { formatTimeLeft, getDeadline } from "../lib/deadline";
 import { DeadlineBubble } from "./DeadlineBubble";
 
@@ -68,11 +70,19 @@ const splitColumnClass = `${formColumnClass} lg:max-w-268`;
 const splitGridClass =
   "flex flex-1 flex-col lg:mt-6 lg:grid lg:flex-none lg:grid-cols-2 lg:items-start lg:gap-16";
 
+const INTRO_LABELS = {
+  open: "신청하기",
+  before: "아직 신청 전이에요",
+  closed: "신청이 마감됐어요",
+  applied: "신청했어요",
+};
+
 function ActivityIntro({
   title,
   activity,
   schema,
   failure,
+  applied,
   onRetry,
   onStart,
 }: {
@@ -82,17 +92,27 @@ function ActivityIntro({
   schema: NotionFormSchema | null;
   /** 신청 폼을 불러오지 못했을 때의 안내. */
   failure: FormNoticeProps | null;
+  /** 이 탭에서 이미 신청을 마쳤는지. */
+  applied: boolean;
   onRetry: () => void;
   onStart: () => void;
 }) {
-  const status = getIntroStatus(activity);
+  const status = applied ? "applied" : getIntroStatus(activity);
   const deadline = getDeadline(activity.applyPeriod);
   /** 마감 말풍선이 뜰 자리를 미리 비워 둔다. */
-  const closingSoon = deadline !== null && formatTimeLeft(deadline, Date.now()) !== null;
+  const closingSoon =
+    !applied && deadline !== null && formatTimeLeft(deadline, Date.now()) !== null;
   // 페이지를 켜 둔 채 마감되면 다시 그려서 버튼을 바로 닫는다.
   const [, setExpired] = useState(false);
   const handleExpire = useCallback(() => setExpired(true), []);
-  const fieldsReady = schema !== null;
+  // 폼을 불러오기 전에 신청하기를 눌렀으면, 준비되는 대로 넘어간다.
+  const [starting, setStarting] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 누르거나 폼이 도착했을 때만 살핀다
+  useEffect(() => {
+    if (!starting || !schema) return;
+    if (getIntroStatus(activity) === "open") onStart();
+    else setStarting(false);
+  }, [starting, schema]);
   // 노션이 준 이미지 주소는 약 1시간 뒤에 만료된다. 깨진 그림 대신 자리를 없애고 한 열로 보여 준다.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const posterSrc = activity.imageUrl === failedSrc ? undefined : activity.imageUrl;
@@ -119,7 +139,7 @@ function ActivityIntro({
 
         <div className="contents lg:block">
           <div>
-            <h1 className="mt-4 text-pretty font-bold text-3xl text-primary-950 leading-tight tracking-dense lg:mt-0 lg:text-5xl lg:leading-tight">
+            <h1 className="mt-4 text-pretty font-bold text-3xl text-primary-950 leading-tight lg:mt-0 lg:text-5xl lg:leading-tight">
               {title}
             </h1>
             {activity.description ? (
@@ -158,19 +178,11 @@ function ActivityIntro({
                 <Button
                   size="lg"
                   fullWidth
-                  disabled={status !== "open" || !fieldsReady}
-                  onClick={() => {
-                    if (getIntroStatus(activity) !== "open") return;
-                    onStart();
-                  }}
+                  disabled={status !== "open"}
+                  loading={status === "open" && starting}
+                  onClick={() => setStarting(true)}
                 >
-                  {status === "before"
-                    ? "아직 신청 전이에요"
-                    : status === "closed"
-                      ? "신청이 마감됐어요"
-                      : fieldsReady
-                        ? "신청하기"
-                        : "불러오는 중…"}
+                  {INTRO_LABELS[status]}
                 </Button>
               </>
             )}
@@ -260,6 +272,12 @@ export default function ApplyPage() {
     window.scrollTo(0, 0);
   };
 
+  const handleSubmitted = () => {
+    if (slug) markApplied(slug);
+    switchTo(false);
+    showToast("신청했어요. 확인한 뒤 결과를 알려 드릴게요", { tone: "success", duration: 6000 });
+  };
+
   const retry = () => setRetryKey((n) => n + 1);
 
   if (error instanceof ApiError && error.status === 404) {
@@ -292,7 +310,11 @@ export default function ApplyPage() {
   if (isApplying) {
     // 폼 필드는 preloadedActivity에 없으므로, 진짜 신청 폼으로 넘어갈 때는 schema가 필요하다.
     return schema ? (
-      <NotionFormRenderer schema={schema} onExit={() => switchTo(false)} />
+      <NotionFormRenderer
+        schema={schema}
+        onExit={() => switchTo(false)}
+        onSubmitted={handleSubmitted}
+      />
     ) : (
       <ActivityIntroSkeleton />
     );
@@ -308,6 +330,7 @@ export default function ApplyPage() {
       activity={activityInfo}
       schema={schema}
       failure={failure}
+      applied={slug !== undefined && hasApplied(slug)}
       onRetry={retry}
       onStart={() => switchTo(true)}
     />

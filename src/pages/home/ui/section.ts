@@ -6,4 +6,4 @@ export const sectionColumnClass = "mx-auto w-full max-w-268 px-6";
  * 나머지 구간은 모두 이 크기를 쓴다.
  */
 export const sectionTitleClass =
-  "text-balance font-bold text-3xl text-primary-950 leading-tight tracking-dense lg:text-heading1 lg:leading-tight";
+  "text-balance font-bold text-3xl text-primary-950 leading-tight lg:text-heading1 lg:leading-tight";

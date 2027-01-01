@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { Button } from "../Button";
+import { type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
 
 declare global {
   interface Window {
@@ -9,11 +8,19 @@ declare global {
         options: {
           sitekey: string;
           theme?: "light" | "dark" | "auto";
+          size?: "normal" | "flexible" | "compact";
+          execution?: "render" | "execute";
+          appearance?: "always" | "execute" | "interaction-only";
+          retry?: "auto" | "never";
+          "refresh-expired"?: "auto" | "manual" | "never";
           callback: (token: string) => void;
-          "expired-callback"?: () => void;
-          "error-callback"?: (error?: unknown) => void;
+          "error-callback"?: (error?: unknown) => boolean;
+          "unsupported-callback"?: () => void;
+          "before-interactive-callback"?: () => void;
+          "after-interactive-callback"?: () => void;
         }
       ) => string;
+      execute: (widgetId: string) => void;
       remove: (widgetId: string) => void;
       reset: (widgetId: string) => void;
     };
@@ -22,6 +29,15 @@ declare global {
 
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js";
 
+/** 사용자가 직접 확인하는 중이 아닌데도 답이 없으면 포기하는 시간. */
+const SILENT_TIMEOUT_MS = 20_000;
+
+/** 제출 전 확인을 마치지 못했다. message를 사용자에게 그대로 보여 준다. */
+export class CaptchaError extends Error {}
+
+const blockedError = () => new CaptchaError("확인 창이 막혔어요. 광고 차단을 꺼 주세요");
+const failedError = () => new CaptchaError("사람인지 확인하지 못했어요");
+
 function loadTurnstileScript(): Promise<void> {
   if (window.turnstile) return Promise.resolve();
 
@@ -29,7 +45,7 @@ function loadTurnstileScript(): Promise<void> {
   if (existing) {
     return new Promise((resolve, reject) => {
       existing.addEventListener("load", () => resolve());
-      existing.addEventListener("error", () => reject(new Error("Turnstile 스크립트 로드 실패")));
+      existing.addEventListener("error", () => reject(blockedError()));
     });
   }
 
@@ -40,109 +56,135 @@ function loadTurnstileScript(): Promise<void> {
     script.onload = () => resolve();
     script.onerror = () => {
       script.remove();
-      reject(new Error("Turnstile 스크립트 로드 실패"));
+      reject(blockedError());
     };
     document.head.appendChild(script);
   });
 }
 
-type TurnstileProps = {
-  siteKey: string;
-  onVerify: (token: string) => void;
-  /** 값이 바뀔 때마다(예: 제출 실패 카운트 증가) 위젯을 리셋하고 새 토큰을 발급받는다. */
-  resetKey?: number;
+export type TurnstileHandle = {
+  /** 사람인지 확인하고 한 번만 쓸 수 있는 토큰을 받는다. 실패하면 CaptchaError를 던진다. */
+  getToken: () => Promise<string>;
 };
 
-/** Cloudflare Turnstile captcha widget — bot 신청 방지용. */
-export function Turnstile({ siteKey, onVerify, resetKey }: TurnstileProps) {
+type TurnstileProps = {
+  siteKey: string;
+  ref: Ref<TurnstileHandle>;
+};
+
+/**
+ * 봇 신청 방지용 Cloudflare Turnstile. 폼을 여는 동안 미리 준비만 해 두고, 제출할 때 확인한다.
+ * 대부분은 아무것도 보지 못하고, 직접 눌러야 하는 사람에게만 확인 창이 나타난다.
+ */
+export function Turnstile({ siteKey, ref }: TurnstileProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  // onVerify는 부모가 리렌더될 때마다 새로 만들어지는 인라인 함수라, effect 의존성에
-  // 그대로 넣으면 토큰을 받자마자 리렌더 → 위젯 재생성 → 리셋되는 루프가 생긴다.
-  // ref로 최신 콜백만 갱신하고, effect는 siteKey/reloadKey에만 반응하게 분리한다.
-  const onVerifyRef = useRef(onVerify);
-  onVerifyRef.current = onVerify;
-  const widgetIdRef = useRef<string | undefined>(undefined);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [interactive, setInteractive] = useState(false);
+  const runRef = useRef<(() => Promise<string>) | null>(null);
 
-  const [failed, setFailed] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
+  useImperativeHandle(
+    ref,
+    () => ({ getToken: () => runRef.current?.() ?? Promise.reject(failedError()) }),
+    []
+  );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey는 값을 안 쓰고, 재시도 버튼 클릭 시 effect를 다시 돌리는 트리거로만 씀
   useEffect(() => {
-    let cancelled = false;
-    setFailed(false);
+    let disposed = false;
+    let widgetId: string | undefined;
+    let used = false;
+    let preparing: Promise<string> | null = null;
+    let pending: { resolve: (token: string) => void; reject: (error: Error) => void } | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    if (!siteKey) {
-      console.error("[Turnstile] VITE_TURNSTILE_SITE_KEY is empty or not configured!");
-      setFailed(true);
-      return;
-    }
+    const settle = (finish: (waiting: NonNullable<typeof pending>) => void) => {
+      clearTimeout(timer);
+      if (disposed) return;
+      setInteractive(false);
+      if (pending) finish(pending);
+      pending = null;
+    };
+    const fail = () => settle(({ reject }) => reject(failedError()));
+    const startTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(fail, SILENT_TIMEOUT_MS);
+    };
 
-    loadTurnstileScript()
-      .then(() => {
-        if (cancelled || !containerRef.current || !window.turnstile) return;
-        const clearToken = () => onVerifyRef.current("");
-        widgetIdRef.current = window.turnstile.render(containerRef.current, {
-          sitekey: siteKey,
-          // 사이트에 어두운 테마가 없으므로 기기 설정을 따르지 않게 한다.
-          theme: "light",
-          callback: (token) => {
-            setFailed(false);
-            onVerifyRef.current(token);
-          },
-          "expired-callback": () => {
-            console.warn("[Turnstile] Token expired");
-            clearToken();
-          },
-          "error-callback": (error) => {
-            console.error("[Turnstile] Widget error code:", error);
-            clearToken();
-            setFailed(true);
-          },
-        });
-      })
-      .catch((err) => {
-        console.error("[Turnstile] Failed to load script:", err);
-        if (!cancelled) setFailed(true);
+    const prepare = async () => {
+      if (!siteKey) {
+        console.error("[Turnstile] VITE_TURNSTILE_SITE_KEY is empty or not configured!");
+        throw failedError();
+      }
+      await loadTurnstileScript();
+      if (disposed || !containerRef.current || !window.turnstile) throw failedError();
+      widgetId = window.turnstile.render(containerRef.current, {
+        sitekey: siteKey,
+        // 사이트에 어두운 테마가 없으므로 기기 설정을 따르지 않게 한다.
+        theme: "light",
+        size: "flexible",
+        execution: "execute",
+        appearance: "interaction-only",
+        // 실패하면 바로 알리고, 다시 제출할 때 새로 확인한다.
+        retry: "never",
+        "refresh-expired": "never",
+        callback: (token) => settle(({ resolve }) => resolve(token)),
+        "error-callback": (error) => {
+          console.error("[Turnstile] Widget error code:", error);
+          fail();
+          return true;
+        },
+        "unsupported-callback": fail,
+        "before-interactive-callback": () => {
+          clearTimeout(timer);
+          setInteractive(true);
+          requestAnimationFrame(() =>
+            rootRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+          );
+        },
+        "after-interactive-callback": () => {
+          setInteractive(false);
+          if (pending) startTimer();
+        },
       });
+      return widgetId;
+    };
+    const ready = () => {
+      preparing ??= prepare().catch((error: unknown) => {
+        // 다시 제출하면 처음부터 새로 불러온다.
+        preparing = null;
+        throw error;
+      });
+      return preparing;
+    };
+
+    runRef.current = async () => {
+      const id = await ready();
+      return new Promise<string>((resolve, reject) => {
+        pending = { resolve, reject };
+        startTimer();
+        if (used) window.turnstile?.reset(id);
+        used = true;
+        window.turnstile?.execute(id);
+      });
+    };
+    // 미리 불러오다 실패한 것은 제출할 때 알린다.
+    ready().catch(() => {});
 
     return () => {
-      cancelled = true;
-      if (widgetIdRef.current) window.turnstile?.remove(widgetIdRef.current);
-      widgetIdRef.current = undefined;
+      disposed = true;
+      clearTimeout(timer);
+      runRef.current = null;
+      if (widgetId) window.turnstile?.remove(widgetId);
     };
-  }, [siteKey, reloadKey]);
-
-  // 제출 실패로 토큰이 이미 소모됐을 때 위젯을 리셋해 새 토큰을 받는다.
-  // 마운트 시 최초 렌더에서는 건너뛴다.
-  const isFirstResetRef = useRef(true);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: resetKey는 값 자체가 아니라 변경 트리거로만 쓰인다
-  useEffect(() => {
-    if (isFirstResetRef.current) {
-      isFirstResetRef.current = false;
-      return;
-    }
-    if (!widgetIdRef.current) return;
-    window.turnstile?.reset(widgetIdRef.current);
-    onVerifyRef.current("");
-  }, [resetKey]);
+  }, [siteKey]);
 
   return (
-    <>
-      {/* 다시 불러올 때 위젯을 그릴 자리가 남아 있도록, 실패해도 숨기기만 한다. */}
-      <div ref={containerRef} hidden={failed} />
-      {failed ? (
-        <div role="alert" className="flex flex-col items-start gap-5">
-          <div className="flex flex-col gap-1">
-            <p className="font-bold text-body1 text-primary-950">확인 창을 불러오지 못했어요</p>
-            <p className="text-pretty text-body2 text-gray-700">
-              인터넷 연결을 확인하거나 광고 차단 기능을 끄고 다시 시도해 주세요.
-            </p>
-          </div>
-          <Button variant="outline" onClick={() => setReloadKey((key) => key + 1)}>
-            다시 불러오기
-          </Button>
-        </div>
+    <div ref={rootRef} className={interactive ? "mb-6 scroll-mb-28" : undefined}>
+      {interactive ? (
+        <p role="status" className="mb-3 font-medium text-body1 text-primary-950">
+          아래를 눌러 사람인지 확인해 주세요
+        </p>
       ) : null}
-    </>
+      <div ref={containerRef} />
+    </div>
   );
 }

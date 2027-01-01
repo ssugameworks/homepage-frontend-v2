@@ -55,7 +55,7 @@ function StatItem({
 
   return (
     <div className="flex flex-col">
-      <p className="whitespace-nowrap font-bold text-primary-600 tracking-dense">
+      <p className="whitespace-nowrap font-bold text-primary-600">
         <NumberFlow
           value={active ? value : 0}
           transformTiming={{ duration: 1200, easing: "cubic-bezier(0.33, 1, 0.68, 1)" }}

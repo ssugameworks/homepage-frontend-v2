@@ -4,9 +4,7 @@ import { groupByRole, type Roster } from "@/entities/executive";
 export function PastRosters({ rosters }: { rosters: Roster[] }) {
   return (
     <section>
-      <h2 className="font-bold text-heading2 text-primary-950 tracking-dense lg:text-heading1">
-        역대 임원진
-      </h2>
+      <h2 className="font-bold text-heading2 text-primary-950 lg:text-heading1">역대 임원진</h2>
       <ol className="mt-4 divide-y divide-gray-200 lg:mt-8">
         {rosters.map(({ year, executives }) => (
           <li key={year} className="py-6 lg:grid lg:grid-cols-[12rem_1fr] lg:py-7">

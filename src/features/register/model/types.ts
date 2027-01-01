@@ -8,5 +8,4 @@ export type RegisterForm = {
   overseasTransferConsent: boolean;
   paymentStatus: string | null;
   paymentDate: string;
-  turnstileToken: string;
 };

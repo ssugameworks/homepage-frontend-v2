@@ -71,8 +71,8 @@ export default function ActivitiesPage() {
           {...describeError(error, "활동 목록을 불러오지 못했어요")}
           layout="section"
           action={{
-            label: isFetching ? "불러오는 중…" : "다시 불러오기",
-            disabled: isFetching,
+            label: "다시 불러오기",
+            loading: isFetching,
             onClick: refetch,
           }}
         />
@@ -130,11 +130,11 @@ export default function ActivitiesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-white text-text-primary tracking-dense">
+    <div className="min-h-screen bg-surface-white text-text-primary">
       {/* 헤더가 이 위에 겹치므로, 위쪽 여백에 헤더 높이가 들어 있다. */}
       <section className="overflow-hidden bg-linear-to-r from-gray-100 to-primary-200">
         <div className="relative mx-auto w-full max-w-268 px-6 pt-28 pb-12 md:pt-36 md:pb-20">
-          <h1 className="relative z-10 font-bold text-heading2 text-primary-950 leading-tight sm:text-3xl md:text-heading1 lg:text-hero">
+          <h1 className="relative z-10 font-bold text-[clamp(1.25rem,6.8vw,1.75rem)] text-primary-950 leading-tight sm:text-3xl md:text-heading1 lg:text-hero">
             함께 몰입하고 성장할 순간들이
             <br />
             기다리고 있어요

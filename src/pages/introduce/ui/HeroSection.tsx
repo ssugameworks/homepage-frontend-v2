@@ -25,7 +25,7 @@ export function HeroSection() {
       />
 
       <div className="mx-auto flex w-full max-w-268 flex-col gap-5 px-6 pt-28 pb-24 md:pb-20 lg:gap-7">
-        <h1 className="font-bold text-3xl text-white leading-tight tracking-dense sm:text-4xl md:text-6xl lg:text-7xl">
+        <h1 className="font-bold text-[clamp(1.5rem,7.6vw,1.875rem)] text-white leading-tight sm:text-4xl md:text-6xl lg:text-7xl">
           <span className={`block ${riseClass}`}>게임 개발로 시작해</span>{" "}
           <span className={`block [animation-delay:120ms] ${riseClass}`}>
             기획, 디자인까지 넓혔어요

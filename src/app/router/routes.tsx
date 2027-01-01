@@ -1,9 +1,9 @@
-import { createBrowserRouter } from "react-router-dom";
+import type { RouteObject } from "react-router-dom";
 import ScrollLayout from "@/app/layouts/ScrollLayout";
 import { ROUTES } from "@/shared/config";
 import RouteErrorPage from "./RouteErrorPage";
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     element: <ScrollLayout />,
     children: [
@@ -23,7 +23,6 @@ export const router = createBrowserRouter([
           {
             path: ROUTES.ACTIVITIES.slice(1),
             lazy: () => import("@/pages/activities").then((m) => ({ Component: m.default })),
-            loader: () => ({ title: "활동" }),
           },
           {
             path: ROUTES.MEMBERS.slice(1),
@@ -78,4 +77,4 @@ export const router = createBrowserRouter([
       },
     ],
   },
-]);
+];

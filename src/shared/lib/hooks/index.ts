@@ -1,2 +1,2 @@
-export { useCarousel } from "./useCarousel";
+export { useHydrated } from "./useHydrated";
 export { useInView } from "./useInView";

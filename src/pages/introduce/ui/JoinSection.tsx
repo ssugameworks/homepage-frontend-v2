@@ -16,7 +16,7 @@ export function JoinSection() {
   return (
     <section className="py-20 lg:py-28" aria-label="가입 안내">
       <div className="mx-auto flex w-full max-w-268 flex-col items-start gap-8 px-6 lg:flex-row lg:items-end lg:justify-between">
-        <h2 className="whitespace-pre-line font-bold text-3xl text-primary-950 leading-tight tracking-dense lg:text-heading1">
+        <h2 className="whitespace-pre-line font-bold text-3xl text-primary-950 leading-tight lg:text-heading1">
           {settings ? HEADING[settings.membership] : "게임웍스와\n함께해 보세요"}
         </h2>
         <Link

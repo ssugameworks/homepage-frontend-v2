@@ -39,7 +39,7 @@ export function HeroSection() {
 
       <div className="mx-auto w-full max-w-268 px-6 pb-24 md:pb-20">
         {/* 좁은 폰에서도 두 줄을 지키고, 낮은 창에서도 버튼까지 한 화면에 들어오는 크기다. */}
-        <h1 className="font-bold text-[clamp(1.75rem,min(9.6vw,13svh),6rem)] text-white leading-[1.18] tracking-dense">
+        <h1 className="font-bold text-[clamp(1.5rem,min(9vw,13svh),6rem)] text-white leading-[1.3]">
           <span className={`block ${riseClass}`}>배우고 도전하며,</span>
           <span className={`block ${riseClass} [animation-delay:80ms]`}>
             가치를 만드는 사람으로

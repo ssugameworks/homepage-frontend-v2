@@ -5,7 +5,7 @@ import { ActivityCard } from "@/entities/activity";
 import type { FieldKind, NotionFieldSpec } from "@/features/apply-form";
 import { ApiError, describeError } from "@/shared/api";
 import { ROUTES } from "@/shared/config";
-import { StatusMessage } from "@/shared/ui";
+import { LoadingLabel, StatusMessage } from "@/shared/ui";
 import { fetchActivityPreview } from "../api/previewApi";
 import { ProblemList } from "./ProblemList";
 import { QuestionFlow } from "./QuestionFlow";
@@ -93,8 +93,8 @@ export default function ActivityPreviewPage() {
           notFound
             ? { label: "활동 목록으로", to: ROUTES.ACTIVITIES }
             : {
-                label: isFetching ? "불러오는 중…" : "다시 불러오기",
-                disabled: isFetching,
+                label: "다시 불러오기",
+                loading: isFetching,
                 onClick: () => refetch(),
               }
         }
@@ -103,7 +103,7 @@ export default function ActivityPreviewPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-268 px-6 pt-8 pb-20 tracking-dense lg:pt-14 lg:pb-28">
+    <div className="mx-auto w-full max-w-268 px-6 pt-8 pb-20 lg:pt-14 lg:pb-28">
       <p className="text-body1 text-gray-700">
         {data.isDraft ? "초안이라 아직 사이트에 보이지 않아요" : "사이트에 공개된 활동이에요"}
       </p>
@@ -111,11 +111,12 @@ export default function ActivityPreviewPage() {
         <h1 className="font-bold text-heading1 text-primary-950 lg:text-5xl">활동 미리보기</h1>
         <button
           type="button"
-          disabled={isFetching}
-          onClick={() => refetch()}
-          className="inline-flex h-11 cursor-pointer items-center rounded-full bg-gray-100 px-6 font-medium text-body1 text-primary-950 transition-colors hover:text-primary-600 disabled:cursor-default disabled:opacity-60"
+          aria-busy={isFetching || undefined}
+          aria-disabled={isFetching || undefined}
+          onClick={isFetching ? undefined : () => refetch()}
+          className="inline-flex h-11 cursor-pointer items-center rounded-full bg-gray-100 px-6 font-medium text-body1 text-primary-950 transition-colors hover:text-primary-600 aria-busy:cursor-default"
         >
-          {isFetching ? "불러오는 중…" : "새로 불러오기"}
+          <LoadingLabel loading={isFetching}>새로 불러오기</LoadingLabel>
         </button>
       </div>
 

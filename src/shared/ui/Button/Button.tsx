@@ -1,4 +1,5 @@
 import { tv } from "tailwind-variants";
+import { LoadingLabel } from "../LoadingLabel";
 import type { ButtonProps } from "./Button.types";
 
 const button = tv(
@@ -6,7 +7,7 @@ const button = tv(
     base: [
       "inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full transition-colors duration-200",
       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600",
-      "disabled:cursor-not-allowed",
+      "disabled:cursor-not-allowed aria-busy:cursor-default",
     ],
     variants: {
       size: {
@@ -40,12 +41,22 @@ export function Button({
   fullWidth,
   className,
   children,
+  loading = false,
+  onClick,
   type = "button",
   ...rest
 }: ButtonProps) {
   return (
-    <button type={type} className={button({ variant, size, fullWidth, className })} {...rest}>
-      {children}
+    // disabled로 막으면 초점을 잃고 회색으로 바뀌어 멈춘 것처럼 보인다.
+    <button
+      type={type}
+      aria-busy={loading || undefined}
+      aria-disabled={loading || undefined}
+      onClick={loading ? undefined : onClick}
+      className={button({ variant, size, fullWidth, className })}
+      {...rest}
+    >
+      <LoadingLabel loading={loading}>{children}</LoadingLabel>
     </button>
   );
 }

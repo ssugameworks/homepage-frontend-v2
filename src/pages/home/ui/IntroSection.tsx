@@ -46,7 +46,7 @@ export function IntroSection() {
       aria-label="게임웍스 활동 소개"
     >
       <div className={sectionColumnClass}>
-        <h2 className="flex flex-col items-start font-bold text-[clamp(1.75rem,8.4vw,3.75rem)] text-primary-950 leading-tight tracking-dense">
+        <h2 className="flex flex-col items-start font-bold text-[clamp(1.75rem,8.4vw,3.75rem)] text-primary-950 leading-tight">
           {/* 하이라이트가 한 흐름처럼 단어 사이를 미끄러져 이동 */}
           <span className="home-intro-words gap-2 overflow-clip lg:gap-3">
             <span ref={wordsRef} className="inline-flex gap-2 lg:gap-3">

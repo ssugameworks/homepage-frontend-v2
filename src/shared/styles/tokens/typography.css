@@ -2,9 +2,9 @@
  * Gameworks Design Tokens — Typography
  * Figma: TYPESTYLE
  *
- * SIZE / LINE / LETTER (letter-spacing -3% = -0.03em)
- * Hero~Heading3: line-height 130%
- * Subheading~Caption: line-height 140%
+ * 자간은 글꼴 기본값을 쓴다.
+ * Hero~Heading3: line-height 140%
+ * Subheading~Caption: line-height 160%
  */
 
 :root {
@@ -25,9 +25,6 @@
   --font-size-caption: 12px;
 
   /* Line heights */
-  --line-height-tight: 1.3;
-  --line-height-relaxed: 1.4;
-
-  /* Letter spacing */
-  --letter-spacing-tight: -0.03em;
+  --line-height-tight: 1.4;
+  --line-height-relaxed: 1.6;
 }

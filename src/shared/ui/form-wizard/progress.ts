@@ -20,7 +20,7 @@ export function getAskedSteps<TFormApi extends AnyFormApi>(
   return steps.filter((step) => step.isAsked?.(values) ?? true);
 }
 
-/** 저장 대상이 아닌 필드(캡차 토큰 등)는 폼의 기본값으로 채운다. */
+/** 저장한 뒤 새로 생긴 필드는 폼의 기본값으로 채운다. */
 export function mergeSavedValues(form: AnyFormApi, saved: PersistedProgress) {
   return { ...form.options.defaultValues, ...saved.values };
 }

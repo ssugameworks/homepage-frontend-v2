@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { type SiteSettings, useSiteSettings } from "@/entities/site-setting";
+import TossLogo from "@/shared/assets/icons/toss.png";
 import { fieldError, fieldValidators, todayKstDateString } from "@/shared/lib";
 import { Button, CopyButton, DmLink, TextField } from "@/shared/ui";
 import { StepHeading } from "@/shared/ui/form-wizard";
@@ -21,7 +22,10 @@ function TossTransferButton({ payment }: { payment: Payment }) {
           window.location.href = tossTransferUrl(payment);
         }}
       >
-        토스로 보내기
+        <span className="flex items-center gap-1.5">
+          <img src={TossLogo} alt="" width={24} height={24} className="-ml-1.5 size-6" />
+          토스로 보내기
+        </span>
       </Button>
     </div>
   );
@@ -62,7 +66,7 @@ function PaymentAccount() {
   return (
     <div className="rounded-2xl bg-gray-100 p-5">
       <div className="flex items-center justify-between gap-4">
-        <p className="font-bold text-2xl text-primary-950 tracking-dense">
+        <p className="font-bold text-2xl text-primary-950">
           {payment.amount.toLocaleString("ko-KR")}원
         </p>
         <CopyButton

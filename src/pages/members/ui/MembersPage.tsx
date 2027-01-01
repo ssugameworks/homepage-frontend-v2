@@ -15,7 +15,7 @@ export default function MembersPage() {
   return (
     <div className="mx-auto flex w-full max-w-268 flex-col gap-20 px-6 pt-10 pb-20 lg:gap-32 lg:pt-20 lg:pb-32">
       <section>
-        <h1 className="font-bold text-3xl text-primary-950 leading-tight tracking-dense lg:text-5xl lg:leading-tight">
+        <h1 className="font-bold text-3xl text-primary-950 leading-tight lg:text-5xl lg:leading-tight">
           게임웍스 임원진
         </h1>
         {currentRoster || isLoading ? (
@@ -53,8 +53,8 @@ export default function MembersPage() {
             {...describeError(error, "임원진을 불러오지 못했어요")}
             layout="section"
             action={{
-              label: isFetching ? "불러오는 중…" : "다시 불러오기",
-              disabled: isFetching,
+              label: "다시 불러오기",
+              loading: isFetching,
               onClick: refetch,
             }}
           />

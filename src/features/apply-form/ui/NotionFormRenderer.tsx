@@ -6,12 +6,7 @@ import { ApiError } from "@/shared/api";
 import { ROUTES } from "@/shared/config";
 import { fieldError, fieldValidators, formatStudentId, studentIdSchema } from "@/shared/lib";
 import { Button, DmLink, TextField } from "@/shared/ui";
-import {
-  CompleteStep,
-  createCaptchaStep,
-  FormWizard,
-  type StepDefinition,
-} from "@/shared/ui/form-wizard";
+import { FormWizard, type StepDefinition } from "@/shared/ui/form-wizard";
 import { checkMembership, submitFormAnswers } from "../api/applyFormApi";
 import { getAskedFields } from "../model/conditions";
 import { canProceedField, FIELD_KINDS } from "../model/fieldKinds";
@@ -25,37 +20,50 @@ type NotionFormValues = Record<string, FieldValue> & {
   studentId: string;
   /** 가입 신청 DB 조회에 성공한 학번. studentId와 일치할 때만 다음 단계로 넘어갈 수 있다. */
   verifiedStudentId: string;
-  turnstileToken: string;
+  checkingStudentId: boolean;
 };
 
 type MembershipStatus = "idle" | "checking" | "verified" | "not-found" | "limited" | "error";
 
 /** 학번 형식이 유효해지면 디바운스 후 가입 신청 DB에 존재하는지 확인한다. */
-function useMembershipCheck(studentId: string, onResult: (verifiedId: string | null) => void) {
+function useMembershipCheck(
+  studentId: string,
+  {
+    onResult,
+    onChecking,
+  }: {
+    onResult: (verifiedId: string | null) => void;
+    onChecking: (checking: boolean) => void;
+  }
+) {
   const [status, setStatus] = useState<MembershipStatus>("idle");
   const [retryKey, setRetryKey] = useState(0);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: onResult(form.setFieldValue)는 매 렌더 재생성되지만 안정적으로 동작해 의존성에서 제외한다.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: onResult와 onChecking(form.setFieldValue)은 매 렌더 재생성되지만 안정적으로 동작해 의존성에서 제외한다.
   useEffect(() => {
     if (!studentIdSchema.safeParse(studentId).success) {
       setStatus("idle");
       onResult(null);
+      onChecking(false);
       return;
     }
 
     let cancelled = false;
     setStatus("checking");
+    onChecking(true);
     const timer = setTimeout(() => {
       checkMembership(studentId)
         .then((result) => {
           if (cancelled) return;
           setStatus(result.exists ? "verified" : "not-found");
           onResult(result.exists ? studentId : null);
+          onChecking(false);
         })
         .catch((error: unknown) => {
           if (cancelled) return;
           setStatus(error instanceof ApiError && error.status === 429 ? "limited" : "error");
           onResult(null);
+          onChecking(false);
         });
     }, 400);
 
@@ -72,9 +80,10 @@ function StudentIdField({ fieldApi, form }: { fieldApi: AnyFieldApi; form: AnyFo
   const value = (fieldApi.state.value as string | null) ?? "";
   const message = fieldError(fieldApi, studentIdSchema);
 
-  const { status, retry } = useMembershipCheck(value, (verifiedId) =>
-    form.setFieldValue("verifiedStudentId", verifiedId ?? "")
-  );
+  const { status, retry } = useMembershipCheck(value, {
+    onResult: (verifiedId) => form.setFieldValue("verifiedStudentId", verifiedId ?? ""),
+    onChecking: (checking) => form.setFieldValue("checkingStudentId", checking),
+  });
 
   const membershipHint =
     status === "checking"
@@ -144,15 +153,17 @@ type NotionFormRendererProps = {
   schema: NotionFormSchema;
   /** 첫 스텝에서 "이전"을 누르면 호출된다 (예: 활동 소개 화면으로 복귀). */
   onExit: () => void;
+  /** 신청을 다 보낸 뒤 불린다. */
+  onSubmitted: () => void;
 };
 
-export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) {
+export function NotionFormRenderer({ schema, onExit, onSubmitted }: NotionFormRendererProps) {
   const navigate = useNavigate();
 
   const defaultValues: NotionFormValues = {
     studentId: "",
     verifiedStudentId: "",
-    turnstileToken: "",
+    checkingStudentId: false,
   };
   for (const field of schema.fields) {
     defaultValues[field.id] = defaultValueFor(field.kind);
@@ -170,6 +181,7 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
       studentIdSchema.safeParse(values.studentId).success &&
       values.studentId !== "" &&
       values.studentId === values.verifiedStudentId,
+    isChecking: (values) => values.checkingStudentId,
   };
 
   // 질문마다 뜨면 번거로우니 처음 만나는 긴 답변에서만 알려 준다.
@@ -201,9 +213,8 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
   });
 
   // 활동 신청의 고정 요구사항은 학번뿐이다. 노션 질문은 0개 이상이며,
-  // 질문 DB가 없는 활동은 학번 입력 후 바로 제출 인증으로 진행한다.
-  const captchaStep = createCaptchaStep<typeof form>(TURNSTILE_SITE_KEY);
-  const steps = [studentIdStep, ...notionQuestionSteps, captchaStep];
+  // 질문 DB가 없는 활동은 학번만 입력하고 바로 제출한다.
+  const steps = [studentIdStep, ...notionQuestionSteps];
 
   return (
     <FormWizard
@@ -213,9 +224,8 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
       closedAction={{ label: "다른 활동 보기", onClick: () => navigate(ROUTES.ACTIVITIES) }}
       storageKey={`notion-form:${schema.slug}`}
       title={`${schema.title} 신청`}
-      completeSlot={<CompleteStep title="신청했어요" subtitle="확인한 뒤 결과를 알려 드릴게요" />}
-      completeLabel="홈으로"
-      onComplete={async () => {
+      captchaSiteKey={TURNSTILE_SITE_KEY}
+      onSubmit={async (turnstileToken) => {
         const values = form.state.values;
         const answers: Record<string, string | string[]> = {};
         // 답을 바꿔 묻지 않게 된 질문에 적어 둔 내용은 보내지 않는다.
@@ -229,10 +239,10 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
           // 소개 화면에서 동의 안내를 보고 신청하기를 눌러야만 이 폼에 들어올 수 있다.
           privacyConsent: true,
           overseasTransferConsent: true,
-          turnstileToken: values.turnstileToken,
+          turnstileToken,
         });
       }}
-      onFinish={() => navigate(ROUTES.HOME)}
+      onSubmitted={onSubmitted}
       onExit={onExit}
     />
   );

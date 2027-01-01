@@ -23,13 +23,8 @@ import {
 } from "@/features/register";
 import { ROUTES } from "@/shared/config";
 import { Button, FormNotice } from "@/shared/ui";
-import {
-  CompleteStep,
-  createCaptchaStep,
-  FormWizard,
-  formColumnClass,
-  type StepDefinition,
-} from "@/shared/ui/form-wizard";
+import { FormWizard, formColumnClass, type StepDefinition } from "@/shared/ui/form-wizard";
+import { showToast } from "@/shared/ui/Toast";
 
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string;
 
@@ -117,7 +112,6 @@ function RegisterWizard({ membership }: Pick<SiteSettings, "membership">) {
             canProceed: canProceedPaymentDate,
           } satisfies StepDefinition<RegisterFormApi>,
         ]),
-    createCaptchaStep<RegisterFormApi>(TURNSTILE_SITE_KEY),
   ];
 
   return (
@@ -127,12 +121,16 @@ function RegisterWizard({ membership }: Pick<SiteSettings, "membership">) {
       submitErrorTitle="가입 신청을 보내지 못했어요"
       storageKey="register-form"
       title="게임웍스 가입"
-      completeSlot={
-        <CompleteStep title="가입을 신청했어요" subtitle="확인한 뒤 단체 카톡방에 초대할게요" />
-      }
-      completeLabel="활동 보러 가기"
-      onComplete={() => submitRegisterForm(form.state.values)}
-      onFinish={() => navigate(ROUTES.ACTIVITIES)}
+      captchaSiteKey={TURNSTILE_SITE_KEY}
+      onSubmit={(token) => submitRegisterForm(form.state.values, token)}
+      onSubmitted={() => {
+        navigate(ROUTES.ACTIVITIES);
+        // 다음에 무슨 일이 생기는지 알려 주는 말이라 직접 닫을 때까지 남긴다.
+        showToast("가입을 신청했어요. 확인한 뒤 단체 카톡방에 초대할게요", {
+          tone: "success",
+          closable: true,
+        });
+      }}
       onExit={() => navigate(ROUTES.HOME)}
     />
   );

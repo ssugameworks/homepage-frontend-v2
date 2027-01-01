@@ -77,6 +77,8 @@ export function seoPlugin(): Plugin {
   return {
     name: "gameworks-seo",
     enforce: "post",
+    // 미리 그릴 코드를 만드는 빌드에는 HTML이 없다.
+    apply: (_config, { isSsrBuild }) => !isSsrBuild,
     transformIndexHtml: (html, { server }) =>
       server ? html.replace(PLACEHOLDER, headTags("/", home)) : html,
     generateBundle: {

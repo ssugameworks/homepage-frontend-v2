@@ -1,4 +1,5 @@
 import { type CSSProperties, lazy, Suspense } from "react";
+import { useHydrated } from "@/shared/lib";
 import { keepLensWhileGrowing } from "./keepLensWhileGrowing";
 
 // glisse는 압축해도 50kB 가까이 되고 장식에만 쓰여서, 첫 화면과 따로 불러온다.
@@ -56,6 +57,7 @@ const GLASS_STYLE = {
  * - 뒤에 이미지가 없는 단색 배경에서는 효과가 거의 보이지 않는다.
  */
 export function GlassLayer({ tone = "clear", lens = "strong", tint }: GlassLayerProps) {
+  const hydrated = useHydrated();
   const color = TONE[tone];
   // 투명도 줄이기 설정에서는 유리 대신 Canvas 색이 깔린다. 위에 놓인 글자가 읽히는 쪽을 쓴다.
   const theme = tone.startsWith("light") ? "light" : "dark";
@@ -67,16 +69,17 @@ export function GlassLayer({ tone = "clear", lens = "strong", tint }: GlassLayer
     "--lg-glass-clear": color,
   };
 
+  const fallback = (
+    <span
+      aria-hidden
+      className="-z-10 pointer-events-none absolute inset-0 rounded-[inherit] backdrop-blur-sm"
+      style={{ backgroundColor: tint ?? color }}
+    />
+  );
+  if (!hydrated) return fallback;
+
   return (
-    <Suspense
-      fallback={
-        <span
-          aria-hidden
-          className="-z-10 pointer-events-none absolute inset-0 rounded-[inherit] backdrop-blur-sm"
-          style={{ backgroundColor: tint ?? color }}
-        />
-      }
-    >
+    <Suspense fallback={fallback}>
       <Glass
         ref={keepLensWhileGrowing}
         aria-hidden

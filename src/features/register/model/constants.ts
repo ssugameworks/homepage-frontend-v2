@@ -9,7 +9,6 @@ export const INITIAL_REGISTER_FORM: RegisterForm = {
   overseasTransferConsent: false,
   paymentStatus: null,
   paymentDate: "",
-  turnstileToken: "",
 };
 
 export const PAYMENT_COMPLETED = "입금 완료 했습니다";

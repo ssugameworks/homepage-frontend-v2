@@ -73,9 +73,9 @@ const row = tv({
     progress:
       "history-progress -bottom-3.5 lg:-bottom-4.5 -ml-px absolute left-2 w-0.5 bg-primary-600 lg:left-52",
     dot: "history-dot -translate-x-1/2 absolute left-2 rounded-full lg:left-52",
-    year: "block whitespace-nowrap font-bold leading-none tracking-dense",
+    year: "block whitespace-nowrap font-bold leading-none",
     body: "scroll-rise mt-3 lg:mt-0 lg:pl-12",
-    title: "font-bold text-primary-950 leading-tight tracking-dense",
+    title: "font-bold text-primary-950 leading-tight",
     description: "mt-2 max-w-xl text-pretty text-gray-700 leading-relaxed lg:mt-3",
   },
   variants: {
@@ -106,7 +106,7 @@ export function HistorySection() {
   return (
     <section className="pb-14 lg:pb-28" aria-label="게임웍스가 걸어온 역사">
       <div className="mx-auto flex w-full max-w-268 flex-col gap-10 px-6 lg:gap-16">
-        <h2 className="font-bold text-3xl text-primary-950 leading-tight tracking-dense lg:text-heading1">
+        <h2 className="font-bold text-3xl text-primary-950 leading-tight lg:text-heading1">
           멈춤 없이 나아간 <span className="inline-block">게임웍스의 시간들</span>
         </h2>
 

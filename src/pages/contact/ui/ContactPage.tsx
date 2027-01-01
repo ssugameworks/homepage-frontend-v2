@@ -20,9 +20,7 @@ function Topic({
 }) {
   return (
     <section className="flex flex-col items-start border-gray-300 border-t pt-6 lg:pt-8">
-      <h2 className="font-bold text-heading3 text-primary-950 tracking-dense lg:text-heading2">
-        {title}
-      </h2>
+      <h2 className="font-bold text-heading3 text-primary-950 lg:text-heading2">{title}</h2>
       <p className="mt-2 text-pretty break-keep text-body1 text-gray-700">{description}</p>
       {children}
     </section>
@@ -75,7 +73,7 @@ function EmailAddress() {
 export default function ContactPage() {
   return (
     <div className="mx-auto w-full max-w-268 px-6 pt-10 pb-20 lg:pt-20 lg:pb-32">
-      <h1 className="font-bold text-3xl text-primary-950 leading-tight tracking-dense lg:text-5xl lg:leading-tight">
+      <h1 className="font-bold text-3xl text-primary-950 leading-tight lg:text-5xl lg:leading-tight">
         무엇을 도와드릴까요?
       </h1>
 

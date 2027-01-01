@@ -120,9 +120,7 @@ export function PrivacyPolicyDialog({
         className={sheetDialogClass}
       >
         <div className="flex items-center justify-between gap-4 pt-4 pr-3 pl-6 sm:pt-5">
-          <DialogTitle className="text-pretty text-xl leading-snug tracking-dense">
-            {title}
-          </DialogTitle>
+          <DialogTitle className="text-pretty text-xl leading-snug">{title}</DialogTitle>
           <DialogClose
             aria-label="닫기"
             className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-gray-100 hover:text-primary-950"

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useSiteSettings } from "@/entities/site-setting";
 import { IconDiscord, IconGithub, IconInstagram, IconLogoMark, IconMail } from "@/shared/assets";
 import { ROUTES, SOCIAL_CHANNELS } from "@/shared/config";
+import { useHydrated } from "@/shared/lib";
 import type { SocialLink } from "./Footer.types";
 
 const PAGE_LINKS = [
@@ -24,6 +25,7 @@ const SOCIAL_LINKS: SocialLink[] = [
  */
 export default function Footer() {
   const { data: settings } = useSiteSettings();
+  const hydrated = useHydrated();
   const links: SocialLink[] = [
     ...SOCIAL_LINKS,
     {
@@ -65,7 +67,10 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col-reverse gap-4 md:flex-row md:items-center md:justify-between lg:mt-16">
           <div className="flex flex-wrap items-center gap-x-4 text-body2 text-gray-700">
-            <p>© {new Date().getFullYear()} GAMEWORKS</p>
+            {/* 해가 바뀌면 빌드할 때 적힌 연도와 달라지므로, 이어받은 뒤에 한 번 새로 그린다. */}
+            <p key={String(hydrated)} suppressHydrationWarning>
+              © {new Date().getFullYear()} GAMEWORKS
+            </p>
             <Link
               to={ROUTES.PRIVACY}
               className="flex h-11 items-center transition-colors hover:text-primary-950"

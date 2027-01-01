@@ -2,13 +2,21 @@ import coffeechatPoster from "@/shared/assets/activity-overlay/poster-coffeechat
 import ideathonPoster from "@/shared/assets/activity-overlay/poster-ideathon.jpg";
 import mentoringPoster from "@/shared/assets/activity-overlay/poster-mentoring.jpg";
 import mtPoster from "@/shared/assets/activity-overlay/poster-mt.jpg";
-import type { ActivityId, ActivityOverlay } from "./types";
+
+type YearlyActivity = {
+  title: string;
+  /** 이름 아래에 보이는 한 줄 */
+  headline: string;
+  /** 한 항목에 한 가지만 쓴다. */
+  points: string[];
+  /** 없으면 로고가 대신 보인다. */
+  poster?: string;
+};
 
 // TODO: 라이팅 확정 필요
-/** 홈의 활동 목록과 상세 창이 함께 쓰는 자료. 적힌 순서대로 목록에 보인다. */
-export const ACTIVITY_OVERLAYS: Record<ActivityId, ActivityOverlay> = {
-  coffeechat: {
-    id: "coffeechat",
+/** 한 해 동안 하는 활동. 적힌 순서대로 보인다. */
+export const YEARLY_ACTIVITIES: YearlyActivity[] = [
+  {
     title: "커피챗",
     headline: "현업 이야기를 들어요",
     points: [
@@ -16,10 +24,9 @@ export const ACTIVITY_OVERLAYS: Record<ActivityId, ActivityOverlay> = {
       "취업과 진로에 대한 고민도 편하게 나눌 수 있어요.",
       "커피챗에 드는 비용은 모두 게임웍스에서 지원해요.",
     ],
-    cover: { src: coffeechatPoster, alt: "게임웍스 겨울 커피챗 포스터" },
+    poster: coffeechatPoster,
   },
-  buddy: {
-    id: "buddy",
+  {
     title: "짝선짝후",
     headline: "미션으로 가까워져요",
     points: [
@@ -27,8 +34,7 @@ export const ACTIVITY_OVERLAYS: Record<ActivityId, ActivityOverlay> = {
       "처음 만난 사람과도 자연스럽게 가까워져요.",
     ],
   },
-  mentoring: {
-    id: "mentoring",
+  {
     title: "멘토링",
     headline: "경험을 공유하고 배워요",
     points: [
@@ -36,10 +42,9 @@ export const ACTIVITY_OVERLAYS: Record<ActivityId, ActivityOverlay> = {
       "궁금한 것을 편하게 질문할 수 있어요.",
       "2026년 2학기에는 디자인솔솔과 함께 운영했어요.",
     ],
-    cover: { src: mentoringPoster, alt: "게임웍스와 디자인솔솔의 2학기 멘토링 포스터" },
+    poster: mentoringPoster,
   },
-  ideathon: {
-    id: "ideathon",
+  {
     title: "아이디어톤",
     headline: "아이디어를 구체화해요",
     points: [
@@ -47,10 +52,9 @@ export const ACTIVITY_OVERLAYS: Record<ActivityId, ActivityOverlay> = {
       "멘토와 심사위원에게 직접 피드백을 받아요.",
       "2026년에는 디자인솔솔과 함께 연합 아이디어톤 GLOW를 열었어요.",
     ],
-    cover: { src: ideathonPoster, alt: "게임웍스와 디자인솔솔의 연합 아이디어톤 GLOW 포스터" },
+    poster: ideathonPoster,
   },
-  flow: {
-    id: "flow",
+  {
     title: "Flow",
     headline: "서비스로 만들어요",
     points: [
@@ -59,8 +63,7 @@ export const ACTIVITY_OVERLAYS: Record<ActivityId, ActivityOverlay> = {
       "2025년에 Flow: Startup Bridge라는 이름으로 시작했어요.",
     ],
   },
-  mt: {
-    id: "mt",
+  {
     title: "MT",
     headline: "추억을 함께 만들어요",
     points: [
@@ -68,6 +71,6 @@ export const ACTIVITY_OVERLAYS: Record<ActivityId, ActivityOverlay> = {
       "학기 중엔 나누지 못했던 이야기까지 편하게 나눠요.",
       "2026년 여름에는 대성리로 떠났어요.",
     ],
-    cover: { src: mtPoster, alt: "게임웍스 MT 포스터" },
+    poster: mtPoster,
   },
-};
+];

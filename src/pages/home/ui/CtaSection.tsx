@@ -16,7 +16,7 @@ export function CtaSection() {
       <div
         className={`flex flex-col items-start gap-8 py-20 lg:flex-row lg:items-end lg:justify-between lg:py-28 ${sectionColumnClass}`}
       >
-        <h2 className="font-bold text-3xl text-white leading-tight tracking-dense md:text-heading1 lg:text-hero">
+        <h2 className="font-bold text-3xl text-white leading-tight md:text-heading1 lg:text-hero">
           함께 몰입하고 성장할
           <br />
           여러분을 기다려요

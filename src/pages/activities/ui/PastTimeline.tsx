@@ -26,7 +26,7 @@ export function PastTimeline({ activities }: { activities: ActivityListItem[] })
         return (
           <li key={year} className="group/year lg:grid lg:grid-cols-[12rem_1fr]">
             <h3
-              className={`pb-6 font-bold text-heading2 leading-none tracking-dense lg:sticky lg:top-28 lg:self-start lg:pb-16 lg:text-6xl ${latest ? "text-primary-600" : "text-primary-950"}`}
+              className={`pb-6 font-bold text-heading2 leading-none lg:sticky lg:top-28 lg:self-start lg:pb-16 lg:text-6xl ${latest ? "text-primary-600" : "text-primary-950"}`}
             >
               <time dateTime={year}>{year}</time>
             </h3>

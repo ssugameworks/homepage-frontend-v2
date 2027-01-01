@@ -6,7 +6,7 @@
 styles/
 ├── tokens/
 │   ├── colors.css      # gray / primary(blue) / text
-│   └── typography.css  # size / line-height / letter-spacing
+│   └── typography.css  # size / line-height
 ├── typography.css      # typo-* 유틸리티
 └── base.css            # 리셋·기본 스타일
 ```

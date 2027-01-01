@@ -1,68 +1,49 @@
-import { Plus } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ActivityPoster } from "@/entities/activity";
 import { IconArrowRight } from "@/shared/assets";
 import { ROUTES } from "@/shared/config";
-import {
-  ACTIVITY_OVERLAYS,
-  ActivityOverlay,
-  type ActivityOverlayData,
-  useActivityOverlayParam,
-} from "./activity-overlay";
+import { YEARLY_ACTIVITIES } from "./activities.data";
 import { sectionColumnClass, sectionTitleClass } from "./section";
 
-/** 주요 활동. 이름과 한 줄로 훑고, 궁금한 활동을 누르면 설명이 열린다. */
+/** 주요 활동. 누르지 않아도 무엇을 하는지 카드에서 바로 읽힌다. */
 export function ActivitiesSection() {
-  const { openId, open, close } = useActivityOverlayParam();
-  const openOverlay = openId ? ACTIVITY_OVERLAYS[openId] : undefined;
-
   return (
     <section className="bg-surface-white py-20 lg:py-28" aria-label="주요 활동">
       <div className={sectionColumnClass}>
         <h2 className={sectionTitleClass}>한 해 동안 이런 활동을 함께해요</h2>
 
-        <ul className="mt-10 grid md:grid-cols-2 md:gap-x-8 lg:mt-14 lg:grid-cols-3">
-          {Object.values(ACTIVITY_OVERLAYS).map((activity) => (
-            <ActivityItem key={activity.id} activity={activity} onOpen={() => open(activity.id)} />
+        <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:mt-14 lg:gap-6">
+          {YEARLY_ACTIVITIES.map(({ title, headline, points, poster }) => (
+            <li
+              key={title}
+              className="flex items-start gap-5 rounded-3xl bg-gray-100 p-5 lg:gap-7 lg:p-7"
+            >
+              <ActivityPoster imageUrl={poster ?? ""} className="w-24 rounded-2xl lg:w-40" />
+              <div className="min-w-0 flex-1">
+                <h3 className="font-bold text-heading3 text-primary-950 lg:text-heading2">
+                  {title}
+                </h3>
+                <p className="font-medium text-body1 text-primary-600">{headline}</p>
+                <ul className="mt-3 flex flex-col gap-1.5 text-body2 text-gray-700 lg:mt-4">
+                  {points.map((point) => (
+                    <li key={point} className="text-pretty">
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
           ))}
         </ul>
 
         <Link
           to={ROUTES.ACTIVITIES}
-          className="mt-4 inline-flex min-h-11 items-center gap-2 font-medium text-primary-600 text-subheading underline-offset-4 hover:underline"
+          className="mt-6 inline-flex min-h-11 items-center gap-2 font-medium text-primary-600 text-subheading underline-offset-4 hover:underline lg:mt-8"
         >
           신청할 수 있는 활동 보기
           <IconArrowRight aria-hidden className="-rotate-90" />
         </Link>
       </div>
-
-      <ActivityOverlay overlay={openOverlay} onClose={close} />
     </section>
-  );
-}
-
-type ActivityItemProps = { activity: ActivityOverlayData; onOpen: () => void };
-
-function ActivityItem({ activity, onOpen }: ActivityItemProps) {
-  return (
-    <li className="group relative flex items-start justify-between gap-4 border-gray-200 border-t py-6 lg:pt-7 lg:pb-12">
-      <div>
-        <h3 className="font-bold text-2xl text-primary-950 leading-snug tracking-dense transition-colors group-hover:text-primary-600">
-          {/* 칸 어디를 눌러도 열린다. */}
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={onOpen}
-            className="cursor-pointer text-left after:absolute after:inset-0"
-          >
-            {activity.title}
-          </button>
-        </h3>
-        <p className="mt-2 text-body1 text-gray-700">{activity.headline}</p>
-      </div>
-      <Plus
-        aria-hidden
-        className="mt-1.5 size-6 shrink-0 text-gray-700 transition-colors group-hover:text-primary-600"
-      />
-    </li>
   );
 }

@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { tv } from "tailwind-variants";
 import { formColumnClass } from "../form-wizard/formColumn";
+import { LoadingLabel } from "../LoadingLabel";
 
-type StatusAction = { label: string; disabled?: boolean } & (
+type StatusAction = { label: string; loading?: boolean } & (
   | { to: string; onClick?: never }
   | { onClick: () => void; to?: never }
 );
@@ -30,11 +31,11 @@ const status = tv(
     slots: {
       root: "flex w-full flex-col",
       box: "flex flex-col items-start",
-      title: "text-balance font-bold text-primary-950 leading-tight tracking-dense",
+      title: "text-balance font-bold text-primary-950 leading-tight",
       description: "text-pretty text-gray-700 leading-relaxed",
       actions: "flex flex-wrap items-center",
       primary:
-        "inline-flex cursor-pointer items-center justify-center bg-primary-600 font-medium text-white transition-colors hover:bg-primary-700 disabled:cursor-default disabled:opacity-60",
+        "inline-flex cursor-pointer items-center justify-center bg-primary-600 font-medium text-white transition-colors hover:bg-primary-700 aria-busy:cursor-default",
       secondary:
         "inline-flex h-11 cursor-pointer items-center font-medium text-primary-950 transition-colors hover:text-primary-600",
     },
@@ -78,8 +79,14 @@ function Action({ action, className }: { action: StatusAction; className: string
       {action.label}
     </Link>
   ) : (
-    <button type="button" disabled={action.disabled} onClick={action.onClick} className={className}>
-      {action.label}
+    <button
+      type="button"
+      aria-busy={action.loading || undefined}
+      aria-disabled={action.loading || undefined}
+      onClick={action.loading ? undefined : action.onClick}
+      className={className}
+    >
+      <LoadingLabel loading={action.loading ?? false}>{action.label}</LoadingLabel>
     </button>
   );
 }

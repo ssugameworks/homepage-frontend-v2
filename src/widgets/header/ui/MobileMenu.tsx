@@ -6,7 +6,7 @@ import { NAV_ITEMS, type NavItemId } from "../config";
 const EASE = [0.32, 0.72, 0, 1] as const;
 
 const link = tv({
-  base: "flex min-h-13 items-center font-semibold text-[28px] leading-tight tracking-dense",
+  base: "flex min-h-13 items-center font-semibold text-[28px] leading-tight",
   variants: {
     isDark: { true: "", false: "" },
     active: { true: "", false: "" },

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "pages:dev": "wrangler pages dev -- bun run dev",
-    "build": "vite build",
+    "build": "vite build --manifest && vite build --ssr src/app/prerender.tsx --outDir .prerender && bun scripts/prerender.ts",
     "preview": "vite preview",
     "lint": "biome lint ./src",
     "lint:fsd": "steiger ./src",

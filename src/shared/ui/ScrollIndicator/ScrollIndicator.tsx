@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { tv } from "tailwind-variants";
-import { smoothScrollTo } from "@/shared/lib";
+import { smoothScrollTo, useHydrated } from "@/shared/lib";
 import { GlassLayer } from "../GlassLayer";
 
 type Mode = "down" | "up";
@@ -50,6 +50,11 @@ const indicator = tv({
  * absolute로 전환해 구간 바로 위에 멈춰 세운다.
  */
 export function ScrollIndicator() {
+  // 본문 밖에 그리므로 미리 그린 HTML에는 들어가지 않는다.
+  return useHydrated() ? <FloatingButton /> : null;
+}
+
+function FloatingButton() {
   const [mode, setMode] = useState<Mode>("down");
   const [isDark, setIsDark] = useState(true);
   const [dockTop, setDockTop] = useState<number | null>(null);

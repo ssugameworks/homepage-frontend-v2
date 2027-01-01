@@ -10,9 +10,7 @@ const TEAM = [
 export function ProductTeamSection() {
   return (
     <section>
-      <h2 className="font-bold text-heading2 text-primary-950 tracking-dense lg:text-heading1">
-        Product Team
-      </h2>
+      <h2 className="font-bold text-heading2 text-primary-950 lg:text-heading1">Product Team</h2>
       <p className="mt-2 text-pretty break-keep text-body1 text-gray-700 leading-relaxed lg:mt-3 lg:text-subheading">
         이 홈페이지를 만든 팀이에요.
         <br />

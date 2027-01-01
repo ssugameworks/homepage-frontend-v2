@@ -1,23 +1,29 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ComponentProps, ReactNode } from "react";
 import { RouterProvider } from "react-router-dom";
-import { router } from "@/app/router/router";
 import { TooltipProvider } from "@/shared/ui";
 import "./index.css";
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    // 활동/임원진 목록 등은 자주 바뀌지 않는 콘텐츠라, 기본값(0)대로면 페이지를 오갈 때마다
-    // 매번 재요청하고 그 결과로 불필요한 리렌더가 일어난다. 1분간은 캐시를 그대로 쓴다.
-    queries: { staleTime: 60_000 },
-  },
-});
+type AppProvidersProps = { queryClient: QueryClient; children: ReactNode };
 
-export default function App() {
+/** 브라우저와 빌드할 때 똑같이 감싸야 미리 그린 HTML을 이어받을 수 있다. */
+export function AppProviders({ queryClient, children }: AppProvidersProps) {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <RouterProvider router={router} />
-      </TooltipProvider>
+      <TooltipProvider>{children}</TooltipProvider>
     </QueryClientProvider>
+  );
+}
+
+type AppProps = {
+  queryClient: QueryClient;
+  router: ComponentProps<typeof RouterProvider>["router"];
+};
+
+export default function App({ queryClient, router }: AppProps) {
+  return (
+    <AppProviders queryClient={queryClient}>
+      <RouterProvider router={router} />
+    </AppProviders>
   );
 }

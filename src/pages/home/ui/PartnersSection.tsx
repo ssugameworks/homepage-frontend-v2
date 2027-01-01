@@ -77,13 +77,14 @@ export function PartnersSection() {
                   <img
                     src={partner.logo}
                     alt={partner.name}
+                    loading="lazy"
                     style={{ width: partner.logoWidth }}
                     className="h-auto max-w-full"
                   />
                   {partner.wordmark ? (
                     <span
                       aria-hidden
-                      className="whitespace-nowrap font-bold text-[#444] text-base leading-none tracking-dense"
+                      className="whitespace-nowrap font-bold text-[#444] text-base leading-none"
                     >
                       {partner.wordmark}
                     </span>

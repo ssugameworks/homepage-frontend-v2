@@ -42,6 +42,7 @@ export function FounderQuoteSection() {
       <img
         src={quoteBackground}
         alt=""
+        loading="lazy"
         aria-hidden="true"
         {...LIVE_BACKDROP_PROPS}
         className="-z-20 absolute inset-x-0 top-0 h-[118%] w-full max-w-none object-cover object-top opacity-65"
@@ -54,7 +55,7 @@ export function FounderQuoteSection() {
             창립자 윤정하님께서 게임웍스에게 해주고 싶은 말
           </h2>
         </figcaption>
-        <blockquote className="quote flex flex-col gap-4 font-medium text-white/60 text-xl leading-normal md:text-2xl md:leading-normal tracking-dense lg:gap-5 lg:text-3xl lg:leading-normal">
+        <blockquote className="quote flex flex-col gap-4 font-medium text-white/60 text-xl leading-normal md:text-2xl md:leading-normal lg:gap-5 lg:text-3xl lg:leading-normal">
           {QUOTE_PARTS.map((parts) => (
             <p key={parts[0]?.text} className="text-pretty">
               {parts.map(({ text, emphasized, words }) => {

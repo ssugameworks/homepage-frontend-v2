@@ -1,3 +1,3 @@
 export type { GlassLayerProps } from "./GlassLayer";
 export { GlassLayer } from "./GlassLayer";
-export { LIVE_BACKDROP_PROPS } from "./liveBackdrop";
+export { LIVE_BACKDROP_PROPS, markLiveBackdrops } from "./liveBackdrop";

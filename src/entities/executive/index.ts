@@ -1,3 +1,3 @@
 export { groupByRole } from "./lib/groupByRole";
-export type { Executive, Roster } from "./model/types";
-export { useRosters } from "./model/useRosters";
+export { type Executive, type Roster, rostersResponseSchema } from "./model/types";
+export { rostersQuery, useRosters } from "./model/useRosters";

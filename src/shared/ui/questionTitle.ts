@@ -1,6 +1,6 @@
 /** 한 화면에 질문 하나만 묻는 폼에서, 지금 답할 질문의 글자 모양. 그 화면에서 가장 크게 보인다. */
 export const questionTitleClass =
-  "block text-pretty font-bold text-2xl text-primary-950 leading-snug tracking-dense lg:text-3xl lg:leading-snug";
+  "block text-pretty font-bold text-2xl text-primary-950 leading-snug lg:text-3xl lg:leading-snug";
 
 /** 입력칸 라벨. field는 칸이 여럿일 때의 이름표, question은 칸이 하나뿐일 때의 질문이다. */
 export const fieldLabelClass = {
