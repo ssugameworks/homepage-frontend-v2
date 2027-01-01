@@ -10,8 +10,8 @@ export function ActivityListSkeleton() {
     >
       <div className={`aspect-4/5 w-28 shrink-0 md:w-30 lg:w-40 ${bar}`} />
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-3">
-        <div className={`h-4 w-40 max-w-full ${bar}`} />
         <div className={`h-7 w-72 max-w-full ${bar}`} />
+        <div className={`h-4 w-40 max-w-full ${bar}`} />
         <div className={`h-4 w-56 max-w-full ${bar}`} />
       </div>
     </div>

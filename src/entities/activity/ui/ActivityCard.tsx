@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { applyFormPath } from "@/shared/config";
 import { nowKstString } from "@/shared/lib";
@@ -10,22 +11,22 @@ import ActivityPoster from "./ActivityPoster";
 const URGENT_DAYS = 3;
 
 function ApplyStatusText({ activity, now }: { activity: ActivityListItem; now: string }) {
-  if (!activity.applyEndDate) return <>신청 일정을 정하고 있어요</>;
+  if (!activity.applyEndDate) return <>일정을 정하고 있어요</>;
 
   const status = getApplyStatus(activity, now);
-  if (status === "before") return <>{formatDay(activity.applyStartDate)}부터 신청</>;
-  if (status === "closed") return <>신청이 마감됐어요</>;
+  if (status === "before") return <>{formatDay(activity.applyStartDate)}부터</>;
+  if (status === "closed") return <>마감됐어요</>;
 
   const daysLeft = getDaysLeft(activity, now);
   return (
     <>
-      {formatDay(activity.applyEndDate)}까지 신청 ·{" "}
+      {formatDay(activity.applyEndDate)}까지 ·{" "}
       <span
-        className={
+        className={`whitespace-nowrap ${
           daysLeft <= URGENT_DAYS
             ? "font-bold text-[color-mix(in_srgb,var(--color-accent-red)_88%,black)]"
-            : undefined
-        }
+            : ""
+        }`}
       >
         {daysLeft === 0 ? "오늘 마감" : `${daysLeft}일 남음`}
       </span>
@@ -33,8 +34,18 @@ function ApplyStatusText({ activity, now }: { activity: ActivityListItem; now: s
   );
 }
 
+/** 날짜 두 줄이 헷갈리지 않게 무슨 날짜인지 앞에 붙인다. 줄이 바뀌어도 이름표 아래로 들어가지 않는다. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex gap-2.5 lg:gap-3">
+      <dt className="shrink-0 text-gray-700">{label}</dt>
+      <dd className="min-w-0 break-keep text-primary-950">{children}</dd>
+    </div>
+  );
+}
+
 /**
- * 예정된 활동 한 줄. 언제까지 신청하는지, 무슨 활동인지, 언제 어디서 하는지 순서로 읽힌다.
+ * 예정된 활동 한 줄. 무슨 활동인지, 언제까지 신청하는지, 언제 어디서 하는지 순서로 읽힌다.
  * 노션에서 비워 둔 칸은 여백까지 함께 사라지고, 포스터가 없으면 로고로 채운다.
  */
 export default function ActivityCard({ activity }: { activity: ActivityListItem }) {
@@ -51,22 +62,18 @@ export default function ActivityCard({ activity }: { activity: ActivityListItem 
 
       <div className="flex min-w-0 flex-1 flex-col items-start justify-between gap-4 md:flex-row md:items-center md:justify-between md:gap-8">
         <div className="min-w-0">
-          <p className="text-body2 text-gray-700 lg:text-body1">
-            <ApplyStatusText activity={activity} now={now} />
-          </p>
-          <h3 className="mt-1 line-clamp-2 break-keep font-bold text-heading3 text-primary-950 lg:mt-1.5 lg:text-heading2">
+          <h3 className="line-clamp-2 break-keep font-bold text-heading3 text-primary-950 lg:text-heading2">
             {activity.title || "이름을 정하고 있는 활동"}
           </h3>
+          <dl className="mt-2 flex flex-col gap-1 text-body2 lg:text-body1">
+            <Fact label="신청">
+              <ApplyStatusText activity={activity} now={now} />
+            </Fact>
+            {place ? <Fact label="활동">{place}</Fact> : null}
+          </dl>
           {activity.description ? (
-            <p className="mt-2 line-clamp-2 hidden text-body1 text-gray-700 md:[display:-webkit-box]">
+            <p className="mt-4 line-clamp-2 hidden text-body1 text-gray-700 md:[display:-webkit-box]">
               {activity.description}
-            </p>
-          ) : null}
-          {place ? (
-            <p
-              className={`mt-2 text-body2 text-text-secondary lg:text-body1 ${activity.description ? "md:mt-4" : ""}`}
-            >
-              {place}
             </p>
           ) : null}
         </div>
