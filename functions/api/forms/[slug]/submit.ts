@@ -1,4 +1,8 @@
-import { getActivityFieldSpecs, validateActivityAnswers } from "../../_lib/activityForm";
+import {
+  getActivityFieldSpecs,
+  getAskedFields,
+  validateActivityAnswers,
+} from "../../_lib/activityForm";
 import { getClientIp } from "../../_lib/clientIp";
 import { SubmitLockedError, withSubmitLock } from "../../_lib/lock";
 import {
@@ -93,7 +97,7 @@ export async function onRequestPost(context: Context) {
   if (body.answers != null && (typeof body.answers !== "object" || Array.isArray(body.answers))) {
     return Response.json({ error: "답변 형식이 올바르지 않아요" }, { status: 400 });
   }
-  const answers = body.answers ?? {};
+  const submitted = body.answers ?? {};
 
   const verified = await verifyTurnstile(
     env.TURNSTILE_SECRET_KEY,
@@ -134,10 +138,14 @@ export async function onRequestPost(context: Context) {
   }
 
   const fields = await getActivityFieldSpecs(env, activity.id);
-  const validationError = validateActivityAnswers(fields, answers);
+  const validationError = validateActivityAnswers(fields, submitted);
   if (validationError) {
     return Response.json({ error: validationError }, { status: 400 });
   }
+  // 묻지 않은 질문의 답은 남기지 않는다.
+  const answers = Object.fromEntries(
+    getAskedFields(fields, submitted).map(({ id }) => [id, submitted[id]])
+  );
   const readable = toReadableAnswers(fields, answers);
   if (!toRichText(readable)) {
     return Response.json({ error: "답변이 너무 길어요" }, { status: 400 });

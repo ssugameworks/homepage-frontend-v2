@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { onRequestGet } from "../preview/[id]";
+import type { ActivityProblem } from "./activityProblems";
 import { type Env, findActivityBySlug, type NotionPage, queryDataSource } from "./notion";
 
 const ACTIVITY_DB = "11111111-1111-1111-1111-111111111111";
@@ -46,6 +47,15 @@ function setup({
 const preview = (env: Env, id = SHORT_ID) =>
   onRequestGet({ env, params: { id }, request: new Request("https://example.com") });
 
+/** 질문에서 찾은 문제만. 활동 칸의 문제에는 order가 없다. */
+async function questionProblems(rows: unknown[]) {
+  const body = (await (await preview(setup({ rows }))).json()) as { problems: ActivityProblem[] };
+  return body.problems.filter((item) => item.order !== undefined);
+}
+
+const locate = ({ order, title, column, value }: ActivityProblem) =>
+  `${order}번 ${title} | ${column}: ${value}`;
+
 afterEach(() => vi.restoreAllMocks());
 
 describe("활동 미리보기", () => {
@@ -76,14 +86,11 @@ describe("활동 미리보기", () => {
     ];
     const body = (await (await preview(setup({ rows }))).json()) as {
       fields: { label: string }[];
-      problems: { level: string; message: string }[];
+      problems: ActivityProblem[];
     };
     expect(body.fields.map((field) => field.label)).toEqual(["동기"]);
     const errors = body.problems.filter((item) => item.level === "error");
-    expect(errors.map((item) => item.message)).toEqual([
-      expect.stringContaining('1번 질문 "날짜"의 타입'),
-      expect.stringContaining('2번 질문 "분반"의 옵션'),
-    ]);
+    expect(errors.map(locate)).toEqual(["1번 날짜 | 타입: date", "2번 분반 | 옵션: "]);
   });
 
   it("옵션, 글자수, 순서를 잘못 적은 질문을 알린다", async () => {
@@ -102,18 +109,16 @@ describe("활동 미리보기", () => {
       row(2, "이유", "긴 글", { 최대글자수: { number: 3000 } }),
       row(null, "한마디", "짧은 글", { 옵션: text("가, 나") }),
     ];
-    const body = (await (await preview(setup({ rows }))).json()) as {
-      problems: { level: string; message: string }[];
-    };
-    const messages = (level: string) =>
-      body.problems.filter((item) => item.level === level).map((item) => item.message);
-    expect(messages("error")).toEqual([expect.stringContaining("2000자까지만")]);
-    expect(messages("warning").filter((message) => message.includes("질문"))).toEqual([
-      expect.stringContaining('1번 질문 "분야"의 옵션이 하나뿐'),
-      expect.stringContaining('2번 질문 "요일"에 적은 글자수'),
-      expect.stringContaining('4번 질문 "한마디"에 적은 옵션'),
-      "4번 질문의 순서가 비어 있어요",
-      expect.stringContaining("순서가 2인 질문이 여러 개"),
+    const problems = await questionProblems(rows);
+    expect(problems.filter((item) => item.level === "error").map(locate)).toEqual([
+      "3번 이유 | 최대글자수: 3000",
+    ]);
+    expect(problems.filter((item) => item.level === "warning").map(locate)).toEqual([
+      "1번 분야 | 옵션: 기획/디자인",
+      "2번 요일 | 최대글자수: 500",
+      "3번 이유 | 순서: 2",
+      "4번 한마디 | 순서: ",
+      "4번 한마디 | 옵션: 가, 나",
     ]);
   });
 
@@ -127,10 +132,11 @@ describe("활동 미리보기", () => {
       },
     });
     const rows = [field("a"), { ...field("b") }, { id: "c", properties: {} }];
-    const body = JSON.stringify(await (await preview(setup({ rows }))).json());
-    expect(body).toContain("3번 질문이 비어 있어요");
-    expect(body).toContain("질문이 여러 개예요. 결과에서");
-    expect(body).not.toContain("3번 질문의 순서");
+    expect((await questionProblems(rows)).map(locate)).toEqual([
+      "2번 이유 | 라벨: 이유",
+      "2번 이유 | 순서: 1",
+      "3번  | 라벨: ",
+    ]);
   });
 
   it("뜻대로 열리지 않을 날짜를 알린다", async () => {
@@ -146,6 +152,40 @@ describe("활동 미리보기", () => {
     const early = { 활동기간: { date: { start: "2999-01-05", end: null } } };
     expect(await problemsOf(early)).toContain("마감보다 먼저 끝나요");
     expect(await problemsOf({})).not.toMatch(/0시|이미 지나서|먼저 끝나요/);
+  });
+
+  it("앞 질문에 없는 답을 조건으로 적으면 틀린 답만 짚고 비슷한 답을 제안한다", async () => {
+    const rows = [
+      {
+        id: "a",
+        properties: {
+          라벨: heading("역할"),
+          타입: { select: { name: "하나 선택" } },
+          옵션: text("멘토, 멘티"),
+          순서: { number: 1 },
+        },
+      },
+      {
+        id: "b",
+        properties: {
+          라벨: heading("경력"),
+          타입: { select: { name: "긴 글" } },
+          순서: { number: 2 },
+          "이 답일 때만": text("멘티, 맨토"),
+        },
+      },
+    ];
+    expect(await questionProblems(rows)).toEqual([
+      expect.objectContaining({
+        level: "error",
+        pageId: "b",
+        order: 2,
+        column: "이 답일 때만",
+        value: "멘티, 맨토",
+        mark: "맨토",
+        message: expect.stringContaining("혹시 “멘토”인가요?"),
+      }),
+    ]);
   });
 
   it("slug가 겹치면 알린다", async () => {

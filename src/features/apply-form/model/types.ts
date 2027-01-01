@@ -30,6 +30,8 @@ export type FieldSpec = z.infer<typeof fieldSpecSchema>;
 
 export const notionFieldSpecSchema = fieldSpecSchema.extend({
   kind: z.enum(FIELD_KIND_VALUES),
+  /** 앞 질문에서 이 중 하나를 골랐을 때만 묻는다. 없으면 모두에게 묻는다. */
+  showIf: z.object({ fieldId: z.string(), values: z.array(z.string()) }).optional(),
 });
 
 export type NotionFieldSpec = z.infer<typeof notionFieldSpecSchema>;

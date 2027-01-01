@@ -6,7 +6,9 @@ import type { FieldKind, NotionFieldSpec } from "@/features/apply-form";
 import { ApiError, describeError } from "@/shared/api";
 import { ROUTES } from "@/shared/config";
 import { StatusMessage } from "@/shared/ui";
-import { type ActivityPreview, fetchActivityPreview } from "../api/previewApi";
+import { fetchActivityPreview } from "../api/previewApi";
+import { ProblemList } from "./ProblemList";
+import { QuestionFlow } from "./QuestionFlow";
 
 const KIND_LABEL: Record<FieldKind, string> = {
   short_text: "짧은 글",
@@ -27,34 +29,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function ProblemList({ problems }: { problems: ActivityPreview["problems"] }) {
-  const groups = [
-    { title: "꼭 고쳐야 해요", items: problems.filter((item) => item.level === "error") },
-    { title: "확인해 주세요", items: problems.filter((item) => item.level === "warning") },
-  ].filter((group) => group.items.length > 0);
-
-  return (
-    <div className="mt-8 flex flex-col gap-6 rounded-3xl bg-gray-100 p-6 md:p-8">
-      {groups.length === 0 ? (
-        <p className="font-medium text-body1 text-primary-950">고칠 곳이 없어요</p>
-      ) : (
-        groups.map((group) => (
-          <div key={group.title}>
-            <h2 className="font-bold text-body1 text-primary-950">{group.title}</h2>
-            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-body1 text-gray-700">
-              {group.items.map((item) => (
-                <li key={item.message} className="break-keep">
-                  {item.message}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      )}
-    </div>
-  );
-}
-
 function describeField(field: NotionFieldSpec) {
   const isLongText = field.kind === "long_text";
   const length = [
@@ -68,22 +42,32 @@ function describeField(field: NotionFieldSpec) {
     .join(" · ");
 }
 
+function Question({ field }: { field: NotionFieldSpec }) {
+  return (
+    <>
+      <p className="text-body2 text-gray-700">{describeField(field)}</p>
+      <p className="mt-1 break-keep font-medium text-primary-950 text-subheading">{field.label}</p>
+      {field.hint ? <p className="mt-1 text-body1 text-gray-700">{field.hint}</p> : null}
+      {field.options?.length ? (
+        <p className="mt-2 text-body1 text-gray-700">{field.options.join(", ")}</p>
+      ) : null}
+    </>
+  );
+}
+
 function QuestionList({ fields }: { fields: NotionFieldSpec[] }) {
   if (fields.length === 0) {
     return <p className="mt-4 text-body1 text-gray-700">추가 질문 없이 학번만 받아요</p>;
+  }
+  // 갈라지는 질문이 없으면 흐름이 한 줄뿐이라 목록으로 충분하다.
+  if (fields.some((field) => field.showIf)) {
+    return <QuestionFlow fields={fields} renderField={(field) => <Question field={field} />} />;
   }
   return (
     <ol className="mt-4 divide-y divide-gray-200 border-gray-200 border-y">
       {fields.map((field) => (
         <li key={field.id} className="py-5">
-          <p className="text-body2 text-gray-700">{describeField(field)}</p>
-          <p className="mt-1 break-keep font-medium text-primary-950 text-subheading">
-            {field.label || "라벨 없음"}
-          </p>
-          {field.hint ? <p className="mt-1 text-body1 text-gray-700">{field.hint}</p> : null}
-          {field.options?.length ? (
-            <p className="mt-2 text-body1 text-gray-700">{field.options.join(", ")}</p>
-          ) : null}
+          <Question field={field} />
         </li>
       ))}
     </ol>

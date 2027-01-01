@@ -13,6 +13,7 @@ import {
   type StepDefinition,
 } from "@/shared/ui/form-wizard";
 import { checkMembership, submitFormAnswers } from "../api/applyFormApi";
+import { getAskedFields } from "../model/conditions";
 import { canProceedField, FIELD_KINDS } from "../model/fieldKinds";
 import type { NotionFormSchema } from "../model/types";
 import { DraftSavedBubble } from "./DraftSavedBubble";
@@ -172,7 +173,9 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
   };
 
   // 질문마다 뜨면 번거로우니 처음 만나는 긴 답변에서만 알려 준다.
-  const firstLongTextId = schema.fields.find((field) => field.kind === "long_text")?.id;
+  const isFirstLongText = (id: string) =>
+    getAskedFields(schema.fields, form.state.values).find((field) => field.kind === "long_text")
+      ?.id === id;
 
   const notionQuestionSteps: StepDefinition<typeof form>[] = schema.fields.map((field) => {
     const { render, schema: toSchema } = FIELD_KINDS[field.kind];
@@ -187,11 +190,12 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
               fieldApi,
               field,
               fieldError(fieldApi, answerSchema),
-              field.id === firstLongTextId ? <DraftSavedBubble /> : null
+              isFirstLongText(field.id) ? <DraftSavedBubble /> : null
             )
           }
         </f.Field>
       ),
+      isAsked: (values) => getAskedFields(schema.fields, values).includes(field),
       canProceed: (values) => canProceedField(field.kind, field, values[field.id]),
     };
   });
@@ -214,7 +218,8 @@ export function NotionFormRenderer({ schema, onExit }: NotionFormRendererProps) 
       onComplete={async () => {
         const values = form.state.values;
         const answers: Record<string, string | string[]> = {};
-        for (const field of schema.fields) {
+        // 답을 바꿔 묻지 않게 된 질문에 적어 둔 내용은 보내지 않는다.
+        for (const field of getAskedFields(schema.fields, values)) {
           const value = values[field.id];
           if (value != null && typeof value !== "boolean") answers[field.id] = value;
         }

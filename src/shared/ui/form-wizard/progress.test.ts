@@ -1,6 +1,6 @@
 import { type AnyFormApi, FormApi } from "@tanstack/react-form";
 import { describe, expect, it } from "vitest";
-import { resolveRestoredStep, restoreValues } from "./progress";
+import { getAskedSteps, resolveRestoredStep, restoreValues } from "./progress";
 import type { StepDefinition } from "./types";
 
 const defaultValues = { name: "", paid: false, token: "" };
@@ -24,6 +24,16 @@ describe("restoreValues", () => {
     restoreValues(form, saved);
     form.update({ defaultValues });
     expect(form.state.values).toEqual({ name: "김게임", paid: false, token: "" });
+  });
+});
+
+describe("getAskedSteps", () => {
+  it("답에 따라 건너뛸 스텝을 뺀다", () => {
+    const conditional = { ...step("extra", () => true), isAsked: (v: { paid: boolean }) => v.paid };
+    const ids = (paid: boolean) =>
+      getAskedSteps([...steps, conditional], { ...defaultValues, paid }).map(({ id }) => id);
+    expect(ids(false)).toEqual(["name", "pay", "captcha"]);
+    expect(ids(true)).toEqual(["name", "pay", "captcha", "extra"]);
   });
 });
 

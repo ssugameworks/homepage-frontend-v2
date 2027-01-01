@@ -2,6 +2,7 @@ import { getActivityFieldRows } from "../_lib/activityForm";
 import { toActivityListItem } from "../_lib/activityListItem";
 import {
   type ActivityProblem,
+  collectActivityProblems,
   findActivityProblems,
   inspectFieldRows,
 } from "../_lib/activityProblems";
@@ -22,18 +23,19 @@ type Context = { params: { id: string }; env: Env; request: Request };
 const RATE_LIMIT = { limit: 30, windowSeconds: 60 };
 const NO_STORE = { "Cache-Control": "no-store" };
 
-async function inspectForm(env: Env, activityId: string) {
+async function inspectForm(env: Env, activity: NotionPage) {
   let rows: NotionPage[];
   try {
-    rows = await getActivityFieldRows(env, activityId);
+    rows = await getActivityFieldRows(env, activity.id);
   } catch (error) {
     // 정렬에 쓰는 "순서" 칸이 없으면 노션이 400을 준다.
     if (!(error instanceof NotionApiError) || error.status !== 400) throw error;
-    const problem: ActivityProblem = {
-      level: "error",
-      message: "질문 DB를 읽지 못했어요. 순서 칸이 있는지 확인해 주세요",
-    };
-    return { fields: [], problems: [problem] };
+    const found = collectActivityProblems(activity);
+    found.error(
+      { column: "신청 질문", value: "순서" },
+      "질문을 읽지 못했어요. 신청 질문 표에 순서 칸이 있는지 확인해 주세요"
+    );
+    return { fields: [], problems: found.problems };
   }
   return inspectFieldRows(rows);
 }
@@ -44,9 +46,11 @@ async function findDuplicateSlug(env: Env, activity: NotionPage): Promise<Activi
   const { results } = await queryDataSource(env, env.NOTION_ACTIVITY_DATA_SOURCE_ID, {
     filter: { property: "slug", rich_text: { equals: slug } },
   });
-  return results.some((page) => page.id !== activity.id)
-    ? [{ level: "error", message: "다른 활동과 slug가 같아요. 바꾸거나 비워 주세요" }]
-    : [];
+  const { problems, error } = collectActivityProblems(activity);
+  if (results.some((page) => page.id !== activity.id)) {
+    error({ column: "slug", value: slug }, "다른 활동과 slug가 같아요. 바꾸거나 비워 주세요");
+  }
+  return problems;
 }
 
 /** 초안을 포함한 활동을 노션 페이지 ID로 보여 준다. 링크를 아는 사람만 볼 수 있고 신청은 받지 않는다. */
@@ -69,7 +73,7 @@ export async function onRequestGet(context: Context) {
   }
 
   const [form, duplicateSlug] = await Promise.all([
-    inspectForm(env, activity.id),
+    inspectForm(env, activity),
     findDuplicateSlug(env, activity),
   ]);
 

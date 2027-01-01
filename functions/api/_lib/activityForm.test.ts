@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { ActivityFieldSpec } from "./activityForm";
 import {
   ActivityFormConfigError,
+  getAskedFields,
   readActivityField,
+  readActivityFields,
   toActivityFieldSpec,
   validateActivityAnswers,
 } from "./activityForm";
@@ -51,6 +53,60 @@ describe("readActivityField", () => {
     expect(read("이유", null)).toBeNull();
     expect(read("분야", "하나 선택")).toBeNull();
     expect(read("분야", "하나 선택", "기획, 디자인")?.options).toEqual(["기획", "디자인"]);
+  });
+});
+
+describe("이 답일 때만", () => {
+  const row = (id: string, type: string, options = "", condition = "") => ({
+    id,
+    properties: {
+      라벨: { title: [{ plain_text: id }] },
+      타입: { select: { name: type } },
+      필수여부: { checkbox: true },
+      옵션: { rich_text: [{ plain_text: options }] },
+      "이 답일 때만": { rich_text: [{ plain_text: condition }] },
+    },
+  });
+  const reasons = (...rows: ReturnType<typeof row>[]) =>
+    readActivityFields(rows).issues.map(({ reason }) => reason);
+
+  it("앞 질문의 옵션을 찾아 잇는다", () => {
+    const { fields, issues } = readActivityFields([
+      row("역할", "하나 선택", "멘토, 멘티, 운영진"),
+      row("경력", "긴 글", "", "멘토, 운영진"),
+    ]);
+    expect(issues).toEqual([]);
+    expect(fields[1]?.showIf).toEqual({ fieldId: "역할", values: ["멘토", "운영진"] });
+  });
+
+  it("찾지 못한 조건은 알리고 신청서에서 뺀다", () => {
+    const role = row("역할", "하나 선택", "멘토, 멘티");
+    const typo = row("경력", "긴 글", "", "맨토");
+    expect(readActivityFields([role, typo]).fields.map(({ id }) => id)).toEqual(["역할"]);
+    expect(reasons(role, typo)).toEqual(["missing"]);
+    expect(reasons(row("경력", "긴 글", "", "멘토"), role)).toEqual(["later"]);
+  });
+
+  it("여러 질문에 있는 답은 가장 가까운 앞 질문으로 보고 알린다", () => {
+    const rows = [
+      row("첫째", "하나 선택", "예, 아니요"),
+      row("둘째", "하나 선택", "예, 아니요"),
+      row("이유", "긴 글", "", "예"),
+    ];
+    expect(reasons(...rows)).toEqual(["repeated"]);
+    expect(readActivityFields(rows).fields[2]?.showIf?.fieldId).toBe("둘째");
+  });
+
+  it("묻지 않은 필수 질문은 비어 있어도 되고, 물은 질문은 답해야 한다", () => {
+    const { fields } = readActivityFields([
+      row("역할", "하나 선택", "멘토, 멘티"),
+      row("경력", "긴 글", "", "멘토"),
+    ]);
+    expect(validateActivityAnswers(fields, { 역할: "멘티" })).toBeNull();
+    expect(validateActivityAnswers(fields, { 역할: "멘토" })).toContain("경력");
+    expect(getAskedFields(fields, { 역할: "멘티", 경력: "남은 답" }).map(({ id }) => id)).toEqual([
+      "역할",
+    ]);
   });
 });
 

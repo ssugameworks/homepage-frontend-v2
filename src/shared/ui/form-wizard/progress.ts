@@ -12,6 +12,14 @@ export function readProgress(storageKey: string): PersistedProgress | null {
   }
 }
 
+/** 지금까지의 답에 맞는 스텝만 남긴다. */
+export function getAskedSteps<TFormApi extends AnyFormApi>(
+  steps: StepDefinition<TFormApi>[],
+  values: TFormApi["state"]["values"]
+) {
+  return steps.filter((step) => step.isAsked?.(values) ?? true);
+}
+
 /** 저장 대상이 아닌 필드(캡차 토큰 등)는 폼의 기본값으로 채운다. */
 export function mergeSavedValues(form: AnyFormApi, saved: PersistedProgress) {
   return { ...form.options.defaultValues, ...saved.values };

@@ -7,6 +7,7 @@ import { Button, DmLink } from "@/shared/ui";
 import { hideToast, showToast } from "@/shared/ui/Toast";
 import { formColumnClass } from "./formColumn";
 import {
+  getAskedSteps,
   mergeSavedValues,
   type PersistedProgress,
   readProgress,
@@ -50,7 +51,7 @@ type FormWizardProps<TFormApi extends AnyFormApi> = {
 
 export function FormWizard<TFormApi extends AnyFormApi>({
   form,
-  steps,
+  steps: allSteps,
   title,
   completeSlot,
   submitLabel = "제출하기",
@@ -64,6 +65,13 @@ export function FormWizard<TFormApi extends AnyFormApi>({
 }: FormWizardProps<TFormApi>) {
   // 처음 읽은 값을 들고 있어야, 복원하기 전에 빈 폼이 저장돼도 잃지 않는다.
   const [saved] = useState(() => readProgress(storageKey));
+  const [restored, setRestored] = useState(!saved);
+  const values = useStore(form.store, (state) => state.values);
+  // 답을 되살리기 전의 빈 폼으로 고르면, 조건에 맞는 스텝이 잠깐 빠져 엉뚱한 질문이 보인다.
+  const steps = getAskedSteps(
+    allSteps,
+    saved && !restored ? mergeSavedValues(form, saved) : values
+  );
   const [stepIndex, setStepIndex] = useState<number | "complete">(() =>
     saved ? resolveRestoredStep(steps, saved.stepId, mergeSavedValues(form, saved)) : 0
   );
@@ -72,7 +80,6 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   const [submitFailure, setSubmitFailure] = useState<"retry" | "closed" | null>(null);
   const columnRef = useRef<HTMLDivElement>(null);
   const [retryCount, setRetryCount] = useState(0);
-  const values = useStore(form.store, (state) => state.values);
 
   // 다음으로 넘어가지 못한 이유. 한 번에 하나만 띄운다.
   const noticeRef = useRef<{ id: string | number; incomplete?: string } | null>(null);
@@ -90,6 +97,7 @@ export function FormWizard<TFormApi extends AnyFormApi>({
   // biome-ignore lint/correctness/useExhaustiveDependencies: 마운트 시 1회만 실행되어야 함
   useEffect(() => {
     if (saved) restoreValues(form, saved);
+    setRestored(true);
   }, []);
 
   const currentStep = stepIndex === "complete" ? null : steps[stepIndex];
