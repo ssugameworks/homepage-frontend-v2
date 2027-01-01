@@ -33,16 +33,24 @@ export class NotionApiError extends Error {
   }
 }
 
-function notionHeaders(env: Env) {
+function notionHeaders(env: Env, version: string) {
   return {
     Authorization: `Bearer ${env.NOTION_TOKEN}`,
-    "Notion-Version": NOTION_VERSION,
+    "Notion-Version": version,
     "Content-Type": "application/json",
   };
 }
 
-async function notionFetch(env: Env, path: string, init?: RequestInit) {
-  const res = await fetch(`${NOTION_API}${path}`, { ...init, headers: notionHeaders(env) });
+export async function notionFetch(
+  env: Env,
+  path: string,
+  init?: RequestInit,
+  version = NOTION_VERSION
+) {
+  const res = await fetch(`${NOTION_API}${path}`, {
+    ...init,
+    headers: notionHeaders(env, version),
+  });
   if (!res.ok) {
     throw new NotionApiError(
       `Notion API ${path} failed: ${res.status} ${await res.text()}`,
@@ -134,15 +142,34 @@ export async function queryAllPages(
   return pages;
 }
 
+/** 활동 페이지 안에서 신청을 모으는 표의 제목. 질문 DB와 이 제목으로 구분한다. */
+export const RESPONSE_TABLE_TITLE = "신청 결과";
+
+/** 페이지 안에 있는 DB 가운데 제목이 맞는 첫 번째 DB의 ID. */
+export async function findChildDatabase(
+  env: Env,
+  pageId: string,
+  matches: (title: string) => boolean
+): Promise<string | null> {
+  const children = (await notionFetch(env, `/blocks/${pageId}/children?page_size=100`)) as {
+    results: { id: string; type: string; child_database?: { title: string } }[];
+  };
+  const found = children.results.find(
+    (block) => block.type === "child_database" && matches(block.child_database?.title.trim() ?? "")
+  );
+  return found?.id ?? null;
+}
+
 /** Steps live in a database nested inside the activity page — find it and return its queryable data source id. */
 export async function findChildDataSourceId(env: Env, pageId: string): Promise<string | null> {
-  const children = await notionFetch(env, `/blocks/${pageId}/children?page_size=50`);
-  const childDb = (children as { results: { id: string; type: string }[] }).results.find(
-    (block) => block.type === "child_database"
+  const databaseId = await findChildDatabase(
+    env,
+    pageId,
+    (title) => title !== RESPONSE_TABLE_TITLE
   );
-  if (!childDb) return null;
+  if (!databaseId) return null;
 
-  const database = await notionFetch(env, `/databases/${childDb.id}`);
+  const database = await notionFetch(env, `/databases/${databaseId}`);
   const dataSources = (database as { data_sources: { id: string }[] }).data_sources;
   return dataSources[0]?.id ?? null;
 }
@@ -272,7 +299,7 @@ export function filesUrl(name: string, page: NotionPage): string {
 }
 
 /** Returns today's calendar date in KST (UTC+9) as YYYY-MM-DD, regardless of server-local timezone. */
-function todayKstDateString(): string {
+export function todayKstDateString(): string {
   return kstDateString();
 }
 

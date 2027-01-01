@@ -12,9 +12,12 @@ import {
   type Env,
   findPublishedActivity,
   queryDataSource,
+  richText,
+  todayKstDateString,
   toRichText,
   updatePage,
 } from "../../_lib/notion";
+import { saveToResponseTable, toReadableAnswers } from "../../_lib/responseTable";
 import { verifyTurnstile } from "../../_lib/turnstile";
 
 type SubmitBody = {
@@ -25,7 +28,44 @@ type SubmitBody = {
   turnstileToken?: string;
 };
 
-type Context = { params: { slug: string }; env: Env; request: Request };
+type Context = {
+  params: { slug: string };
+  env: Env;
+  request: Request;
+  waitUntil: (promise: Promise<unknown>) => void;
+};
+
+/** 모든 활동이 함께 쓰는 응답 DB에 적는다. 활동의 신청 결과 표에 적지 못했을 때만 쓴다. */
+async function saveToSharedResponses(
+  env: Env,
+  activityId: string,
+  studentId: string,
+  answers: string
+) {
+  const { results } = await queryDataSource(env, env.NOTION_RESPONSE_DATA_SOURCE_ID, {
+    filter: {
+      and: [
+        { property: "활동", relation: { contains: activityId } },
+        { property: "학번", title: { equals: studentId } },
+      ],
+    },
+  });
+  const properties = {
+    응답: { rich_text: toRichText(answers) ?? [] },
+    검토상태: { select: { name: "신규" } },
+  };
+
+  const existing = results[0];
+  if (existing) {
+    await updatePage(env, existing.id, properties);
+  } else {
+    await createPage(env, env.NOTION_RESPONSE_DATA_SOURCE_ID, {
+      학번: { title: [{ text: { content: studentId } }] },
+      활동: { relation: [{ id: activityId }] },
+      ...properties,
+    });
+  }
+}
 
 export async function onRequestPost(context: Context) {
   const { env, request } = context;
@@ -93,13 +133,9 @@ export async function onRequestPost(context: Context) {
       filter: { property: "학번", title: { equals: studentId } },
     }
   );
-  if (memberResults.length === 0) {
+  const member = memberResults[0];
+  if (!member) {
     return Response.json({ error: "가입한 기록이 없어요" }, { status: 403 });
-  }
-
-  const answerRichText = toRichText(JSON.stringify(answers));
-  if (!answerRichText) {
-    return Response.json({ error: "답변이 너무 길어요" }, { status: 400 });
   }
 
   let fields: ActivityFieldSpec[];
@@ -115,32 +151,27 @@ export async function onRequestPost(context: Context) {
   if (validationError) {
     return Response.json({ error: validationError }, { status: 400 });
   }
+  const readable = toReadableAnswers(fields, answers);
+  if (!toRichText(readable)) {
+    return Response.json({ error: "답변이 너무 길어요" }, { status: 400 });
+  }
 
   try {
     await withSubmitLock(env.SUBMIT_LOCKS, `forms:${activity.id}:${studentId}`, async () => {
-      const { results } = await queryDataSource(env, env.NOTION_RESPONSE_DATA_SOURCE_ID, {
-        filter: {
-          and: [
-            { property: "활동", relation: { contains: activity.id } },
-            { property: "학번", title: { equals: studentId } },
-          ],
-        },
-      });
-
-      const properties = {
-        응답: { rich_text: answerRichText },
-        검토상태: { select: { name: "신규" } },
-      };
-
-      const existing = results[0];
-      if (existing) {
-        await updatePage(env, existing.id, properties);
-      } else {
-        await createPage(env, env.NOTION_RESPONSE_DATA_SOURCE_ID, {
-          학번: { title: [{ text: { content: studentId } }] },
-          활동: { relation: [{ id: activity.id }] },
-          ...properties,
-        });
+      try {
+        await saveToResponseTable(
+          env,
+          activity.id,
+          fields,
+          { studentId, name: richText("이름", member), appliedOn: todayKstDateString() },
+          answers,
+          context.waitUntil.bind(context)
+        );
+      } catch (err) {
+        if (err instanceof SubmitLockedError) throw err;
+        // 운영진이 표의 칸을 바꿨거나 노션이 표를 거부해도 신청은 잃지 않는다.
+        console.error("[Submit] failed to save to the response table", err);
+        await saveToSharedResponses(env, activity.id, studentId, readable);
       }
     });
   } catch (err) {
