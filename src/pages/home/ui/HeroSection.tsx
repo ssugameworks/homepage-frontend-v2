@@ -1,11 +1,10 @@
-import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getApplyStatus, useActivities } from "@/entities/activity";
 import { IconArrowRight } from "@/shared/assets";
 import heroBackground from "@/shared/assets/backgrounds/hero.webp";
 import { ROUTES } from "@/shared/config";
-import { nowKstString, smoothScrollTo } from "@/shared/lib";
-import { GlassLayer, LIVE_BACKDROP_PROPS } from "@/shared/ui";
+import { nowKstString } from "@/shared/lib";
+import { GlassLayer, HeroScrollButton, LIVE_BACKDROP_PROPS } from "@/shared/ui";
 import { glassButtonClass } from "./glassButton";
 
 const ctaClass = "h-14 w-full gap-2 whitespace-nowrap px-7 text-subheading text-white md:w-auto";
@@ -72,16 +71,7 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* 모바일/태블릿 전용 — md 이상은 ScrollIndicator(fixed, 위/아래 토글)가 대신한다.
-          fixed로 고정하지 않고 히어로 안에 두어, 첫 화면을 벗어나면 스크롤과 함께 자연스럽게 사라진다. */}
-      <button
-        type="button"
-        onClick={() => smoothScrollTo(window.innerHeight)}
-        aria-label="아래로 스크롤"
-        className="-translate-x-1/2 absolute bottom-5 left-1/2 flex cursor-pointer items-center justify-center border-0 bg-transparent p-2 md:hidden"
-      >
-        <ChevronDown className="block size-9 animate-bounce text-gray-200 motion-reduce:animate-none" />
-      </button>
+      <HeroScrollButton />
     </section>
   );
 }

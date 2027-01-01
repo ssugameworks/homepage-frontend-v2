@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { tv } from "tailwind-variants";
 import { smoothScrollTo } from "@/shared/lib";
-import { GlassLayer } from "@/shared/ui";
+import { GlassLayer } from "../GlassLayer";
 
 type Mode = "down" | "up";
 
@@ -15,7 +15,7 @@ const FLOATING_BOTTOM = 53;
 const indicator = tv({
   slots: {
     button: [
-      // mobile은 히어로 안에 별도로 고정 없이 보여주므로(HeroSection 참고) 여기선 태블릿(md) 이상만 담당한다.
+      // mobile은 히어로 안의 HeroScrollButton이 맡으므로 여기선 태블릿(md) 이상만 담당한다.
       // 열린 모바일 메뉴가 버튼을 덮도록 헤더(z-40)보다 한 층 아래에 둔다.
       "fixed right-10 bottom-13.25 z-30 hidden size-15 cursor-pointer isolate items-center justify-center rounded-full border-0 bg-transparent p-0 transition-[color,box-shadow] duration-300 md:flex",
     ],
@@ -70,21 +70,23 @@ export function ScrollIndicator() {
       }
 
       if (button) {
-        const { top, height } = button.getBoundingClientRect();
-        const middle = top + height / 2;
+        const lastCall = document.querySelector<HTMLElement>('[aria-label="가입 안내"]');
+        const height = button.offsetHeight;
+        const floatingTop = window.innerHeight - FLOATING_BOTTOM - height;
+        const limit = lastCall
+          ? lastCall.getBoundingClientRect().top - height - DOCK_MARGIN
+          : floatingTop;
+        const docked = floatingTop > limit;
+        setDockTop(docked ? limit + y : null);
+
+        // 지금 그려진 자리가 아니라 이번에 놓일 자리를 기준으로 본다. 한 번에 맨 아래로 내려가도 색이 맞는다.
+        const middle = (docked ? limit : floatingTop) + height / 2;
         setIsDark(
           [...document.querySelectorAll('[data-header-tone="dark"]')].some((section) => {
             const rect = section.getBoundingClientRect();
             return rect.top <= middle && rect.bottom > middle;
           })
         );
-      }
-
-      const lastCall = document.querySelector<HTMLElement>('[aria-label="가입 안내"]');
-      if (lastCall && button) {
-        const limit = lastCall.getBoundingClientRect().top + y - button.offsetHeight - DOCK_MARGIN;
-        const floatingTop = y + window.innerHeight - FLOATING_BOTTOM - button.offsetHeight;
-        setDockTop(floatingTop > limit ? limit : null);
       }
     };
 

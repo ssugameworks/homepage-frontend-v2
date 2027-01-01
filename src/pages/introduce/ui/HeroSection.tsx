@@ -1,13 +1,13 @@
 import introduceHeroBackground from "@/shared/assets/backgrounds/introduce-hero.webp";
-import { LIVE_BACKDROP_PROPS } from "@/shared/ui";
+import { HeroScrollButton, LIVE_BACKDROP_PROPS } from "@/shared/ui";
 
 const riseClass = "animate-hero-rise motion-reduce:animate-none";
 
-/** 어떤 곳인지 한 번에 알려 주는 첫 화면. 다음 구간이 살짝 보이도록 화면을 다 채우지 않는다. */
+/** 어떤 곳인지 한 번에 알려 주는 첫 화면. 메인처럼 화면을 꽉 채운다. */
 export function HeroSection() {
   return (
     <section
-      className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-[#01040f]"
+      className="relative isolate flex h-svh min-h-120 items-end overflow-hidden bg-[#01040f]"
       aria-label="게임웍스 소개"
       data-header-tone="dark"
     >
@@ -24,7 +24,7 @@ export function HeroSection() {
         className="-z-10 absolute inset-0 bg-linear-to-b from-transparent via-black/20 to-black/85"
       />
 
-      <div className="mx-auto flex w-full max-w-268 flex-col gap-5 px-6 pt-28 pb-14 lg:gap-7 lg:pb-20">
+      <div className="mx-auto flex w-full max-w-268 flex-col gap-5 px-6 pt-28 pb-24 md:pb-20 lg:gap-7">
         <h1 className="font-bold text-3xl text-white leading-tight tracking-dense sm:text-4xl md:text-6xl lg:text-7xl">
           <span className={`block ${riseClass}`}>게임 개발로 시작해</span>{" "}
           <span className={`block [animation-delay:120ms] ${riseClass}`}>
@@ -37,6 +37,8 @@ export function HeroSection() {
           2000년부터 이어 온 숭실대 글로벌미디어학부 학술 소모임이에요
         </p>
       </div>
+
+      <HeroScrollButton />
     </section>
   );
 }

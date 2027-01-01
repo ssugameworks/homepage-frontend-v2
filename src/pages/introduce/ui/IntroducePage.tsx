@@ -1,3 +1,4 @@
+import { ScrollIndicator } from "@/shared/ui";
 import { FounderQuoteSection } from "./FounderQuoteSection";
 import { HeroSection } from "./HeroSection";
 import { HistorySection } from "./HistorySection";
@@ -19,6 +20,7 @@ export default function IntroducePage() {
       <HistorySection />
       <FounderQuoteSection />
       <JoinSection />
+      <ScrollIndicator />
     </div>
   );
 }

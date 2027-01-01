@@ -41,6 +41,7 @@ export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./prim
 export { questionTitleClass } from "./questionTitle";
 export type { RadioProps } from "./Radio";
 export { Radio, RadioGroup } from "./Radio";
+export { HeroScrollButton, ScrollIndicator } from "./ScrollIndicator";
 export type { SectionHeadingProps } from "./SectionHeading";
 export { SectionHeading } from "./SectionHeading";
 export type { SelectProps } from "./Select";
