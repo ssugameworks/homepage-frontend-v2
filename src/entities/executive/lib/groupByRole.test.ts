@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { Executive } from "../model/types";
 import { groupByRole } from "./groupByRole";
 
-const person = (name: string, role: string): Executive => ({ name, role });
+const person = (name: string, role: string): Executive => ({
+  id: name,
+  name,
+  role,
+  department: "글로벌미디어학부",
+  studentId: "24학번",
+});
 
 describe("groupByRole", () => {
   it("입력 순서와 상관없이 회장, 부회장, 총무, 운영진 순으로 묶는다", () => {

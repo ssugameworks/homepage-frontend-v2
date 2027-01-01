@@ -91,10 +91,10 @@ function withActualNames(value: unknown, names: Map<string, string> | undefined)
 export async function queryDataSource(
   env: Env,
   dataSourceId: string,
-  body: { filter?: unknown; sorts?: unknown[]; start_cursor?: string }
-): Promise<{ results: NotionPage[]; next_cursor?: string | null }> {
+  body: { filter?: unknown; sorts?: unknown[] }
+): Promise<{ results: NotionPage[] }> {
   const query = async () => {
-    const response: { results: NotionPage[]; next_cursor?: string | null } = await notionFetch(
+    const response: { results: NotionPage[] } = await notionFetch(
       env,
       `/data_sources/${dataSourceId}/query`,
       {
@@ -113,25 +113,6 @@ export async function queryDataSource(
     actualNames.set(dataSourceId, await loadActualNames(env, dataSourceId));
     return query();
   }
-}
-
-/** 노션은 한 번에 100줄까지만 준다. 해마다 쌓이는 표는 끝까지 이어서 읽는다. */
-export async function queryAllPages(
-  env: Env,
-  dataSourceId: string,
-  body: { filter?: unknown; sorts?: unknown[] }
-): Promise<NotionPage[]> {
-  const pages: NotionPage[] = [];
-  let cursor: string | null | undefined;
-  do {
-    const { results, next_cursor } = await queryDataSource(env, dataSourceId, {
-      ...body,
-      ...(cursor ? { start_cursor: cursor } : {}),
-    });
-    pages.push(...results);
-    cursor = next_cursor;
-  } while (cursor);
-  return pages;
 }
 
 /** Steps live in a database nested inside the activity page — find it and return its queryable data source id. */
