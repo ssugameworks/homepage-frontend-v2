@@ -20,7 +20,7 @@ export default defineConfig({
      * 신청과 가입 제출은 실제 노션에 저장되므로 연결하지 않는다. 제출까지 보려면 `bun run pages:dev`를 쓴다.
      */
     proxy: {
-      "^/api/(activities|settings|forms/[^/]+|preview/[^/]+|posters/[^/]+|register/check)(\\?.*)?$":
+      "^/api/(activities|settings|executives|forms/[^/]+|preview/[^/]+|posters/[^/]+|register/check)(\\?.*)?$":
         {
           target: "https://gameworks.pages.dev",
           changeOrigin: true,
