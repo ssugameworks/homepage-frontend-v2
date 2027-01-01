@@ -257,11 +257,17 @@ export function applyPeriod(page: NotionPage): { start: string; end: string } {
   return { start, end: range.end ? kstDateTimeString(range.end) : start.slice(0, 10) };
 }
 
-/** 지금 신청을 받는지 KST 기준으로 검사한다. 기간이 없으면 막지 않고, 종료일이 없으면 시작만 본다. */
+/** 신청기간이 남았어도 운영진이 상태를 마감으로 바꿨으면 신청을 받지 않는다. */
+export function isClosedByHand(page: NotionPage): boolean {
+  return select("상태", page) === "마감";
+}
+
+/** 지금 신청을 받는지 KST 기준으로 검사한다. 상태가 마감이면 기간과 상관없이 닫는다. 기간이 없으면 막지 않고, 종료일이 없으면 시작만 본다. */
 export function applyStatus(
   page: NotionPage,
   instant: string | Dayjs = dayjs.utc()
 ): "before" | "open" | "closed" {
+  if (isClosedByHand(page)) return "closed";
   const { start, end } = applyPeriod(page);
   if (!start) return "open";
   const now = dayjs.utc(instant).add(9, "hour").format("YYYY-MM-DDTHH:mm");

@@ -11,6 +11,8 @@ export const activityListItemSchema = z.object({
   /** KST 날짜. 시각까지 정했으면 "2026-01-11T15:00"처럼 뒤에 붙는다. */
   applyStartDate: z.string(),
   applyEndDate: z.string(),
+  /** 신청기간이 남았어도 운영진이 마감했는지. */
+  isClosed: z.boolean().optional(),
   activityStartDate: z.string(),
   activityEndDate: z.string(),
   location: z.string(),

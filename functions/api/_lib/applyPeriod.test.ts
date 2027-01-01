@@ -6,6 +6,19 @@ const page = (start: string, end: string | null) => ({
   properties: { 신청기간: { date: { start, end } } },
 });
 
+describe("상태를 마감으로 바꾼 활동", () => {
+  it("신청기간이 남았거나 비어 있어도 닫는다", () => {
+    const closed = { 상태: { select: { name: "마감" } } };
+    const dated = page("2027-01-01", "2027-01-10");
+    const now = "2027-01-02T12:00:00+09:00";
+    expect(applyStatus(dated, now)).toBe("open");
+    expect(applyStatus({ ...dated, properties: { ...dated.properties, ...closed } }, now)).toBe(
+      "closed"
+    );
+    expect(applyStatus({ id: "a", properties: closed }, now)).toBe("closed");
+  });
+});
+
 describe("신청 기간", () => {
   it("날짜만 적으면 한국 시간으로 마감일 밤 12시까지 받는다", () => {
     const dated = page("2027-01-01", "2027-01-02");

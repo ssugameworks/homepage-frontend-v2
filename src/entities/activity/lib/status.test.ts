@@ -26,6 +26,13 @@ describe("활동 상태", () => {
     expect(getApplyStatus(activity("a", { applyEndDate: "2026-12-30" }), TODAY)).toBe("closed");
   });
 
+  it("운영진이 마감하면 신청기간이 남아도 닫고, 활동이 끝나야 지난 활동이 된다", () => {
+    const closed = activity("a", { isClosed: true });
+    expect(getApplyStatus(closed, TODAY)).toBe("closed");
+    expect(isPastActivity(closed, TODAY)).toBe(false);
+    expect(isPastActivity({ ...closed, activityEndDate: "2026-12-30" }, TODAY)).toBe(true);
+  });
+
   it("시각을 정한 활동은 그 시각에 열고 닫는다", () => {
     const timed = activity("a", {
       applyStartDate: "2026-12-31T10:00",

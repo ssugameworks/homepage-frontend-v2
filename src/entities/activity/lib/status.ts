@@ -9,10 +9,14 @@ const hasEnded = (end: string, now: string) =>
 
 /** 값은 모두 KST 기준 "YYYY-MM-DD" 또는 "YYYY-MM-DDTHH:mm"이라서 문자열로 비교한다. */
 export function getApplyStatus(
-  { applyStartDate, applyEndDate }: Pick<ActivityListItem, "applyStartDate" | "applyEndDate">,
+  {
+    applyStartDate,
+    applyEndDate,
+    isClosed,
+  }: Pick<ActivityListItem, "applyStartDate" | "applyEndDate" | "isClosed">,
   now: string
 ): ApplyStatus {
-  if (hasEnded(applyEndDate, now)) return "closed";
+  if (isClosed || hasEnded(applyEndDate, now)) return "closed";
   return applyStartDate > now ? "before" : "open";
 }
 
@@ -22,7 +26,8 @@ export function getApplyStatus(
  */
 export function isPastActivity(activity: ActivityListItem, now: string): boolean {
   if (!activity.applyEndDate && !activity.activityEndDate) return false;
-  return hasEnded(activity.applyEndDate, now) && hasEnded(activity.activityEndDate, now);
+  const applyEnded = activity.isClosed || hasEnded(activity.applyEndDate, now);
+  return applyEnded && hasEnded(activity.activityEndDate, now);
 }
 
 export function getDaysLeft(activity: ActivityListItem, now: string): number {

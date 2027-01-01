@@ -24,7 +24,8 @@ import { formatTimeLeft, getDeadline } from "../lib/deadline";
 import { DeadlineBubble } from "./DeadlineBubble";
 
 /** 기간을 정하지 않은 활동은 서버도 막지 않으므로 신청할 수 있게 둔다. */
-function getPeriodStatus(applyPeriod: string) {
+function getIntroStatus({ applyPeriod, isClosed }: NotionActivityInfo) {
+  if (isClosed) return "closed";
   const { start, end } = parsePeriod(applyPeriod);
   if (!start) return "open";
   return getApplyStatus({ applyStartDate: start, applyEndDate: end }, nowKstString());
@@ -84,7 +85,7 @@ function ActivityIntro({
   onRetry: () => void;
   onStart: () => void;
 }) {
-  const status = getPeriodStatus(activity.applyPeriod);
+  const status = getIntroStatus(activity);
   const deadline = getDeadline(activity.applyPeriod);
   /** 마감 말풍선이 뜰 자리를 미리 비워 둔다. */
   const closingSoon = deadline !== null && formatTimeLeft(deadline, Date.now()) !== null;
@@ -159,7 +160,7 @@ function ActivityIntro({
                   fullWidth
                   disabled={status !== "open" || !fieldsReady}
                   onClick={() => {
-                    if (getPeriodStatus(activity.applyPeriod) !== "open") return;
+                    if (getIntroStatus(activity) !== "open") return;
                     onStart();
                   }}
                 >

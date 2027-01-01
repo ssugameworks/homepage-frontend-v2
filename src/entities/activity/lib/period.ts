@@ -27,6 +27,7 @@ export const formatActivityDays = ({
 
 export type ActivitySummary = {
   applyPeriod: string;
+  isClosed?: boolean;
   activityPeriod: string;
   location: string;
   description: string;
@@ -58,6 +59,7 @@ export const formatPeriodText = (period: string) => {
 export function toActivitySummary(activity: ActivityListItem): ActivitySummary {
   return {
     applyPeriod: toPeriod(activity.applyStartDate, activity.applyEndDate),
+    isClosed: activity.isClosed,
     activityPeriod: toPeriod(activity.activityStartDate, activity.activityEndDate),
     location: activity.location,
     description: activity.description,

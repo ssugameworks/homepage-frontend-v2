@@ -6,6 +6,7 @@ import {
   type Env,
   findActivityBySlug,
   formatPeriod,
+  isClosedByHand,
   richText,
   title,
 } from "../_lib/notion";
@@ -43,6 +44,7 @@ export async function onRequestGet(context: Context) {
     title: title("활동명", activity),
     activity: {
       applyPeriod: formatPeriod(applyPeriod(activity)),
+      isClosed: isClosedByHand(activity),
       activityPeriod: formatPeriod({
         start: dateOnly(activityPeriod.start),
         end: dateOnly(activityPeriod.end ?? ""),

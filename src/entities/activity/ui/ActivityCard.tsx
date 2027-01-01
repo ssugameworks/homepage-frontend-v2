@@ -11,7 +11,7 @@ import ActivityPoster from "./ActivityPoster";
 const URGENT_DAYS = 3;
 
 function ApplyStatusText({ activity, now }: { activity: ActivityListItem; now: string }) {
-  if (!activity.applyEndDate) return <>일정을 정하고 있어요</>;
+  if (!activity.applyEndDate && !activity.isClosed) return <>일정을 정하고 있어요</>;
 
   const status = getApplyStatus(activity, now);
   if (status === "before") return <>{formatDay(activity.applyStartDate)}부터</>;

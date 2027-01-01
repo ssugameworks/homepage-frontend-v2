@@ -17,6 +17,7 @@ import {
   dateRange,
   filesUrl,
   formatPeriod,
+  isClosedByHand,
   type NotionPage,
   richText,
   select,
@@ -90,7 +91,7 @@ export function findActivityProblems(page: NotionPage): ActivityProblem[] {
         "마지막 날 0시에 끝나서 그날은 신청할 수 없어요. 종료 시각을 확인해 주세요"
       );
     }
-    if (select("상태", page) !== "마감" && applyStatus(page) === "closed") {
+    if (!isClosedByHand(page) && applyStatus(page) === "closed") {
       warning(applySpot, "이미 지나서 신청을 받지 않아요");
     }
     if (activityEnd && dateOnly(activityEnd) < dateOnly(apply.end)) {

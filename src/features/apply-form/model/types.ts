@@ -38,6 +38,8 @@ export type NotionFieldSpec = z.infer<typeof notionFieldSpecSchema>;
 
 const notionActivityInfoSchema = z.object({
   applyPeriod: z.string(),
+  /** 신청기간이 남았어도 운영진이 마감했는지. */
+  isClosed: z.boolean().optional(),
   activityPeriod: z.string(),
   location: z.string(),
   description: z.string(),
